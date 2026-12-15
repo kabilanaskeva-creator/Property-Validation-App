@@ -183,46 +183,49 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 _onSelectTab(5); // Switch to Profile view
               },
             ),
-            body: IndexedStack(
-              index: _currentIndex,
-              children: [
-                // 0: Home / Dashboard
-                HomeView(
-                  provider: widget.employeeProvider,
-                  onNavigateTab: _onSelectTab,
-                ),
+            body: SafeArea(
+              top: false,
+              child: IndexedStack(
+                index: _currentIndex,
+                children: [
+                  // 0: Home / Dashboard
+                  HomeView(
+                    provider: widget.employeeProvider,
+                    onNavigateTab: _onSelectTab,
+                  ),
 
-                // 1: My Tasks
-                TasksScreen(provider: widget.employeeProvider),
+                  // 1: My Tasks
+                  TasksScreen(provider: widget.employeeProvider),
 
-                // 2: Expense & Claims
-                ExpenseScreen(provider: widget.employeeProvider),
+                  // 2: Expense & Claims
+                  ExpenseScreen(provider: widget.employeeProvider),
 
-                // 3: Task History
-                HistoryScreen(provider: widget.employeeProvider),
+                  // 3: Task History
+                  HistoryScreen(provider: widget.employeeProvider),
 
-                // 4: Alerts & Notifications
-                AlertsScreen(
-                  provider: widget.employeeProvider,
-                  onNavigateTab: _onSelectTab,
-                  onTriggerPush: (title, desc, fileNo) {
-                    _triggerPushNotification(
-                      title: title,
-                      message: desc,
-                      fileNo: fileNo,
-                    );
-                  },
-                ),
+                  // 4: Alerts & Notifications
+                  AlertsScreen(
+                    provider: widget.employeeProvider,
+                    onNavigateTab: _onSelectTab,
+                    onTriggerPush: (title, desc, fileNo) {
+                      _triggerPushNotification(
+                        title: title,
+                        message: desc,
+                        fileNo: fileNo,
+                      );
+                    },
+                  ),
 
-                // 5: Profile
-                ProfileScreen(
-                  authProvider: widget.authProvider,
-                  onDarkModeToggle: () {
-                    widget.authProvider.toggleDarkMode();
-                    setState(() {});
-                  },
-                ),
-              ],
+                  // 5: Profile
+                  ProfileScreen(
+                    authProvider: widget.authProvider,
+                    onDarkModeToggle: () {
+                      widget.authProvider.toggleDarkMode();
+                      setState(() {});
+                    },
+                  ),
+                ],
+              ),
             ),
           ),
 

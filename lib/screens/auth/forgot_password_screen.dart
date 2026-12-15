@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../app/theme/app_colors.dart';
 import '../../widgets/custom_button.dart';
 import '../../widgets/custom_text_field.dart';
@@ -34,81 +35,92 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Scaffold(
-      backgroundColor: AppColors.scaffoldBackground,
+      backgroundColor: isDark ? AppColors.darkScaffold : AppColors.scaffoldBackground,
       appBar: AppBar(
-        title: const Text('Reset Password'),
+        title: Text('Reset Password', style: TextStyle(fontSize: 18.sp)),
         backgroundColor: AppColors.primary,
         foregroundColor: Colors.white,
       ),
       body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(24.0),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              const SizedBox(height: 16),
-              const Text(
-                'Forgot your password?',
-                style: TextStyle(
-                  fontSize: 22,
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.textPrimary,
-                ),
-              ),
-              const SizedBox(height: 8),
-              const Text(
-                'Enter the email associated with your site engineer account and we will send password reset instructions.',
-                style: TextStyle(
-                  fontSize: 14,
-                  color: AppColors.textMuted,
-                  height: 1.4,
-                ),
-              ),
-              const SizedBox(height: 24),
-
-              CustomTextField(
-                controller: _emailController,
-                hintText: 'Enter your email',
-                prefixIcon: Icons.email_outlined,
-                keyboardType: TextInputType.emailAddress,
-              ),
-              const SizedBox(height: 20),
-
-              CustomButton(
-                text: 'Send Reset Link',
-                isLoading: _isLoading,
-                onPressed: _handleReset,
-              ),
-
-              if (_emailSent) ...[
-                const SizedBox(height: 24),
-                Container(
-                  padding: const EdgeInsets.all(14),
-                  decoration: BoxDecoration(
-                    color: AppColors.completedGreenBg,
-                    borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: const Color.fromRGBO(22, 163, 74, 0.3)),
+        child: SingleChildScrollView(
+          padding: EdgeInsets.all(24.r),
+          child: Center(
+            child: ConstrainedBox(
+              constraints: BoxConstraints(maxWidth: 440.w),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  SizedBox(height: 16.h),
+                  Text(
+                    'Forgot your password?',
+                    style: TextStyle(
+                      fontSize: 22.sp,
+                      fontWeight: FontWeight.w700,
+                      color: isDark ? Colors.white : AppColors.textPrimary,
+                    ),
                   ),
-                  child: const Row(
-                    children: [
-                      Icon(Icons.check_circle_outline, color: AppColors.completedGreen),
-                      SizedBox(width: 10),
-                      Expanded(
-                        child: Text(
-                          'Reset link sent successfully! Check your inbox.',
-                          style: TextStyle(
-                            color: AppColors.completedGreen,
-                            fontSize: 13,
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
+                  SizedBox(height: 8.h),
+                  Text(
+                    'Enter the email associated with your site engineer account and we will send password reset instructions.',
+                    style: TextStyle(
+                      fontSize: 14.sp,
+                      color: isDark ? AppColors.darkTextMuted : AppColors.textMuted,
+                      height: 1.4,
+                    ),
+                  ),
+                  SizedBox(height: 24.h),
+
+                  CustomTextField(
+                    controller: _emailController,
+                    hintText: 'Enter your email',
+                    prefixIcon: Icons.email_outlined,
+                    keyboardType: TextInputType.emailAddress,
+                  ),
+                  SizedBox(height: 20.h),
+
+                  CustomButton(
+                    text: 'Send Reset Link',
+                    isLoading: _isLoading,
+                    onPressed: _handleReset,
+                  ),
+
+                  if (_emailSent) ...[
+                    SizedBox(height: 24.h),
+                    Container(
+                      padding: EdgeInsets.all(14.r),
+                      decoration: BoxDecoration(
+                        color: AppColors.completedGreenBg,
+                        borderRadius: BorderRadius.circular(10.r),
+                        border: Border.all(color: const Color.fromRGBO(22, 163, 74, 0.3)),
                       ),
-                    ],
-                  ),
-                ),
-              ],
-            ],
+                      child: Row(
+                        children: [
+                          Icon(
+                            Icons.check_circle_outline,
+                            color: AppColors.completedGreen,
+                            size: 20.sp,
+                          ),
+                          SizedBox(width: 10.w),
+                          Expanded(
+                            child: Text(
+                              'Reset link sent successfully! Check your inbox.',
+                              style: TextStyle(
+                                color: AppColors.completedGreen,
+                                fontSize: 13.sp,
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
           ),
         ),
       ),

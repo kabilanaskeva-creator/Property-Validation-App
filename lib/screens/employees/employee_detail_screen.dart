@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../../app/theme/ant_design_theme.dart';
@@ -228,26 +229,26 @@ class _SketchCanvasDialogState extends State<_SketchCanvasDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-      titlePadding: const EdgeInsets.fromLTRB(16, 14, 16, 8),
-      contentPadding: const EdgeInsets.symmetric(horizontal: 16),
+      insetPadding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 20.h),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14.r)),
+      titlePadding: EdgeInsets.fromLTRB(16.w, 14.h, 16.w, 8.h),
+      contentPadding: EdgeInsets.symmetric(horizontal: 16.w),
       title: Row(
         children: [
-          const Icon(Icons.draw_rounded, color: AntColors.primary, size: 20),
-          const SizedBox(width: 8),
+          Icon(Icons.draw_rounded, color: AntColors.primary, size: 20.sp),
+          SizedBox(width: 8.w),
           Expanded(
             child: Text(
               widget.isBuildingPlan
                   ? 'Building Plan Sketch'
                   : 'Site / Land Plan Sketch',
-              style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
+              style: TextStyle(fontSize: 14.sp, fontWeight: FontWeight.bold),
               overflow: TextOverflow.ellipsis,
               maxLines: 1,
             ),
           ),
           if (_strokes.isNotEmpty) ...[
-            const SizedBox(width: 4),
+            SizedBox(width: 4.w),
             TextButton.icon(
               onPressed: () {
                 setState(() {
@@ -255,17 +256,17 @@ class _SketchCanvasDialogState extends State<_SketchCanvasDialog> {
                   _currentStroke.clear();
                 });
               },
-              icon: const Icon(
+              icon: Icon(
                 Icons.refresh_rounded,
-                size: 14,
+                size: 14.sp,
                 color: Colors.redAccent,
               ),
-              label: const Text(
+              label: Text(
                 'Clear',
-                style: TextStyle(fontSize: 11, color: Colors.redAccent),
+                style: TextStyle(fontSize: 11.sp, color: Colors.redAccent),
               ),
               style: TextButton.styleFrom(
-                padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+                padding: EdgeInsets.symmetric(horizontal: 4.w, vertical: 2.h),
                 minimumSize: Size.zero,
                 tapTargetSize: MaterialTapTargetSize.shrinkWrap,
               ),
@@ -282,22 +283,22 @@ class _SketchCanvasDialogState extends State<_SketchCanvasDialog> {
               // Palette Bar with horizontal scroll to prevent overflow on any phone
               SingleChildScrollView(
                 scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.only(bottom: 8.0),
+                padding: EdgeInsets.only(bottom: 8.h),
                 child: Row(
                   children: [
-                    const Text(
+                    Text(
                       'Color: ',
-                      style: TextStyle(fontSize: 11, color: Colors.grey),
+                      style: TextStyle(fontSize: 11.sp, color: Colors.grey),
                     ),
-                    const SizedBox(width: 2),
+                    SizedBox(width: 2.w),
                     _buildColorDot(const Color(0xFF1E40AF)), // Blue
                     _buildColorDot(const Color(0xFF0F172A)), // Black
                     _buildColorDot(const Color(0xFFDC2626)), // Red
                     _buildColorDot(const Color(0xFF16A34A)), // Green
-                    const SizedBox(width: 8),
-                    const Text(
+                    SizedBox(width: 8.w),
+                    Text(
                       'Pen: ',
-                      style: TextStyle(fontSize: 11, color: Colors.grey),
+                      style: TextStyle(fontSize: 11.sp, color: Colors.grey),
                     ),
                     _buildWidthOption(2.0, 'Thin'),
                     _buildWidthOption(3.5, 'Med'),
@@ -308,13 +309,13 @@ class _SketchCanvasDialogState extends State<_SketchCanvasDialog> {
 
               // Canvas with real interactive touch-and-drag sketching
               ClipRRect(
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(12.r),
                 child: Container(
-                  height: 230,
+                  height: 230.h.clamp(170.0, 260.0),
                   width: double.infinity,
                   decoration: BoxDecoration(
                     color: const Color(0xFFF8FAFC),
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(12.r),
                     border: Border.all(
                       color: const Color(0xFFCBD5E1),
                       width: 1.2,
@@ -354,27 +355,27 @@ class _SketchCanvasDialogState extends State<_SketchCanvasDialog> {
                           ),
                         ),
                         Positioned(
-                          top: 8,
-                          left: 8,
+                          top: 8.h,
+                          left: 8.w,
                           child: IgnorePointer(
                             child: Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 8,
-                                vertical: 3,
+                              padding: EdgeInsets.symmetric(
+                                horizontal: 8.w,
+                                vertical: 3.h,
                               ),
                               decoration: BoxDecoration(
                                 color: const Color(0xFFDCFCE7),
-                                borderRadius: BorderRadius.circular(6),
+                                borderRadius: BorderRadius.circular(6.r),
                                 border: Border.all(
                                   color: const Color(0xFF86EFAC),
                                 ),
                               ),
-                              child: const Text(
+                              child: Text(
                                 '===== ROAD =====',
                                 style: TextStyle(
-                                  fontSize: 10,
+                                  fontSize: 10.sp,
                                   fontWeight: FontWeight.bold,
-                                  color: Color(0xFF15803D),
+                                  color: const Color(0xFF15803D),
                                 ),
                               ),
                             ),
@@ -383,26 +384,29 @@ class _SketchCanvasDialogState extends State<_SketchCanvasDialog> {
                         if (_strokes.isEmpty)
                           IgnorePointer(
                             child: Center(
-                              child: Column(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Icon(
-                                    Icons.gesture_rounded,
-                                    size: 36,
-                                    color: Colors.blue[300],
-                                  ),
-                                  const SizedBox(height: 6),
-                                  Text(
-                                    widget.isBuildingPlan
-                                        ? 'Interactive Floor Layout Canvas\n[Touch and drag with finger to draw partitions]'
-                                        : 'Interactive Site Plan Canvas\n[Touch and drag with finger to draw boundary shape]',
-                                    textAlign: TextAlign.center,
-                                    style: const TextStyle(
-                                      fontSize: 11,
-                                      color: Colors.grey,
+                              child: Padding(
+                                padding: EdgeInsets.symmetric(horizontal: 12.w),
+                                child: Column(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Icon(
+                                      Icons.gesture_rounded,
+                                      size: 36.sp,
+                                      color: Colors.blue[300],
                                     ),
-                                  ),
-                                ],
+                                    SizedBox(height: 6.h),
+                                    Text(
+                                      widget.isBuildingPlan
+                                          ? 'Interactive Floor Layout Canvas\n[Touch and drag with finger to draw partitions]'
+                                          : 'Interactive Site Plan Canvas\n[Touch and drag with finger to draw boundary shape]',
+                                      textAlign: TextAlign.center,
+                                      style: TextStyle(
+                                        fontSize: 11.sp,
+                                        color: Colors.grey,
+                                      ),
+                                    ),
+                                  ],
+                                ),
                               ),
                             ),
                           ),
@@ -411,11 +415,11 @@ class _SketchCanvasDialogState extends State<_SketchCanvasDialog> {
                   ),
                 ),
               ),
-              const SizedBox(height: 6),
-              const Text(
+              SizedBox(height: 6.h),
+              Text(
                 'Touch and drag to draw boundaries & layout',
                 style: TextStyle(
-                  fontSize: 10,
+                  fontSize: 10.sp,
                   color: Colors.grey,
                   fontStyle: FontStyle.italic,
                 ),
@@ -453,9 +457,9 @@ class _SketchCanvasDialogState extends State<_SketchCanvasDialog> {
     return GestureDetector(
       onTap: () => setState(() => _selectedColor = color),
       child: Container(
-        margin: const EdgeInsets.symmetric(horizontal: 3),
-        width: 17,
-        height: 17,
+        margin: EdgeInsets.symmetric(horizontal: 3.w),
+        width: 17.r,
+        height: 17.r,
         decoration: BoxDecoration(
           color: color,
           shape: BoxShape.circle,
@@ -473,16 +477,16 @@ class _SketchCanvasDialogState extends State<_SketchCanvasDialog> {
     return GestureDetector(
       onTap: () => setState(() => _strokeWidth = width),
       child: Container(
-        margin: const EdgeInsets.only(left: 3),
-        padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
+        margin: EdgeInsets.only(left: 3.w),
+        padding: EdgeInsets.symmetric(horizontal: 5.w, vertical: 2.h),
         decoration: BoxDecoration(
           color: isSelected ? const Color(0xFF1E40AF) : const Color(0xFFF1F5F9),
-          borderRadius: BorderRadius.circular(4),
+          borderRadius: BorderRadius.circular(4.r),
         ),
         child: Text(
           label,
           style: TextStyle(
-            fontSize: 9.5,
+            fontSize: 9.5.sp,
             color: isSelected ? Colors.white : const Color(0xFF475569),
             fontWeight: FontWeight.w600,
           ),
@@ -1186,25 +1190,32 @@ class _EmployeeDetailScreenState extends State<EmployeeDetailScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Submit inspection report?'),
-        content: const Text(
-          'Submitting will mark this inspection as completed. You can still edit the report for 1 hour after submission.',
+        insetPadding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 24.h),
+        title: Text(
+          'Submit inspection report?',
+          style: TextStyle(fontSize: 17.sp, fontWeight: FontWeight.bold),
         ),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        content: SingleChildScrollView(
+          child: Text(
+            'Submitting will mark this inspection as completed. You can still edit the report for 1 hour after submission.',
+            style: TextStyle(fontSize: 13.5.sp, height: 1.4),
+          ),
+        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16.r)),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: const Text('Cancel'),
+            child: Text('Cancel', style: TextStyle(fontSize: 13.sp)),
           ),
           ElevatedButton.icon(
             onPressed: () => Navigator.of(dialogContext).pop(true),
-            icon: const Icon(Icons.send_rounded, size: 18),
-            label: const Text('Confirm submission'),
+            icon: Icon(Icons.send_rounded, size: 18.sp),
+            label: Text('Confirm submission', style: TextStyle(fontSize: 13.sp)),
             style: ElevatedButton.styleFrom(
               backgroundColor: AppColors.primary,
               foregroundColor: Colors.white,
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: BorderRadius.circular(10.r),
               ),
             ),
           ),
@@ -1615,11 +1626,11 @@ class _EmployeeDetailScreenState extends State<EmployeeDetailScreen> {
   Widget _buildInspectionPhotoCard(_InspectionPhotoSlot slot, bool isDark) {
     final hasPhoto = slot.filePath != null && File(slot.filePath!).existsSync();
     return Container(
-      margin: const EdgeInsets.only(bottom: 12),
-      padding: const EdgeInsets.all(12),
+      margin: EdgeInsets.only(bottom: 12.h),
+      padding: EdgeInsets.all(12.r),
       decoration: BoxDecoration(
         color: isDark ? const Color(0xFF1E293B) : Colors.white,
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(10.r),
         border: Border.all(
           color: hasPhoto
               ? const Color(0xFF86EFAC)
@@ -1636,25 +1647,26 @@ class _EmployeeDetailScreenState extends State<EmployeeDetailScreen> {
               Expanded(
                 child: Text(
                   slot.title,
-                  style: const TextStyle(
-                    fontSize: 11.5,
+                  style: TextStyle(
+                    fontSize: 11.5.sp,
                     fontWeight: FontWeight.bold,
-                    color: Color(0xFF1E40AF),
+                    color: const Color(0xFF1E40AF),
                   ),
                 ),
               ),
+              SizedBox(width: 6.w),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 3.h),
                 decoration: BoxDecoration(
                   color: hasPhoto
                       ? const Color(0xFFDCFCE7)
                       : const Color(0xFFFEE2E2),
-                  borderRadius: BorderRadius.circular(6),
+                  borderRadius: BorderRadius.circular(6.r),
                 ),
                 child: Text(
                   hasPhoto ? 'Photo Uploaded' : 'Pending Photo',
                   style: TextStyle(
-                    fontSize: 10,
+                    fontSize: 10.sp,
                     fontWeight: FontWeight.bold,
                     color: hasPhoto
                         ? const Color(0xFF15803D)
@@ -1664,17 +1676,20 @@ class _EmployeeDetailScreenState extends State<EmployeeDetailScreen> {
               ),
             ],
           ),
-          const SizedBox(height: 3),
+          SizedBox(height: 3.h),
           Text(
             slot.subtitle,
             style: TextStyle(
-              fontSize: 10.5,
+              fontSize: 10.5.sp,
               color: isDark ? Colors.grey[400] : const Color(0xFF64748B),
               fontStyle: FontStyle.italic,
             ),
           ),
-          const SizedBox(height: 10),
-          Row(
+          SizedBox(height: 10.h),
+          Wrap(
+            spacing: 8.w,
+            runSpacing: 8.h,
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               ElevatedButton.icon(
                 onPressed: _isFormLocked
@@ -1683,29 +1698,28 @@ class _EmployeeDetailScreenState extends State<EmployeeDetailScreen> {
                 style: ElevatedButton.styleFrom(
                   backgroundColor: const Color(0xFF1E40AF),
                   foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 8,
+                  padding: EdgeInsets.symmetric(
+                    horizontal: 12.w,
+                    vertical: 8.h,
                   ),
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(8),
+                    borderRadius: BorderRadius.circular(8.r),
                   ),
                 ),
-                icon: const Icon(Icons.camera_alt_outlined, size: 15),
+                icon: Icon(Icons.camera_alt_outlined, size: 15.sp),
                 label: Text(
                   hasPhoto ? 'Retake Photo' : 'Take Photo',
-                  style: const TextStyle(fontSize: 11.5),
+                  style: TextStyle(fontSize: 11.5.sp),
                 ),
               ),
-              const SizedBox(width: 8),
               OutlinedButton.icon(
                 onPressed: _isFormLocked
                     ? null
                     : () => _pickInspectionPhotoFromGallery(slot),
                 style: OutlinedButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 8,
+                  padding: EdgeInsets.symmetric(
+                    horizontal: 12.w,
+                    vertical: 8.h,
                   ),
                   side: BorderSide(
                     color: _isFormLocked
@@ -1713,12 +1727,12 @@ class _EmployeeDetailScreenState extends State<EmployeeDetailScreen> {
                         : const Color(0xFF64748B),
                   ),
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(8),
+                    borderRadius: BorderRadius.circular(8.r),
                   ),
                 ),
                 icon: Icon(
                   Icons.photo_library_outlined,
-                  size: 15,
+                  size: 15.sp,
                   color: _isFormLocked
                       ? const Color(0xFF94A3B8)
                       : const Color(0xFF64748B),
@@ -1726,19 +1740,18 @@ class _EmployeeDetailScreenState extends State<EmployeeDetailScreen> {
                 label: Text(
                   hasPhoto ? 'Change Photo' : 'Open Gallery',
                   style: TextStyle(
-                    fontSize: 11.5,
+                    fontSize: 11.5.sp,
                     color: _isFormLocked
                         ? const Color(0xFF94A3B8)
                         : const Color(0xFF64748B),
                   ),
                 ),
               ),
-              if (hasPhoto) ...[
-                const Spacer(),
+              if (hasPhoto)
                 IconButton(
                   icon: Icon(
                     Icons.delete_outline_rounded,
-                    size: 18,
+                    size: 18.sp,
                     color: _isFormLocked ? Colors.grey : Colors.redAccent,
                   ),
                   onPressed: _isFormLocked
@@ -1751,46 +1764,45 @@ class _EmployeeDetailScreenState extends State<EmployeeDetailScreen> {
                         },
                   tooltip: 'Remove photo',
                 ),
-              ],
             ],
           ),
           if (hasPhoto) ...[
-            const SizedBox(height: 10),
+            SizedBox(height: 10.h),
             GestureDetector(
               onTap: () => _showImagePreviewDialog(slot.filePath!, slot.title),
               child: ClipRRect(
-                borderRadius: BorderRadius.circular(8),
+                borderRadius: BorderRadius.circular(8.r),
                 child: Stack(
                   alignment: Alignment.center,
                   children: [
                     Image.file(
                       File(slot.filePath!),
-                      height: 140,
+                      height: 140.h,
                       width: double.infinity,
                       fit: BoxFit.cover,
                     ),
                     Positioned(
-                      bottom: 6,
-                      right: 6,
+                      bottom: 6.h,
+                      right: 6.w,
                       child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 6,
-                          vertical: 2,
+                        padding: EdgeInsets.symmetric(
+                          horizontal: 6.w,
+                          vertical: 2.h,
                         ),
                         decoration: BoxDecoration(
                           color: const Color(0x99000000),
-                          borderRadius: BorderRadius.circular(4),
+                          borderRadius: BorderRadius.circular(4.r),
                         ),
-                        child: const Row(
+                        child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            Icon(Icons.zoom_in, color: Colors.white, size: 12),
-                            SizedBox(width: 3),
+                            Icon(Icons.zoom_in, color: Colors.white, size: 12.sp),
+                            SizedBox(width: 3.w),
                             Text(
                               'Tap to Preview',
                               style: TextStyle(
                                 color: Colors.white,
-                                fontSize: 10,
+                                fontSize: 10.sp,
                               ),
                             ),
                           ],
@@ -1801,13 +1813,13 @@ class _EmployeeDetailScreenState extends State<EmployeeDetailScreen> {
                 ),
               ),
             ),
-            const SizedBox(height: 4),
+            SizedBox(height: 4.h),
             Text(
               '✓ ${slot.fileName ?? "Photo attached"}',
-              style: const TextStyle(
-                fontSize: 10.5,
+              style: TextStyle(
+                fontSize: 10.5.sp,
                 fontWeight: FontWeight.bold,
-                color: Color(0xFF15803D),
+                color: const Color(0xFF15803D),
               ),
             ),
           ],
@@ -1819,40 +1831,41 @@ class _EmployeeDetailScreenState extends State<EmployeeDetailScreen> {
   Future<void> _pickPlanDiagram({required bool isBuildingPlan}) async {
     showModalBottomSheet(
       context: context,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(16.r)),
       ),
       builder: (ctx) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 20),
+        child: SingleChildScrollView(
+          padding: EdgeInsets.symmetric(vertical: 16.h, horizontal: 20.w),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
                 'Upload ${isBuildingPlan ? "Building" : "Site / Land"} Plan Diagram',
-                style: const TextStyle(
-                  fontSize: 15,
+                style: TextStyle(
+                  fontSize: 15.sp,
                   fontWeight: FontWeight.bold,
                 ),
               ),
-              const SizedBox(height: 12),
+              SizedBox(height: 12.h),
               ListTile(
                 leading: Container(
-                  padding: const EdgeInsets.all(8),
+                  padding: EdgeInsets.all(8.r),
                   decoration: BoxDecoration(
                     color: const Color(0xFFEFF6FF),
-                    borderRadius: BorderRadius.circular(8),
+                    borderRadius: BorderRadius.circular(8.r),
                   ),
-                  child: const Icon(
+                  child: Icon(
                     Icons.camera_alt_outlined,
-                    color: Color(0xFF1E40AF),
+                    color: const Color(0xFF1E40AF),
+                    size: 22.sp,
                   ),
                 ),
-                title: const Text('Capture with Camera'),
-                subtitle: const Text(
+                title: Text('Capture with Camera', style: TextStyle(fontSize: 14.sp)),
+                subtitle: Text(
                   'Take a photo of physical blueprint or plan sheet',
-                  style: TextStyle(fontSize: 11),
+                  style: TextStyle(fontSize: 11.sp),
                 ),
                 onTap: () {
                   Navigator.of(ctx).pop();
@@ -1864,20 +1877,21 @@ class _EmployeeDetailScreenState extends State<EmployeeDetailScreen> {
               ),
               ListTile(
                 leading: Container(
-                  padding: const EdgeInsets.all(8),
+                  padding: EdgeInsets.all(8.r),
                   decoration: BoxDecoration(
                     color: const Color(0xFFEFF6FF),
-                    borderRadius: BorderRadius.circular(8),
+                    borderRadius: BorderRadius.circular(8.r),
                   ),
-                  child: const Icon(
+                  child: Icon(
                     Icons.photo_library_outlined,
-                    color: Color(0xFF1E40AF),
+                    color: const Color(0xFF1E40AF),
+                    size: 22.sp,
                   ),
                 ),
-                title: const Text('Choose from Gallery'),
-                subtitle: const Text(
+                title: Text('Choose from Gallery', style: TextStyle(fontSize: 14.sp)),
+                subtitle: Text(
                   'Pick diagram or CAD export image from device',
-                  style: TextStyle(fontSize: 11),
+                  style: TextStyle(fontSize: 11.sp),
                 ),
                 onTap: () {
                   Navigator.of(ctx).pop();
@@ -1938,36 +1952,47 @@ class _EmployeeDetailScreenState extends State<EmployeeDetailScreen> {
     showDialog(
       context: context,
       builder: (ctx) => Dialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        insetPadding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 20.h),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16.r)),
         clipBehavior: Clip.antiAlias,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            AppBar(
-              title: Text(title, style: const TextStyle(fontSize: 14)),
-              elevation: 0,
-              backgroundColor: const Color(0xFF1E40AF),
-              foregroundColor: Colors.white,
-              automaticallyImplyLeading: false,
-              actions: [
-                IconButton(
-                  icon: const Icon(Icons.close),
-                  onPressed: () => Navigator.of(ctx).pop(),
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              AppBar(
+                title: Text(
+                  title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(fontSize: 14.sp),
                 ),
-              ],
-            ),
-            ConstrainedBox(
-              constraints: const BoxConstraints(maxHeight: 380),
-              child: Image.file(
-                File(filePath),
-                fit: BoxFit.contain,
-                errorBuilder: (context, error, stackTrace) => const Padding(
-                  padding: EdgeInsets.all(20),
-                  child: Text('Unable to preview image file'),
+                elevation: 0,
+                backgroundColor: const Color(0xFF1E40AF),
+                foregroundColor: Colors.white,
+                automaticallyImplyLeading: false,
+                actions: [
+                  IconButton(
+                    icon: Icon(Icons.close, size: 22.sp),
+                    onPressed: () => Navigator.of(ctx).pop(),
+                  ),
+                ],
+              ),
+              ConstrainedBox(
+                constraints: BoxConstraints(maxHeight: 0.65.sh),
+                child: Image.file(
+                  File(filePath),
+                  fit: BoxFit.contain,
+                  errorBuilder: (context, error, stackTrace) => Padding(
+                    padding: EdgeInsets.all(20.r),
+                    child: Text(
+                      'Unable to preview image file',
+                      style: TextStyle(fontSize: 13.sp),
+                    ),
+                  ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -1979,7 +2004,8 @@ class _EmployeeDetailScreenState extends State<EmployeeDetailScreen> {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        insetPadding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 24.h),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16.r)),
         title: Row(
           children: [
             Icon(
@@ -1989,50 +2015,53 @@ class _EmployeeDetailScreenState extends State<EmployeeDetailScreen> {
                         ? Icons.audiotrack_rounded
                         : Icons.description_rounded),
               color: const Color(0xFF1E40AF),
+              size: 22.sp,
             ),
-            const SizedBox(width: 10),
+            SizedBox(width: 10.w),
             Expanded(
               child: Text(
                 '${item.type} Evidence',
-                style: const TextStyle(
-                  fontSize: 16,
+                style: TextStyle(
+                  fontSize: 16.sp,
                   fontWeight: FontWeight.bold,
                 ),
               ),
             ),
           ],
         ),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              item.name,
-              style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              'Type: ${item.type} · Size: ${item.size} · Attached at ${item.time}',
-              style: const TextStyle(fontSize: 12, color: Colors.grey),
-            ),
-            if (item.filePath != null) ...[
-              const SizedBox(height: 10),
-              Container(
-                padding: const EdgeInsets.all(10),
-                decoration: BoxDecoration(
-                  color: const Color(0xFFF1F5F9),
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: Text(
-                  'Saved on device:\n${item.filePath}',
-                  style: const TextStyle(
-                    fontSize: 11,
-                    color: Color(0xFF334155),
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                item.name,
+                style: TextStyle(fontSize: 14.sp, fontWeight: FontWeight.w700),
+              ),
+              SizedBox(height: 8.h),
+              Text(
+                'Type: ${item.type} · Size: ${item.size} · Attached at ${item.time}',
+                style: TextStyle(fontSize: 12.sp, color: Colors.grey),
+              ),
+              if (item.filePath != null) ...[
+                SizedBox(height: 10.h),
+                Container(
+                  padding: EdgeInsets.all(10.r),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFF1F5F9),
+                    borderRadius: BorderRadius.circular(8.r),
+                  ),
+                  child: Text(
+                    'Saved on device:\n${item.filePath}',
+                    style: TextStyle(
+                      fontSize: 11.sp,
+                      color: const Color(0xFF334155),
+                    ),
                   ),
                 ),
-              ),
+              ],
             ],
-          ],
+          ),
         ),
         actions: [
           ElevatedButton(
@@ -2041,7 +2070,7 @@ class _EmployeeDetailScreenState extends State<EmployeeDetailScreen> {
               foregroundColor: Colors.white,
             ),
             onPressed: () => Navigator.of(ctx).pop(),
-            child: const Text('Close'),
+            child: Text('Close', style: TextStyle(fontSize: 13.sp)),
           ),
         ],
       ),
@@ -2052,133 +2081,143 @@ class _EmployeeDetailScreenState extends State<EmployeeDetailScreen> {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20.r)),
       ),
       builder: (ctx) => SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Text(
-                'Upload Evidence',
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-              ),
-              const SizedBox(height: 4),
-              const Text(
-                'Capture photos, record or pick videos, upload audio notes or property documents',
-                style: TextStyle(fontSize: 12, color: Colors.grey),
-              ),
-              const SizedBox(height: 14),
-              ListTile(
-                leading: const Icon(
-                  Icons.camera_alt_outlined,
-                  color: Color(0xFF1E40AF),
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxHeight: 0.85.sh),
+          child: SingleChildScrollView(
+            padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 18.h),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Upload Evidence',
+                  style: TextStyle(fontSize: 18.sp, fontWeight: FontWeight.bold),
                 ),
-                title: const Text('Take Photo with Camera (Geo-tagged)'),
-                subtitle: const Text(
-                  'Captures real photo using device camera',
-                  style: TextStyle(fontSize: 11),
+                SizedBox(height: 4.h),
+                Text(
+                  'Capture photos, record or pick videos, upload audio notes or property documents',
+                  style: TextStyle(fontSize: 12.sp, color: Colors.grey),
                 ),
-                onTap: () {
-                  Navigator.of(ctx).pop();
-                  _takePhoto();
-                },
-              ),
-              ListTile(
-                leading: const Icon(
-                  Icons.photo_library_outlined,
-                  color: Color(0xFF0D9488),
+                SizedBox(height: 14.h),
+                ListTile(
+                  leading: Icon(
+                    Icons.camera_alt_outlined,
+                    color: const Color(0xFF1E40AF),
+                    size: 22.sp,
+                  ),
+                  title: Text('Take Photo with Camera (Geo-tagged)', style: TextStyle(fontSize: 14.sp)),
+                  subtitle: Text(
+                    'Captures real photo using device camera',
+                    style: TextStyle(fontSize: 11.sp),
+                  ),
+                  onTap: () {
+                    Navigator.of(ctx).pop();
+                    _takePhoto();
+                  },
                 ),
-                title: const Text('Choose from Gallery'),
-                subtitle: const Text(
-                  'Pick photo from device photo gallery',
-                  style: TextStyle(fontSize: 11),
+                ListTile(
+                  leading: Icon(
+                    Icons.photo_library_outlined,
+                    color: const Color(0xFF0D9488),
+                    size: 22.sp,
+                  ),
+                  title: Text('Choose from Gallery', style: TextStyle(fontSize: 14.sp)),
+                  subtitle: Text(
+                    'Pick photo from device photo gallery',
+                    style: TextStyle(fontSize: 11.sp),
+                  ),
+                  onTap: () {
+                    Navigator.of(ctx).pop();
+                    _pickGalleryImage();
+                  },
                 ),
-                onTap: () {
-                  Navigator.of(ctx).pop();
-                  _pickGalleryImage();
-                },
-              ),
-              ListTile(
-                leading: const Icon(
-                  Icons.photo_size_select_actual_outlined,
-                  color: Color(0xFF8B5CF6),
+                ListTile(
+                  leading: Icon(
+                    Icons.photo_size_select_actual_outlined,
+                    color: const Color(0xFF8B5CF6),
+                    size: 22.sp,
+                  ),
+                  title: Text('Pick Multiple Photos from Gallery', style: TextStyle(fontSize: 14.sp)),
+                  subtitle: Text(
+                    'Select multiple inspection photos at once',
+                    style: TextStyle(fontSize: 11.sp),
+                  ),
+                  onTap: () {
+                    Navigator.of(ctx).pop();
+                    _pickMultipleGalleryImages();
+                  },
                 ),
-                title: const Text('Pick Multiple Photos from Gallery'),
-                subtitle: const Text(
-                  'Select multiple inspection photos at once',
-                  style: TextStyle(fontSize: 11),
+                Divider(height: 12.h),
+                ListTile(
+                  leading: Icon(
+                    Icons.videocam_outlined,
+                    color: const Color(0xFFDC2626),
+                    size: 22.sp,
+                  ),
+                  title: Text('Record Video with Camera', style: TextStyle(fontSize: 14.sp)),
+                  subtitle: Text(
+                    'Capture site walkthrough video using camera',
+                    style: TextStyle(fontSize: 11.sp),
+                  ),
+                  onTap: () {
+                    Navigator.of(ctx).pop();
+                    _recordVideo();
+                  },
                 ),
-                onTap: () {
-                  Navigator.of(ctx).pop();
-                  _pickMultipleGalleryImages();
-                },
-              ),
-              const Divider(height: 12),
-              ListTile(
-                leading: const Icon(
-                  Icons.videocam_outlined,
-                  color: Color(0xFFDC2626),
+                ListTile(
+                  leading: Icon(
+                    Icons.video_library_outlined,
+                    color: const Color(0xFFEA580C),
+                    size: 22.sp,
+                  ),
+                  title: Text('Upload Video from Gallery', style: TextStyle(fontSize: 14.sp)),
+                  subtitle: Text(
+                    'Select MP4 / video file from your device',
+                    style: TextStyle(fontSize: 11.sp),
+                  ),
+                  onTap: () {
+                    Navigator.of(ctx).pop();
+                    _pickVideoFromGallery();
+                  },
                 ),
-                title: const Text('Record Video with Camera'),
-                subtitle: const Text(
-                  'Capture site walkthrough video using camera',
-                  style: TextStyle(fontSize: 11),
+                ListTile(
+                  leading: Icon(
+                    Icons.audiotrack_rounded,
+                    color: const Color(0xFF0891B2),
+                    size: 22.sp,
+                  ),
+                  title: Text('Upload Audio / Voice Note', style: TextStyle(fontSize: 14.sp)),
+                  subtitle: Text(
+                    'Select MP3, M4A, WAV or recorded audio file',
+                    style: TextStyle(fontSize: 11.sp),
+                  ),
+                  onTap: () {
+                    Navigator.of(ctx).pop();
+                    _pickAudioFile();
+                  },
                 ),
-                onTap: () {
-                  Navigator.of(ctx).pop();
-                  _recordVideo();
-                },
-              ),
-              ListTile(
-                leading: const Icon(
-                  Icons.video_library_outlined,
-                  color: Color(0xFFEA580C),
+                ListTile(
+                  leading: Icon(
+                    Icons.description_outlined,
+                    color: const Color(0xFFF59E0B),
+                    size: 22.sp,
+                  ),
+                  title: Text('Upload Property Document / Diagram', style: TextStyle(fontSize: 14.sp)),
+                  subtitle: Text(
+                    'Select PDF, document or diagram image',
+                    style: TextStyle(fontSize: 11.sp),
+                  ),
+                  onTap: () {
+                    Navigator.of(ctx).pop();
+                    _pickDocumentFile();
+                  },
                 ),
-                title: const Text('Upload Video from Gallery'),
-                subtitle: const Text(
-                  'Select MP4 / video file from your device',
-                  style: TextStyle(fontSize: 11),
-                ),
-                onTap: () {
-                  Navigator.of(ctx).pop();
-                  _pickVideoFromGallery();
-                },
-              ),
-              ListTile(
-                leading: const Icon(
-                  Icons.audiotrack_rounded,
-                  color: Color(0xFF0891B2),
-                ),
-                title: const Text('Upload Audio / Voice Note'),
-                subtitle: const Text(
-                  'Select MP3, M4A, WAV or recorded audio file',
-                  style: TextStyle(fontSize: 11),
-                ),
-                onTap: () {
-                  Navigator.of(ctx).pop();
-                  _pickAudioFile();
-                },
-              ),
-              ListTile(
-                leading: const Icon(
-                  Icons.description_outlined,
-                  color: Color(0xFFF59E0B),
-                ),
-                title: const Text('Upload Property Document / Diagram'),
-                subtitle: const Text(
-                  'Select PDF, document or diagram image',
-                  style: TextStyle(fontSize: 11),
-                ),
-                onTap: () {
-                  Navigator.of(ctx).pop();
-                  _pickDocumentFile();
-                },
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
@@ -2295,7 +2334,7 @@ class _EmployeeDetailScreenState extends State<EmployeeDetailScreen> {
         foregroundColor: Colors.white,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 18),
+          icon: Icon(Icons.arrow_back_ios_new_rounded, size: 18.sp),
           onPressed: () => Navigator.of(context).pop(),
         ),
         title: Column(
@@ -2303,26 +2342,30 @@ class _EmployeeDetailScreenState extends State<EmployeeDetailScreen> {
           children: [
             Text(
               'Inspection Tracking · ${widget.task.fileNo}',
-              style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(fontSize: 15.sp, fontWeight: FontWeight.bold),
             ),
             Text(
               widget.task.propertyName,
-              style: const TextStyle(fontSize: 12, color: Color(0xCCFFFFFF)),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(fontSize: 12.sp, color: const Color(0xCCFFFFFF)),
             ),
           ],
         ),
         actions: [
           Padding(
-            padding: const EdgeInsets.only(right: 14.0),
+            padding: EdgeInsets.only(right: 14.w),
             child: Center(
               child: Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 4,
+                padding: EdgeInsets.symmetric(
+                  horizontal: 10.w,
+                  vertical: 4.h,
                 ),
                 decoration: BoxDecoration(
                   color: Colors.white,
-                  borderRadius: BorderRadius.circular(16),
+                  borderRadius: BorderRadius.circular(16.r),
                   border: Border.all(
                     color: _status == 'In Progress'
                         ? AntColors.primaryBorder
@@ -2343,19 +2386,19 @@ class _EmployeeDetailScreenState extends State<EmployeeDetailScreen> {
                   children: [
                     if (_status == 'In Progress') ...[
                       const AntPulseDot(size: 6, color: AntColors.primary),
-                      const SizedBox(width: 5),
+                      SizedBox(width: 5.w),
                     ] else if (_status == 'Completed') ...[
-                      const Icon(
+                      Icon(
                         Icons.check_circle_rounded,
-                        size: 12,
+                        size: 12.sp,
                         color: AntColors.success,
                       ),
-                      const SizedBox(width: 4),
+                      SizedBox(width: 4.w),
                     ],
                     Text(
                       _status,
                       style: TextStyle(
-                        fontSize: 12,
+                        fontSize: 12.sp,
                         fontWeight: FontWeight.bold,
                         color: _getStatusTextColor(_status),
                       ),
@@ -2367,120 +2410,127 @@ class _EmployeeDetailScreenState extends State<EmployeeDetailScreen> {
           ),
         ],
       ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 16.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            // 5-Stage Stepper View
-            Container(
-              padding: const EdgeInsets.symmetric(
-                horizontal: 12.0,
-                vertical: 14.0,
-              ),
-              decoration: BoxDecoration(
-                color: isDark ? AppColors.darkCard : Colors.white,
-                borderRadius: BorderRadius.circular(18.0),
-                border: Border.all(
-                  color: isDark
-                      ? const Color.fromRGBO(255, 255, 255, 0.08)
-                      : const Color(0xFFE2E8F0),
+      body: SafeArea(
+        top: false,
+        child: SingleChildScrollView(
+          padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              // 5-Stage Stepper View
+              Container(
+                padding: EdgeInsets.symmetric(
+                  horizontal: 12.w,
+                  vertical: 14.h,
                 ),
-                boxShadow: isDark
-                    ? []
-                    : const [
-                        BoxShadow(
-                          color: Color.fromRGBO(15, 23, 42, 0.03),
-                          blurRadius: 10,
-                          offset: Offset(0, 3),
-                        ),
-                      ],
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Padding(
-                    padding: const EdgeInsets.only(left: 4.0, bottom: 12.0),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            'Site Inspection Tracking',
-                            style: TextStyle(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w800,
-                              color: isDark
-                                  ? Colors.white
-                                  : const Color(0xFF0F172A),
-                              letterSpacing: -0.2,
-                            ),
+                decoration: BoxDecoration(
+                  color: isDark ? AppColors.darkCard : Colors.white,
+                  borderRadius: BorderRadius.circular(18.r),
+                  border: Border.all(
+                    color: isDark
+                        ? const Color.fromRGBO(255, 255, 255, 0.08)
+                        : const Color(0xFFE2E8F0),
+                  ),
+                  boxShadow: isDark
+                      ? []
+                      : const [
+                          BoxShadow(
+                            color: Color.fromRGBO(15, 23, 42, 0.03),
+                            blurRadius: 10,
+                            offset: Offset(0, 3),
                           ),
-                        ),
-                        if (_isDraft)
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 9,
-                              vertical: 4,
-                            ),
-                            decoration: BoxDecoration(
-                              color: isDark
-                                  ? const Color(0xFF78350F)
-                                        .withValues(alpha: 0.3)
-                                  : const Color(0xFFFFFBEB),
-                              borderRadius: BorderRadius.circular(12),
-                              border: Border.all(
-                                color: isDark
-                                    ? const Color(0xFFF59E0B)
-                                          .withValues(alpha: 0.5)
-                                    : const Color(0xFFFCD34D),
-                              ),
-                            ),
+                        ],
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Padding(
+                      padding: EdgeInsets.only(left: 4.w, bottom: 12.h),
+                      child: Row(
+                        children: [
+                          Expanded(
                             child: Text(
-                              'Draft',
+                              'Site Inspection Tracking',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
                               style: TextStyle(
-                                fontSize: 10,
-                                fontWeight: FontWeight.w700,
+                                fontSize: 14.sp,
+                                fontWeight: FontWeight.w800,
                                 color: isDark
-                                    ? const Color(0xFFFBBF24)
-                                    : const Color(0xFFB45309),
+                                    ? Colors.white
+                                    : const Color(0xFF0F172A),
+                                letterSpacing: -0.2,
                               ),
                             ),
                           ),
-                      ],
+                          if (_isDraft)
+                            Container(
+                              padding: EdgeInsets.symmetric(
+                                horizontal: 9.w,
+                                vertical: 4.h,
+                              ),
+                              decoration: BoxDecoration(
+                                color: isDark
+                                    ? const Color(0xFF78350F)
+                                          .withValues(alpha: 0.3)
+                                    : const Color(0xFFFFFBEB),
+                                borderRadius: BorderRadius.circular(12.r),
+                                border: Border.all(
+                                  color: isDark
+                                      ? const Color(0xFFF59E0B)
+                                            .withValues(alpha: 0.5)
+                                      : const Color(0xFFFCD34D),
+                                ),
+                              ),
+                              child: Text(
+                                'Draft',
+                                style: TextStyle(
+                                  fontSize: 10.sp,
+                                  fontWeight: FontWeight.w700,
+                                  color: isDark
+                                      ? const Color(0xFFFBBF24)
+                                      : const Color(0xFFB45309),
+                                ),
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                    _buildStepper(isDark),
+                  ],
+                ),
+              ),
+              SizedBox(height: 16.h),
+
+              // Dynamic Stage Action Button
+              ConstrainedBox(
+                constraints: BoxConstraints(minHeight: 48.h),
+                child: ElevatedButton.icon(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: _currentStage >= 4
+                        ? AppColors.completedGreen
+                        : const Color(0xFF1E40AF),
+                    foregroundColor: Colors.white,
+                    elevation: 0,
+                    padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 10.h),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12.r),
                     ),
                   ),
-                  _buildStepper(isDark),
-                ],
-              ),
-            ),
-            const SizedBox(height: 16),
-
-            // Dynamic Stage Action Button
-            SizedBox(
-              height: 48,
-              child: ElevatedButton.icon(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: _currentStage >= 4
-                      ? AppColors.completedGreen
-                      : const Color(0xFF1E40AF),
-                  foregroundColor: Colors.white,
-                  elevation: 0,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                ),
-                onPressed: _currentStage >= 4 ? null : _onStageButtonPressed,
-                icon: Icon(_getButtonIcon(), size: 20),
-                label: Text(
-                  _getButtonLabel(),
-                  style: const TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w700,
+                  onPressed: _currentStage >= 4 ? null : _onStageButtonPressed,
+                  icon: Icon(_getButtonIcon(), size: 20.sp),
+                  label: Text(
+                    _getButtonLabel(),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 14.5.sp,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                 ),
               ),
-            ),
-            const SizedBox(height: 16),
+              SizedBox(height: 16.h),
 
             // Accordion 1: Assignment & property details
             _buildAccordionCard(
@@ -2560,7 +2610,7 @@ class _EmployeeDetailScreenState extends State<EmployeeDetailScreen> {
                 ],
               ),
             ),
-            const SizedBox(height: 14),
+            SizedBox(height: 14.h),
 
             // Accordion 2: Related documents (2)
             _buildAccordionCard(
@@ -2573,13 +2623,13 @@ class _EmployeeDetailScreenState extends State<EmployeeDetailScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   _buildDocumentItem('sale_deed.pdf', 'ownership', isDark),
-                  const SizedBox(height: 10),
+                  SizedBox(height: 10.h),
                   _buildDocumentItem('patta_chitta.pdf', 'ownership', isDark),
-                  const SizedBox(height: 12),
+                  SizedBox(height: 12.h),
                   Text(
                     'Document files are held by the office (no server storage in the demo).',
                     style: TextStyle(
-                      fontSize: 12,
+                      fontSize: 12.sp,
                       color: isDark ? Colors.grey[500] : AppColors.textMuted,
                       fontStyle: FontStyle.italic,
                     ),
@@ -2587,7 +2637,7 @@ class _EmployeeDetailScreenState extends State<EmployeeDetailScreen> {
                 ],
               ),
             ),
-            const SizedBox(height: 14),
+            SizedBox(height: 14.h),
 
             // Accordion 3: GPS & visit log
             _buildAccordionCard(
@@ -2626,7 +2676,7 @@ class _EmployeeDetailScreenState extends State<EmployeeDetailScreen> {
                 ],
               ),
             ),
-            const SizedBox(height: 18),
+            SizedBox(height: 18.h),
 
             // =================================================================
             // ONLY SHOWN IN STAGES 4 AND 5: EXACT SITE INSPECTION FORM
@@ -2635,7 +2685,7 @@ class _EmployeeDetailScreenState extends State<EmployeeDetailScreen> {
               Container(
                 decoration: BoxDecoration(
                   color: isDark ? AppColors.darkCard : Colors.white,
-                  borderRadius: BorderRadius.circular(16.0),
+                  borderRadius: BorderRadius.circular(16.r),
                   border: Border.all(
                     color: _currentStage >= 4
                         ? (_isFormLocked
@@ -2650,9 +2700,9 @@ class _EmployeeDetailScreenState extends State<EmployeeDetailScreen> {
                   children: [
                     // Form Header Banner
                     Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 16,
-                        vertical: 14,
+                      padding: EdgeInsets.symmetric(
+                        horizontal: 16.w,
+                        vertical: 14.h,
                       ),
                       decoration: BoxDecoration(
                         color: _currentStage >= 4
@@ -2669,8 +2719,8 @@ class _EmployeeDetailScreenState extends State<EmployeeDetailScreen> {
                                   ? const Color(0xFF1E3A8A)
                                         .withValues(alpha: 0.35)
                                   : const Color(0xFFEFF6FF)),
-                        borderRadius: const BorderRadius.vertical(
-                          top: Radius.circular(15),
+                        borderRadius: BorderRadius.vertical(
+                          top: Radius.circular(15.r),
                         ),
                       ),
                       child: Row(
@@ -2686,14 +2736,14 @@ class _EmployeeDetailScreenState extends State<EmployeeDetailScreen> {
                                       ? AppColors.completedGreen
                                       : const Color(0xFFB45309))
                                 : const Color(0xFF1E40AF),
-                            size: 22,
+                            size: 22.sp,
                           ),
-                          const SizedBox(width: 8),
+                          SizedBox(width: 8.w),
                           Expanded(
                             child: Text(
                               'Site Inspection Form',
                               style: TextStyle(
-                                fontSize: 16,
+                                fontSize: 16.sp,
                                 fontWeight: FontWeight.bold,
                                 color: _currentStage >= 4
                                     ? (_isFormLocked
@@ -2706,9 +2756,9 @@ class _EmployeeDetailScreenState extends State<EmployeeDetailScreen> {
                             ),
                           ),
                           Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 8,
-                              vertical: 3,
+                            padding: EdgeInsets.symmetric(
+                              horizontal: 8.w,
+                              vertical: 3.h,
                             ),
                             decoration: BoxDecoration(
                               color: _currentStage >= 4
@@ -2716,15 +2766,15 @@ class _EmployeeDetailScreenState extends State<EmployeeDetailScreen> {
                                         ? AppColors.completedGreen
                                         : const Color(0xFFD97706))
                                   : const Color(0xFF1E40AF),
-                              borderRadius: BorderRadius.circular(10),
+                              borderRadius: BorderRadius.circular(10.r),
                             ),
                             child: Text(
                               _currentStage >= 4
                                   ? (_isFormLocked ? 'LOCKED' : 'EDIT WINDOW')
                                   : 'STAGE 4/5',
-                              style: const TextStyle(
+                              style: TextStyle(
                                 color: Colors.white,
-                                fontSize: 10,
+                                fontSize: 10.sp,
                                 fontWeight: FontWeight.bold,
                               ),
                             ),
@@ -2735,9 +2785,9 @@ class _EmployeeDetailScreenState extends State<EmployeeDetailScreen> {
                     if (_currentStage >= 4)
                       Container(
                         width: double.infinity,
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 16,
-                          vertical: 10,
+                        padding: EdgeInsets.symmetric(
+                          horizontal: 16.w,
+                          vertical: 10.h,
                         ),
                         decoration: BoxDecoration(
                           color: _isFormLocked
@@ -2766,21 +2816,21 @@ class _EmployeeDetailScreenState extends State<EmployeeDetailScreen> {
                               _isFormLocked
                                   ? Icons.lock_outline_rounded
                                   : Icons.timer_outlined,
-                              size: 16,
+                              size: 16.sp,
                               color: _isFormLocked
                                   ? AppColors.completedGreen
                                   : (isDark
                                         ? const Color(0xFFFBBF24)
                                         : const Color(0xFFB45309)),
                             ),
-                            const SizedBox(width: 8),
+                            SizedBox(width: 8.w),
                             Expanded(
                               child: Text(
                                 _isFormLocked
                                     ? 'Completed section locked · 1-hour edit window ended'
                                     : 'Completed section editable for 1 hr · $_remainingEditLabel',
                                 style: TextStyle(
-                                  fontSize: 11.5,
+                                  fontSize: 11.5.sp,
                                   fontWeight: FontWeight.w600,
                                   color: _isFormLocked
                                       ? (isDark
@@ -2797,7 +2847,7 @@ class _EmployeeDetailScreenState extends State<EmployeeDetailScreen> {
                       ),
 
                     Padding(
-                      padding: const EdgeInsets.all(16.0),
+                      padding: EdgeInsets.all(16.r),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -2805,7 +2855,7 @@ class _EmployeeDetailScreenState extends State<EmployeeDetailScreen> {
                           // I. General Information
                           // ---------------------------------------------------
                           _buildSectionTitle('I. General Information', isDark),
-                          const SizedBox(height: 12),
+                          SizedBox(height: 12.h),
 
                           Row(
                             crossAxisAlignment: CrossAxisAlignment.start,
@@ -2817,7 +2867,7 @@ class _EmployeeDetailScreenState extends State<EmployeeDetailScreen> {
                                   isDark,
                                 ),
                               ),
-                              const SizedBox(width: 10),
+                              SizedBox(width: 10.w),
                               Expanded(
                                 child: _buildFormTextField(
                                   '* 2. Date & Time',
@@ -2866,26 +2916,26 @@ class _EmployeeDetailScreenState extends State<EmployeeDetailScreen> {
                               ),
                             ],
                           ),
-                          const SizedBox(height: 12),
+                          SizedBox(height: 12.h),
 
                           _buildFormTextField(
                             '3. Bank & Branch',
                             _bankBranchController,
                             isDark,
                           ),
-                          const SizedBox(height: 12),
+                          SizedBox(height: 12.h),
 
                           _buildFieldLabel('4. Type of Loan', isDark),
-                          const SizedBox(height: 6),
+                          SizedBox(height: 6.h),
                           Wrap(
-                            spacing: 8,
-                            runSpacing: 6,
+                            spacing: 8.w,
+                            runSpacing: 6.h,
                             children: _loanTypeOptions.map((type) {
                               final isSelected = _selectedLoanType == type;
                               return ChoiceChip(
                                 label: Text(
                                   type,
-                                  style: const TextStyle(fontSize: 11.5),
+                                  style: TextStyle(fontSize: 11.5.sp),
                                 ),
                                 selected: isSelected,
                                 onSelected: _isFormLocked
@@ -2911,7 +2961,7 @@ class _EmployeeDetailScreenState extends State<EmployeeDetailScreen> {
                               );
                             }).toList(),
                           ),
-                          const SizedBox(height: 12),
+                          SizedBox(height: 12.h),
 
                           Row(
                             children: [
@@ -2924,7 +2974,7 @@ class _EmployeeDetailScreenState extends State<EmployeeDetailScreen> {
                                   keyboardType: TextInputType.number,
                                 ),
                               ),
-                              const SizedBox(width: 10),
+                              SizedBox(width: 10.w),
                               Expanded(
                                 child: _buildFormTextField(
                                   '* 6. Name of the Owner',
@@ -2934,7 +2984,7 @@ class _EmployeeDetailScreenState extends State<EmployeeDetailScreen> {
                               ),
                             ],
                           ),
-                          const SizedBox(height: 12),
+                          SizedBox(height: 12.h),
 
                           _buildFormTextField(
                             '7. Phone Number & Owner\'s Residential Address',
@@ -2942,7 +2992,7 @@ class _EmployeeDetailScreenState extends State<EmployeeDetailScreen> {
                             isDark,
                             maxLines: 2,
                           ),
-                          const SizedBox(height: 12),
+                          SizedBox(height: 12.h),
 
                           Row(
                             children: [
@@ -2954,7 +3004,7 @@ class _EmployeeDetailScreenState extends State<EmployeeDetailScreen> {
                                   placeholder: 'e.g. Owner / Tenant / Wife',
                                 ),
                               ),
-                              const SizedBox(width: 10),
+                              SizedBox(width: 10.w),
                               Expanded(
                                 child: _buildFormTextField(
                                   '9. Relation with Owner/Applicant',
@@ -2965,7 +3015,7 @@ class _EmployeeDetailScreenState extends State<EmployeeDetailScreen> {
                               ),
                             ],
                           ),
-                          const SizedBox(height: 12),
+                          SizedBox(height: 12.h),
 
                           _buildFormTextField(
                             '10. Property Address',
@@ -2973,7 +3023,7 @@ class _EmployeeDetailScreenState extends State<EmployeeDetailScreen> {
                             isDark,
                             maxLines: 2,
                           ),
-                          const SizedBox(height: 12),
+                          SizedBox(height: 12.h),
 
                           Row(
                             crossAxisAlignment: CrossAxisAlignment.end,
@@ -2985,7 +3035,7 @@ class _EmployeeDetailScreenState extends State<EmployeeDetailScreen> {
                                   isDark,
                                 ),
                               ),
-                              const SizedBox(width: 8),
+                              SizedBox(width: 8.w),
                               Expanded(
                                 child: _buildFormTextField(
                                   'GPS — Longitude',
@@ -2993,7 +3043,7 @@ class _EmployeeDetailScreenState extends State<EmployeeDetailScreen> {
                                   isDark,
                                 ),
                               ),
-                              const SizedBox(width: 8),
+                              SizedBox(width: 8.w),
                               ElevatedButton.icon(
                                 onPressed: _isFormLocked
                                     ? null
@@ -3017,23 +3067,26 @@ class _EmployeeDetailScreenState extends State<EmployeeDetailScreen> {
                                 style: ElevatedButton.styleFrom(
                                   backgroundColor: const Color(0xFF1E40AF),
                                   foregroundColor: Colors.white,
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 14,
-                                    vertical: 12,
+                                  padding: EdgeInsets.symmetric(
+                                    horizontal: 12.w,
+                                    vertical: 11.h,
                                   ),
                                   shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(8),
+                                    borderRadius: BorderRadius.circular(8.r),
                                   ),
                                 ),
-                                icon: const Icon(Icons.my_location, size: 16),
-                                label: const Text(
+                                icon: Icon(Icons.my_location, size: 15.sp),
+                                label: Text(
                                   'Get',
-                                  style: TextStyle(fontWeight: FontWeight.bold),
+                                  style: TextStyle(
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 12.5.sp,
+                                  ),
                                 ),
                               ),
                             ],
                           ),
-                          const SizedBox(height: 4),
+                          SizedBox(height: 4.h),
                           Align(
                             alignment: Alignment.centerLeft,
                             child: TextButton.icon(
@@ -3046,22 +3099,22 @@ class _EmployeeDetailScreenState extends State<EmployeeDetailScreen> {
                                   ),
                                 );
                               },
-                              icon: const Icon(
+                              icon: Icon(
                                 Icons.map_outlined,
-                                size: 14,
-                                color: Color(0xFF1E40AF),
+                                size: 14.sp,
+                                color: const Color(0xFF1E40AF),
                               ),
-                              label: const Text(
+                              label: Text(
                                 'Open coordinates in Google Maps',
                                 style: TextStyle(
-                                  color: Color(0xFF1E40AF),
-                                  fontSize: 11,
+                                  color: const Color(0xFF1E40AF),
+                                  fontSize: 11.sp,
                                   decoration: TextDecoration.underline,
                                 ),
                               ),
                             ),
                           ),
-                          const SizedBox(height: 24),
+                          SizedBox(height: 24.h),
 
                           // ---------------------------------------------------
                           // II. Surrounding Area & Road Details
@@ -3070,20 +3123,20 @@ class _EmployeeDetailScreenState extends State<EmployeeDetailScreen> {
                             'II. Surrounding Area & Road Details',
                             isDark,
                           ),
-                          const SizedBox(height: 12),
+                          SizedBox(height: 12.h),
 
                           _buildFieldLabel('Surrounding Area', isDark),
-                          const SizedBox(height: 6),
+                          SizedBox(height: 6.h),
                           Wrap(
-                            spacing: 8,
-                            runSpacing: 6,
+                            spacing: 8.w,
+                            runSpacing: 6.h,
                             children: _surroundingAreaOptions.map((area) {
                               final isSelected =
                                   _selectedSurroundingArea == area;
                               return ChoiceChip(
                                 label: Text(
                                   area,
-                                  style: const TextStyle(fontSize: 11.5),
+                                  style: TextStyle(fontSize: 11.5.sp),
                                 ),
                                 selected: isSelected,
                                 onSelected: _isFormLocked
@@ -3110,7 +3163,7 @@ class _EmployeeDetailScreenState extends State<EmployeeDetailScreen> {
                               );
                             }).toList(),
                           ),
-                          const SizedBox(height: 12),
+                          SizedBox(height: 12.h),
 
                           _buildFormTextField(
                             'Road Width (ft)',
@@ -3118,12 +3171,12 @@ class _EmployeeDetailScreenState extends State<EmployeeDetailScreen> {
                             isDark,
                             placeholder: 'e.g. 30',
                           ),
-                          const SizedBox(height: 12),
+                          SizedBox(height: 12.h),
 
                           _buildFieldLabel('Road Type', isDark),
-                          const SizedBox(height: 8),
+                          SizedBox(height: 8.h),
                           _buildRoadTypeOptions(isDark),
-                          const SizedBox(height: 14),
+                          SizedBox(height: 14.h),
 
                           _buildFormTextField(
                             'Land Rate (Local Enquiry) – ₹ / Sq.ft',
@@ -3132,7 +3185,7 @@ class _EmployeeDetailScreenState extends State<EmployeeDetailScreen> {
                             placeholder: 'e.g. 1500',
                             keyboardType: TextInputType.number,
                           ),
-                          const SizedBox(height: 24),
+                          SizedBox(height: 24.h),
 
                           // ---------------------------------------------------
                           // III. Property Type & Occupancy (Exact from Image 2)
@@ -3141,12 +3194,12 @@ class _EmployeeDetailScreenState extends State<EmployeeDetailScreen> {
                             'III. Property Type & Occupancy',
                             isDark,
                           ),
-                          const SizedBox(height: 12),
+                          SizedBox(height: 12.h),
 
                           _buildFieldLabel('* Property Type', isDark),
-                          const SizedBox(height: 8),
+                          SizedBox(height: 8.h),
                           _buildPropertyTypeOptions(isDark),
-                          const SizedBox(height: 14),
+                          SizedBox(height: 14.h),
 
                           _buildFormTextField(
                             'Property Type — If Others',
@@ -3154,13 +3207,13 @@ class _EmployeeDetailScreenState extends State<EmployeeDetailScreen> {
                             isDark,
                             placeholder: 'Specify if Others selected above',
                           ),
-                          const SizedBox(height: 14),
+                          SizedBox(height: 14.h),
 
                           _buildFieldLabel(
                             'Property Occupied By (Floor-wise)',
                             isDark,
                           ),
-                          const SizedBox(height: 6),
+                          SizedBox(height: 6.h),
                           _buildPropertyOccupancyTable(isDark),
 
                           Align(
@@ -3184,7 +3237,7 @@ class _EmployeeDetailScreenState extends State<EmployeeDetailScreen> {
                                     },
                             ),
                           ),
-                          const SizedBox(height: 14),
+                          SizedBox(height: 14.h),
 
                           _buildFormTextField(
                             'Rent Amount (If Rented) — ₹',
@@ -3193,17 +3246,17 @@ class _EmployeeDetailScreenState extends State<EmployeeDetailScreen> {
                             placeholder: 'e.g. 15000',
                             keyboardType: TextInputType.number,
                           ),
-                          const SizedBox(height: 24),
+                          SizedBox(height: 24.h),
 
                           // ---------------------------------------------------
                           // IV. Building Details & Amenities
                           // ---------------------------------------------------
                           _buildSectionTitle('IV. Building Details', isDark),
-                          const SizedBox(height: 10),
+                          SizedBox(height: 10.h),
                           _buildFieldLabel('Building Details Table', isDark),
-                          const SizedBox(height: 6),
+                          SizedBox(height: 6.h),
                           _buildBuildingDetailsTable(isDark),
-                          const SizedBox(height: 8),
+                          SizedBox(height: 8.h),
                           Align(
                             alignment: Alignment.centerLeft,
                             child: AntButton.dashed(
@@ -3223,16 +3276,16 @@ class _EmployeeDetailScreenState extends State<EmployeeDetailScreen> {
                                     },
                             ),
                           ),
-                          const SizedBox(height: 14),
+                          SizedBox(height: 14.h),
 
                           // Amenities (Check all that apply)
                           _buildFieldLabel(
                             'Amenities (Check all that apply)',
                             isDark,
                           ),
-                          const SizedBox(height: 8),
+                          SizedBox(height: 8.h),
                           _buildAmenityCheckboxes(isDark),
-                          const SizedBox(height: 12),
+                          SizedBox(height: 12.h),
 
                           _buildFormTextField(
                             'Amenity Details (Borewell depth/type, Compound Wall rft, Cupboard/Shed sqft...)',
@@ -3240,7 +3293,7 @@ class _EmployeeDetailScreenState extends State<EmployeeDetailScreen> {
                             isDark,
                             maxLines: 3,
                           ),
-                          const SizedBox(height: 24),
+                          SizedBox(height: 24.h),
 
                           // ---------------------------------------------------
                           // V. Boundary Details & Measurements (Exact from Image 3)
@@ -3249,14 +3302,14 @@ class _EmployeeDetailScreenState extends State<EmployeeDetailScreen> {
                             'V. Boundary Details & Measurements',
                             isDark,
                           ),
-                          const SizedBox(height: 10),
+                          SizedBox(height: 10.h),
                           _buildFieldLabel(
                             'Boundary Details & Measurements',
                             isDark,
                           ),
-                          const SizedBox(height: 6),
+                          SizedBox(height: 6.h),
                           _buildBoundaryMeasurementsTable(isDark),
-                          const SizedBox(height: 8),
+                          SizedBox(height: 8.h),
                           Align(
                             alignment: Alignment.centerLeft,
                             child: AntButton.dashed(
@@ -3277,7 +3330,7 @@ class _EmployeeDetailScreenState extends State<EmployeeDetailScreen> {
                                     },
                             ),
                           ),
-                          const SizedBox(height: 12),
+                          SizedBox(height: 12.h),
 
                           Row(
                             children: [
@@ -3289,7 +3342,7 @@ class _EmployeeDetailScreenState extends State<EmployeeDetailScreen> {
                                   keyboardType: TextInputType.number,
                                 ),
                               ),
-                              const SizedBox(width: 12),
+                              SizedBox(width: 12.w),
                               Expanded(
                                 child: _buildFormTextField(
                                   'Built-up Area (sq.ft)',
@@ -3301,7 +3354,7 @@ class _EmployeeDetailScreenState extends State<EmployeeDetailScreen> {
                               ),
                             ],
                           ),
-                          const SizedBox(height: 24),
+                          SizedBox(height: 24.h),
 
                           // ---------------------------------------------------
                           // VI. Site / Land Plan & Building Plan (Exact from Image 3)
@@ -3310,20 +3363,20 @@ class _EmployeeDetailScreenState extends State<EmployeeDetailScreen> {
                             'VI. Site / Land Plan & Building Plan',
                             isDark,
                           ),
-                          const SizedBox(height: 10),
+                          SizedBox(height: 10.h),
 
                           // 1. Site / Land Plan Card
                           Text(
                             'Site / Land Plan [Road & Shape sketch / diagram]',
                             style: TextStyle(
-                              fontSize: 11.5,
+                              fontSize: 11.5.sp,
                               fontWeight: FontWeight.w600,
                               color: isDark
                                   ? Colors.grey[300]
                                   : const Color(0xFF475569),
                             ),
                           ),
-                          const SizedBox(height: 8),
+                          SizedBox(height: 8.h),
                           _buildPlanCard(
                             title: 'SITE / LAND PLAN',
                             tag: 'Road Frontage',
@@ -3340,20 +3393,20 @@ class _EmployeeDetailScreenState extends State<EmployeeDetailScreen> {
                                 ? null
                                 : () => _pickPlanDiagram(isBuildingPlan: false),
                           ),
-                          const SizedBox(height: 14),
+                          SizedBox(height: 14.h),
 
                           // 2. Building Plan Card
                           Text(
                             'Building Plan [Floor Layout sketch / diagram]',
                             style: TextStyle(
-                              fontSize: 11.5,
+                              fontSize: 11.5.sp,
                               fontWeight: FontWeight.w600,
                               color: isDark
                                   ? Colors.grey[300]
                                   : const Color(0xFF475569),
                             ),
                           ),
-                          const SizedBox(height: 8),
+                          SizedBox(height: 8.h),
                           _buildPlanCard(
                             title: 'BUILDING PLAN',
                             tag: 'Road Frontage',
@@ -3369,7 +3422,7 @@ class _EmployeeDetailScreenState extends State<EmployeeDetailScreen> {
                                 ? null
                                 : () => _pickPlanDiagram(isBuildingPlan: true),
                           ),
-                          const SizedBox(height: 24),
+                          SizedBox(height: 24.h),
 
                           // ---------------------------------------------------
                           // VII. Site Photos & Inspection Uploads (Image 4 exact)
@@ -3378,47 +3431,47 @@ class _EmployeeDetailScreenState extends State<EmployeeDetailScreen> {
                             'VII. Site Photos & Inspection Uploads',
                             isDark,
                           ),
-                          const SizedBox(height: 6),
+                          SizedBox(height: 6.h),
                           Text(
                             '* Take photos or upload images from gallery for all required views',
                             style: TextStyle(
-                              fontSize: 11,
+                              fontSize: 11.sp,
                               color: isDark
                                   ? Colors.grey[400]
                                   : const Color(0xFF64748B),
                             ),
                           ),
-                          const SizedBox(height: 12),
+                          SizedBox(height: 12.h),
 
                           ..._inspectionPhotoSlots.map(
                             (slot) => _buildInspectionPhotoCard(slot, isDark),
                           ),
                           if (_currentStage < 4) ...[
-                            const SizedBox(height: 14),
+                            SizedBox(height: 14.h),
 
                             // Blue Guidance Banner (from Image 4)
                             Container(
                               width: double.infinity,
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 16,
-                                vertical: 12,
+                              padding: EdgeInsets.symmetric(
+                                horizontal: 16.w,
+                                vertical: 12.h,
                               ),
                               decoration: BoxDecoration(
                                 color: const Color(0xFF1E40AF),
-                                borderRadius: BorderRadius.circular(10),
+                                borderRadius: BorderRadius.circular(10.r),
                               ),
-                              child: const Text(
+                              child: Text(
                                 'Please review the inspection details below and tap "Submit Inspection Report"',
                                 textAlign: TextAlign.center,
                                 style: TextStyle(
                                   color: Colors.white,
-                                  fontSize: 12.5,
+                                  fontSize: 12.5.sp,
                                   fontWeight: FontWeight.w600,
                                 ),
                               ),
                             ),
                           ],
-                          const SizedBox(height: 24),
+                          SizedBox(height: 24.h),
 
                           // ---------------------------------------------------
                           // VIII. Remarks & Observations (Exact from Image 3 & 4)
@@ -3427,7 +3480,7 @@ class _EmployeeDetailScreenState extends State<EmployeeDetailScreen> {
                             'VIII. Remarks & Observations',
                             isDark,
                           ),
-                          const SizedBox(height: 12),
+                          SizedBox(height: 12.h),
 
                           _buildFormTextField(
                             'Remarks, if any',
@@ -3436,7 +3489,7 @@ class _EmployeeDetailScreenState extends State<EmployeeDetailScreen> {
                             placeholder: 'Any general remarks observed during the site inspection',
                             maxLines: 3,
                           ),
-                          const SizedBox(height: 14),
+                          SizedBox(height: 14.h),
 
                           _buildFormTextField(
                             'Property Observations',
@@ -3445,7 +3498,7 @@ class _EmployeeDetailScreenState extends State<EmployeeDetailScreen> {
                             placeholder: 'Physical observations of the site, neighborhood, high-tension lines, etc.',
                             maxLines: 3,
                           ),
-                          const SizedBox(height: 14),
+                          SizedBox(height: 14.h),
 
                           _buildFormTextField(
                             'Valuation-Related Observations',
@@ -3454,7 +3507,7 @@ class _EmployeeDetailScreenState extends State<EmployeeDetailScreen> {
                             placeholder: 'Prevailing market rates, comparable sales, deviations...',
                             maxLines: 3,
                           ),
-                          const SizedBox(height: 24),
+                          SizedBox(height: 24.h),
 
                           // ---------------------------------------------------
                           // Additional Evidence Upload Section
@@ -3463,15 +3516,15 @@ class _EmployeeDetailScreenState extends State<EmployeeDetailScreen> {
                             'Additional Evidence & Documents',
                             isDark,
                           ),
-                          const SizedBox(height: 10),
+                          SizedBox(height: 10.h),
 
                           Container(
-                            padding: const EdgeInsets.all(16),
+                            padding: EdgeInsets.all(16.r),
                             decoration: BoxDecoration(
                               color: isDark
                                   ? const Color(0xFF1E293B)
                                   : Colors.white,
-                              borderRadius: BorderRadius.circular(14),
+                              borderRadius: BorderRadius.circular(14.r),
                               border: Border.all(
                                 color: isDark
                                     ? const Color.fromRGBO(255, 255, 255, 0.08)
@@ -3482,21 +3535,21 @@ class _EmployeeDetailScreenState extends State<EmployeeDetailScreen> {
                               children: [
                                 // Upload Evidence Dotted Card
                                 InkWell(
-                                  borderRadius: BorderRadius.circular(12),
+                                  borderRadius: BorderRadius.circular(12.r),
                                   onTap: _isFormLocked
                                       ? null
                                       : _showUploadEvidenceModal,
                                   child: Container(
                                     width: double.infinity,
-                                    padding: const EdgeInsets.symmetric(
-                                      vertical: 22,
-                                      horizontal: 16,
+                                    padding: EdgeInsets.symmetric(
+                                      vertical: 22.h,
+                                      horizontal: 16.w,
                                     ),
                                     decoration: BoxDecoration(
                                       color: isDark
                                           ? const Color(0xFF334155)
                                           : const Color(0xFFF8FAFC),
-                                      borderRadius: BorderRadius.circular(12),
+                                      borderRadius: BorderRadius.circular(12.r),
                                       border: Border.all(
                                         color: _isFormLocked
                                             ? const Color(0xFFCBD5E1)
@@ -3512,30 +3565,30 @@ class _EmployeeDetailScreenState extends State<EmployeeDetailScreen> {
                                           _isFormLocked
                                               ? Icons.lock_outline_rounded
                                               : Icons.upload_outlined,
-                                          size: 28,
+                                          size: 28.sp,
                                           color: _isFormLocked
                                               ? const Color(0xFF94A3B8)
                                               : const Color(0xFF1E40AF),
                                         ),
-                                        const SizedBox(height: 6),
+                                        SizedBox(height: 6.h),
                                         Text(
                                           _isFormLocked
                                               ? 'Evidence uploads locked'
                                               : 'Upload evidence',
                                           style: TextStyle(
-                                            fontSize: 14,
+                                            fontSize: 14.sp,
                                             fontWeight: FontWeight.bold,
                                             color: _isFormLocked
                                                 ? const Color(0xFF64748B)
                                                 : const Color(0xFF1E40AF),
                                           ),
                                         ),
-                                        const SizedBox(height: 4),
+                                        SizedBox(height: 4.h),
                                         Text(
                                           'Photos, videos, audio and documents — sorted automatically',
                                           textAlign: TextAlign.center,
                                           style: TextStyle(
-                                            fontSize: 11,
+                                            fontSize: 11.sp,
                                             color: isDark
                                                 ? Colors.grey[400]
                                                 : const Color(0xFF64748B),
@@ -3545,7 +3598,7 @@ class _EmployeeDetailScreenState extends State<EmployeeDetailScreen> {
                                     ),
                                   ),
                                 ),
-                                const SizedBox(height: 14),
+                                SizedBox(height: 14.h),
 
                                 // Evidence Badges Row (from Image 3 & 4)
                                 SingleChildScrollView(
@@ -3554,16 +3607,16 @@ class _EmployeeDetailScreenState extends State<EmployeeDetailScreen> {
                                     children: [
                                       // Evidence min requirement pill
                                       Container(
-                                        padding: const EdgeInsets.symmetric(
-                                          horizontal: 10,
-                                          vertical: 4,
+                                        padding: EdgeInsets.symmetric(
+                                          horizontal: 10.w,
+                                          vertical: 4.h,
                                         ),
                                         decoration: BoxDecoration(
                                           color: _evidenceList.isNotEmpty
                                               ? const Color(0xFFDCFCE7)
                                               : const Color(0xFFFEE2E2),
                                           borderRadius: BorderRadius.circular(
-                                            12,
+                                            12.r,
                                           ),
                                           border: Border.all(
                                             color: _evidenceList.isNotEmpty
@@ -3574,7 +3627,7 @@ class _EmployeeDetailScreenState extends State<EmployeeDetailScreen> {
                                         child: Text(
                                           'Evidence: ${_evidenceList.length} / min 1 (any type)',
                                           style: TextStyle(
-                                            fontSize: 10.5,
+                                            fontSize: 10.5.sp,
                                             fontWeight: FontWeight.bold,
                                             color: _evidenceList.isNotEmpty
                                                 ? AppColors.completedGreen
@@ -3582,27 +3635,27 @@ class _EmployeeDetailScreenState extends State<EmployeeDetailScreen> {
                                           ),
                                         ),
                                       ),
-                                      const SizedBox(width: 6),
+                                      SizedBox(width: 6.w),
                                       _buildEvidenceChip(
                                         'Photos: ${_evidenceList.where((e) => e.type == 'Photo').length}',
                                         isDark,
                                       ),
-                                      const SizedBox(width: 6),
+                                      SizedBox(width: 6.w),
                                       _buildEvidenceChip(
                                         'Videos: ${_evidenceList.where((e) => e.type == 'Video').length}',
                                         isDark,
                                       ),
-                                      const SizedBox(width: 6),
+                                      SizedBox(width: 6.w),
                                       _buildEvidenceChip(
                                         'Audio: ${_evidenceList.where((e) => e.type == 'Audio').length}',
                                         isDark,
                                       ),
-                                      const SizedBox(width: 6),
+                                      SizedBox(width: 6.w),
                                       _buildEvidenceChip(
                                         'Property Documents: ${_evidenceList.where((e) => e.type == 'Document').length}',
                                         isDark,
                                       ),
-                                      const SizedBox(width: 6),
+                                      SizedBox(width: 6.w),
                                       _buildEvidenceChip(
                                         'Supporting Documents: 0',
                                         isDark,
@@ -3610,7 +3663,7 @@ class _EmployeeDetailScreenState extends State<EmployeeDetailScreen> {
                                     ],
                                   ),
                                 ),
-                                const SizedBox(height: 12),
+                                SizedBox(height: 12.h),
 
                                 // Uploaded Evidence List Items with real thumbnails
                                 if (_evidenceList.isNotEmpty) ...[
@@ -3619,16 +3672,16 @@ class _EmployeeDetailScreenState extends State<EmployeeDetailScreen> {
                                         item.filePath != null &&
                                         File(item.filePath!).existsSync();
                                     return Container(
-                                      margin: const EdgeInsets.only(bottom: 6),
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: 10,
-                                        vertical: 8,
+                                      margin: EdgeInsets.only(bottom: 6.h),
+                                      padding: EdgeInsets.symmetric(
+                                        horizontal: 10.w,
+                                        vertical: 8.h,
                                       ),
                                       decoration: BoxDecoration(
                                         color: isDark
                                             ? const Color(0xFF334155)
                                             : const Color(0xFFEFF6FF),
-                                        borderRadius: BorderRadius.circular(8),
+                                        borderRadius: BorderRadius.circular(8.r),
                                       ),
                                       child: Row(
                                         children: [
@@ -3641,11 +3694,11 @@ class _EmployeeDetailScreenState extends State<EmployeeDetailScreen> {
                                                   ),
                                               child: ClipRRect(
                                                 borderRadius:
-                                                    BorderRadius.circular(4),
+                                                    BorderRadius.circular(4.r),
                                                 child: Image.file(
                                                   File(item.filePath!),
-                                                  width: 32,
-                                                  height: 32,
+                                                  width: 32.r,
+                                                  height: 32.r,
                                                   fit: BoxFit.cover,
                                                 ),
                                               ),
@@ -3662,10 +3715,10 @@ class _EmployeeDetailScreenState extends State<EmployeeDetailScreen> {
                                                         ? Icons
                                                               .description_outlined
                                                         : Icons.attach_file),
-                                              size: 18,
+                                              size: 18.sp,
                                               color: const Color(0xFF1E40AF),
                                             ),
-                                          const SizedBox(width: 8),
+                                          SizedBox(width: 8.w),
                                           Expanded(
                                             child: InkWell(
                                               onTap: hasFile
@@ -3685,10 +3738,10 @@ class _EmployeeDetailScreenState extends State<EmployeeDetailScreen> {
                                                   : null,
                                               child: Text(
                                                 '${item.name} (${item.size}) · ${item.time}',
-                                                style: const TextStyle(
-                                                  fontSize: 10.5,
+                                                style: TextStyle(
+                                                  fontSize: 10.5.sp,
                                                   fontWeight: FontWeight.w600,
-                                                  color: Color(0xFF1E40AF),
+                                                  color: const Color(0xFF1E40AF),
                                                 ),
                                                 overflow: TextOverflow.ellipsis,
                                               ),
@@ -3697,7 +3750,7 @@ class _EmployeeDetailScreenState extends State<EmployeeDetailScreen> {
                                           IconButton(
                                             icon: Icon(
                                               Icons.close_rounded,
-                                              size: 16,
+                                              size: 16.sp,
                                               color: _isFormLocked
                                                   ? Colors.grey
                                                   : Colors.red,
@@ -3720,11 +3773,11 @@ class _EmployeeDetailScreenState extends State<EmployeeDetailScreen> {
                                   }),
                                 ],
 
-                                const SizedBox(height: 6),
+                                SizedBox(height: 6.h),
                                 Text(
                                   'Files stay on this device for the demo — they are not uploaded to a server.',
                                   style: TextStyle(
-                                    fontSize: 10.5,
+                                    fontSize: 10.5.sp,
                                     fontStyle: FontStyle.italic,
                                     color: isDark
                                         ? Colors.grey[500]
@@ -3734,7 +3787,7 @@ class _EmployeeDetailScreenState extends State<EmployeeDetailScreen> {
                               ],
                             ),
                           ),
-                          const SizedBox(height: 24),
+                          SizedBox(height: 24.h),
 
                           // ---------------------------------------------------
                           // Bottom Actions: Save Draft & Submit Inspection
@@ -3746,29 +3799,33 @@ class _EmployeeDetailScreenState extends State<EmployeeDetailScreen> {
                                   child: OutlinedButton.icon(
                                     onPressed: _saveInspectionDraft,
                                     style: OutlinedButton.styleFrom(
-                                      padding: const EdgeInsets.symmetric(
-                                        vertical: 14,
+                                      padding: EdgeInsets.symmetric(
+                                        horizontal: 8.w,
+                                        vertical: 14.h,
                                       ),
                                       side: const BorderSide(
                                         color: Color(0xFFCBD5E1),
                                       ),
                                       shape: RoundedRectangleBorder(
-                                        borderRadius: BorderRadius.circular(10),
+                                        borderRadius: BorderRadius.circular(10.r),
                                       ),
                                     ),
-                                    icon: const Icon(
+                                    icon: Icon(
                                       Icons.save_outlined,
-                                      size: 18,
+                                      size: 18.sp,
                                     ),
-                                    label: const Text(
+                                    label: Text(
                                       'Save Draft',
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
                                       style: TextStyle(
                                         fontWeight: FontWeight.w600,
+                                        fontSize: 13.sp,
                                       ),
                                     ),
                                   ),
                                 ),
-                                const SizedBox(width: 12),
+                                SizedBox(width: 12.w),
                                 Expanded(
                                   flex: 2,
                                   child: ElevatedButton.icon(
@@ -3776,23 +3833,26 @@ class _EmployeeDetailScreenState extends State<EmployeeDetailScreen> {
                                     style: ElevatedButton.styleFrom(
                                       backgroundColor: const Color(0xFF1E40AF),
                                       foregroundColor: Colors.white,
-                                      padding: const EdgeInsets.symmetric(
-                                        vertical: 14,
+                                      padding: EdgeInsets.symmetric(
+                                        horizontal: 10.w,
+                                        vertical: 14.h,
                                       ),
                                       shape: RoundedRectangleBorder(
-                                        borderRadius: BorderRadius.circular(10),
+                                        borderRadius: BorderRadius.circular(10.r),
                                       ),
                                       elevation: 0,
                                     ),
-                                    icon: const Icon(
+                                    icon: Icon(
                                       Icons.send_rounded,
-                                      size: 18,
+                                      size: 18.sp,
                                     ),
-                                    label: const Text(
+                                    label: Text(
                                       'Submit Inspection Report',
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
                                       style: TextStyle(
                                         fontWeight: FontWeight.bold,
-                                        fontSize: 13.5,
+                                        fontSize: 13.5.sp,
                                       ),
                                     ),
                                   ),
@@ -3803,16 +3863,16 @@ class _EmployeeDetailScreenState extends State<EmployeeDetailScreen> {
                             if (!_isFormLocked) ...[
                               Container(
                                 width: double.infinity,
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 14,
-                                  vertical: 12,
+                                padding: EdgeInsets.symmetric(
+                                  horizontal: 14.w,
+                                  vertical: 12.h,
                                 ),
                                 decoration: BoxDecoration(
                                   color: isDark
                                       ? const Color(0xFF78350F)
                                             .withValues(alpha: 0.25)
                                       : const Color(0xFFFFFBEB),
-                                  borderRadius: BorderRadius.circular(10),
+                                  borderRadius: BorderRadius.circular(10.r),
                                   border: Border.all(
                                     color: const Color(0xFFF59E0B)
                                         .withValues(alpha: 0.4),
@@ -3825,9 +3885,9 @@ class _EmployeeDetailScreenState extends State<EmployeeDetailScreen> {
                                       color: isDark
                                           ? const Color(0xFFFBBF24)
                                           : const Color(0xFFB45309),
-                                      size: 20,
+                                      size: 20.sp,
                                     ),
-                                    const SizedBox(width: 8),
+                                    SizedBox(width: 8.w),
                                     Expanded(
                                       child: Text(
                                         'Completed — Editable for 1 hour ($_remainingEditLabel)',
@@ -3836,14 +3896,14 @@ class _EmployeeDetailScreenState extends State<EmployeeDetailScreen> {
                                               ? const Color(0xFFFDE68A)
                                               : const Color(0xFF92400E),
                                           fontWeight: FontWeight.w600,
-                                          fontSize: 12.5,
+                                          fontSize: 12.5.sp,
                                         ),
                                       ),
                                     ),
                                   ],
                                 ),
                               ),
-                              const SizedBox(height: 12),
+                              SizedBox(height: 12.h),
                               SizedBox(
                                 width: double.infinity,
                                 child: ElevatedButton.icon(
@@ -3851,23 +3911,23 @@ class _EmployeeDetailScreenState extends State<EmployeeDetailScreen> {
                                   style: ElevatedButton.styleFrom(
                                     backgroundColor: const Color(0xFF1E40AF),
                                     foregroundColor: Colors.white,
-                                    padding: const EdgeInsets.symmetric(
-                                      vertical: 14,
+                                    padding: EdgeInsets.symmetric(
+                                      vertical: 14.h,
                                     ),
                                     shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(10),
+                                      borderRadius: BorderRadius.circular(10.r),
                                     ),
                                     elevation: 0,
                                   ),
-                                  icon: const Icon(
+                                  icon: Icon(
                                     Icons.save_as_rounded,
-                                    size: 18,
+                                    size: 18.sp,
                                   ),
-                                  label: const Text(
+                                  label: Text(
                                     'Update Inspection Report',
                                     style: TextStyle(
                                       fontWeight: FontWeight.bold,
-                                      fontSize: 13.5,
+                                      fontSize: 13.5.sp,
                                     ),
                                   ),
                                 ),
@@ -3875,13 +3935,13 @@ class _EmployeeDetailScreenState extends State<EmployeeDetailScreen> {
                             ] else
                               Container(
                                 width: double.infinity,
-                                padding: const EdgeInsets.all(14),
+                                padding: EdgeInsets.all(14.r),
                                 decoration: BoxDecoration(
                                   color: isDark
                                       ? const Color(0xFF064E3B)
                                             .withValues(alpha: 0.35)
                                       : const Color(0xFFDCFCE7),
-                                  borderRadius: BorderRadius.circular(10),
+                                  borderRadius: BorderRadius.circular(10.r),
                                   border: Border.all(
                                     color: isDark
                                         ? AppColors.completedGreen.withValues(
@@ -3893,12 +3953,12 @@ class _EmployeeDetailScreenState extends State<EmployeeDetailScreen> {
                                 child: Row(
                                   mainAxisAlignment: MainAxisAlignment.center,
                                   children: [
-                                    const Icon(
+                                    Icon(
                                       Icons.verified_rounded,
                                       color: AppColors.completedGreen,
-                                      size: 22,
+                                      size: 22.sp,
                                     ),
-                                    const SizedBox(width: 8),
+                                    SizedBox(width: 8.w),
                                     Flexible(
                                       child: Text(
                                         'Inspection Report Finalized & Locked (1 hr window ended)',
@@ -3908,7 +3968,7 @@ class _EmployeeDetailScreenState extends State<EmployeeDetailScreen> {
                                               ? const Color(0xFF6EE7B7)
                                               : AppColors.completedGreen,
                                           fontWeight: FontWeight.bold,
-                                          fontSize: 13,
+                                          fontSize: 13.sp,
                                         ),
                                       ),
                                     ),
@@ -3922,9 +3982,10 @@ class _EmployeeDetailScreenState extends State<EmployeeDetailScreen> {
                   ],
                 ),
               ),
-              const SizedBox(height: 32),
+              SizedBox(height: 32.h),
             ],
           ],
+          ),
         ),
       ),
     );
@@ -3935,7 +3996,7 @@ class _EmployeeDetailScreenState extends State<EmployeeDetailScreen> {
   // ---------------------------------------------------------------------------
   Widget _buildSectionTitle(String title, bool isDark) {
     return Container(
-      padding: const EdgeInsets.only(bottom: 6),
+      padding: EdgeInsets.only(bottom: 6.h),
       decoration: const BoxDecoration(
         border: Border(
           bottom: BorderSide(color: Color(0xFF1E40AF), width: 1.8),
@@ -3943,10 +4004,10 @@ class _EmployeeDetailScreenState extends State<EmployeeDetailScreen> {
       ),
       child: Text(
         title,
-        style: const TextStyle(
-          fontSize: 14.5,
+        style: TextStyle(
+          fontSize: 14.5.sp,
           fontWeight: FontWeight.bold,
-          color: Color(0xFF1E40AF),
+          color: const Color(0xFF1E40AF),
         ),
       ),
     );
@@ -3956,7 +4017,7 @@ class _EmployeeDetailScreenState extends State<EmployeeDetailScreen> {
     return Text(
       label,
       style: TextStyle(
-        fontSize: 12,
+        fontSize: 12.sp,
         fontWeight: FontWeight.w600,
         color: isDark ? Colors.grey[300] : const Color(0xFF475569),
       ),
@@ -3977,31 +4038,31 @@ class _EmployeeDetailScreenState extends State<EmployeeDetailScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         _buildFieldLabel(label, isDark),
-        const SizedBox(height: 5),
+        SizedBox(height: 5.h),
         TextField(
           controller: controller,
           enabled: !_isFormLocked,
           maxLines: maxLines,
           keyboardType: keyboardType,
-          style: const TextStyle(fontSize: 12.5),
+          style: TextStyle(fontSize: 12.5.sp),
           decoration: InputDecoration(
             hintText: placeholder,
-            hintStyle: const TextStyle(color: Color(0xFF94A3B8), fontSize: 12),
+            hintStyle: TextStyle(color: const Color(0xFF94A3B8), fontSize: 12.sp),
             isDense: true,
             filled: true,
             fillColor: isDark
                 ? const Color(0xFF334155)
                 : const Color(0xFFF8FAFC),
-            contentPadding: const EdgeInsets.symmetric(
-              horizontal: 10,
-              vertical: 9,
+            contentPadding: EdgeInsets.symmetric(
+              horizontal: 10.w,
+              vertical: 9.h,
             ),
             suffixIcon: suffixIcon != null
                 ? InkWell(
                     onTap: onSuffixTap,
                     child: Icon(
                       suffixIcon,
-                      size: 18,
+                      size: 18.sp,
                       color: onSuffixTap == null
                           ? const Color(0xFF94A3B8)
                           : const Color(0xFF1E40AF),
@@ -4009,15 +4070,15 @@ class _EmployeeDetailScreenState extends State<EmployeeDetailScreen> {
                   )
                 : null,
             border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(6),
+              borderRadius: BorderRadius.circular(6.r),
               borderSide: const BorderSide(color: Color(0xFFCBD5E1)),
             ),
             enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(6),
+              borderRadius: BorderRadius.circular(6.r),
               borderSide: const BorderSide(color: Color(0xFFCBD5E1)),
             ),
             focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(6),
+              borderRadius: BorderRadius.circular(6.r),
               borderSide: const BorderSide(
                 color: Color(0xFF1E40AF),
                 width: 1.5,
@@ -4031,15 +4092,15 @@ class _EmployeeDetailScreenState extends State<EmployeeDetailScreen> {
 
   Widget _buildEvidenceChip(String label, bool isDark) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 4.h),
       decoration: BoxDecoration(
         color: isDark ? const Color(0xFF334155) : const Color(0xFFF1F5F9),
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(10.r),
       ),
       child: Text(
         label,
         style: TextStyle(
-          fontSize: 10.5,
+          fontSize: 10.5.sp,
           fontWeight: FontWeight.w500,
           color: isDark ? Colors.grey[300] : const Color(0xFF475569),
         ),
@@ -4063,10 +4124,10 @@ class _EmployeeDetailScreenState extends State<EmployeeDetailScreen> {
     required VoidCallback? onUpload,
   }) {
     return Container(
-      padding: const EdgeInsets.all(12),
+      padding: EdgeInsets.all(12.r),
       decoration: BoxDecoration(
         color: isDark ? const Color(0xFF1E293B) : const Color(0xFFF8FAFC),
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(10.r),
         border: Border.all(color: const Color(0xFFCBD5E1)),
       ),
       child: Column(
@@ -4076,70 +4137,76 @@ class _EmployeeDetailScreenState extends State<EmployeeDetailScreen> {
             Text(
               subtitle,
               style: TextStyle(
-                fontSize: 11.5,
+                fontSize: 11.5.sp,
                 fontWeight: FontWeight.w600,
                 color: isDark ? Colors.grey[300] : const Color(0xFF475569),
               ),
             ),
-            const SizedBox(height: 8),
+            SizedBox(height: 8.h),
           ],
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                title,
-                style: const TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.bold,
-                  color: Color(0xFF1E40AF),
+              Expanded(
+                child: Text(
+                  title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 12.sp,
+                    fontWeight: FontWeight.bold,
+                    color: const Color(0xFF1E40AF),
+                  ),
                 ),
               ),
+              SizedBox(width: 8.w),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 2.h),
                 decoration: BoxDecoration(
                   color: const Color(0xFFCCFBF1),
-                  borderRadius: BorderRadius.circular(6),
+                  borderRadius: BorderRadius.circular(6.r),
                 ),
                 child: Text(
                   tag,
-                  style: const TextStyle(
-                    fontSize: 10,
+                  style: TextStyle(
+                    fontSize: 10.sp,
                     fontWeight: FontWeight.bold,
-                    color: Color(0xFF0F766E),
+                    color: const Color(0xFF0F766E),
                   ),
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 10),
-          Row(
+          SizedBox(height: 10.h),
+          Wrap(
+            spacing: 8.w,
+            runSpacing: 8.h,
             children: [
               ElevatedButton.icon(
                 onPressed: onDraw,
                 style: ElevatedButton.styleFrom(
                   backgroundColor: const Color(0xFF1E40AF),
                   foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 8,
+                  padding: EdgeInsets.symmetric(
+                    horizontal: 12.w,
+                    vertical: 8.h,
                   ),
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(8),
+                    borderRadius: BorderRadius.circular(8.r),
                   ),
                 ),
-                icon: const Icon(Icons.edit_outlined, size: 15),
-                label: const Text(
+                icon: Icon(Icons.edit_outlined, size: 15.sp),
+                label: Text(
                   'Draw Sketch',
-                  style: TextStyle(fontSize: 12),
+                  style: TextStyle(fontSize: 12.sp),
                 ),
               ),
-              const SizedBox(width: 8),
               OutlinedButton.icon(
                 onPressed: onUpload,
                 style: OutlinedButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 8,
+                  padding: EdgeInsets.symmetric(
+                    horizontal: 12.w,
+                    vertical: 8.h,
                   ),
                   side: BorderSide(
                     color: onUpload == null
@@ -4147,12 +4214,12 @@ class _EmployeeDetailScreenState extends State<EmployeeDetailScreen> {
                         : const Color(0xFF64748B),
                   ),
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(8),
+                    borderRadius: BorderRadius.circular(8.r),
                   ),
                 ),
                 icon: Icon(
                   Icons.upload_file_outlined,
-                  size: 15,
+                  size: 15.sp,
                   color: onUpload == null
                       ? const Color(0xFF94A3B8)
                       : const Color(0xFF64748B),
@@ -4160,7 +4227,7 @@ class _EmployeeDetailScreenState extends State<EmployeeDetailScreen> {
                 label: Text(
                   'Upload Diagram',
                   style: TextStyle(
-                    fontSize: 12,
+                    fontSize: 12.sp,
                     color: onUpload == null
                         ? const Color(0xFF94A3B8)
                         : const Color(0xFF64748B),
@@ -4169,81 +4236,81 @@ class _EmployeeDetailScreenState extends State<EmployeeDetailScreen> {
               ),
             ],
           ),
-          const SizedBox(height: 10),
+          SizedBox(height: 10.h),
 
           // Plan Preview Box with ===== ROAD =====
           Container(
             width: double.infinity,
-            padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 10),
+            padding: EdgeInsets.symmetric(vertical: 12.h, horizontal: 10.w),
             decoration: BoxDecoration(
               color: isDark ? const Color(0xFF334155) : const Color(0xFFF1F5F9),
-              borderRadius: BorderRadius.circular(8),
+              borderRadius: BorderRadius.circular(8.r),
               border: Border.all(color: const Color(0xFFE2E8F0)),
             ),
             child: Column(
               children: [
                 Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 3,
+                  padding: EdgeInsets.symmetric(
+                    horizontal: 10.w,
+                    vertical: 3.h,
                   ),
                   decoration: BoxDecoration(
                     color: isDark
                         ? const Color(0xFF1E293B)
                         : const Color(0xFFDCFCE7),
-                    borderRadius: BorderRadius.circular(4),
+                    borderRadius: BorderRadius.circular(4.r),
                     border: Border.all(color: const Color(0xFF86EFAC)),
                   ),
-                  child: const Text(
+                  child: Text(
                     '===== ROAD =====',
                     style: TextStyle(
-                      fontSize: 10,
+                      fontSize: 10.sp,
                       fontWeight: FontWeight.bold,
-                      color: Color(0xFF15803D),
+                      color: const Color(0xFF15803D),
                     ),
                   ),
                 ),
-                const SizedBox(height: 10),
+                SizedBox(height: 10.h),
                 if (filePath != null && File(filePath).existsSync()) ...[
                   GestureDetector(
                     onTap: () => _showImagePreviewDialog(filePath, title),
                     child: ClipRRect(
-                      borderRadius: BorderRadius.circular(8),
+                      borderRadius: BorderRadius.circular(8.r),
                       child: Stack(
                         alignment: Alignment.center,
                         children: [
                           Image.file(
                             File(filePath),
-                            height: 130,
+                            height: 130.h,
                             width: double.infinity,
                             fit: BoxFit.contain,
                           ),
                           Positioned(
-                            bottom: 6,
-                            right: 6,
+                            bottom: 6.h,
+                            right: 6.w,
                             child: Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 6,
-                                vertical: 2,
+                              padding: EdgeInsets.symmetric(
+                                horizontal: 6.w,
+                                vertical: 2.h,
                               ),
                               decoration: BoxDecoration(
                                 color: const Color(0x99000000),
-                                borderRadius: BorderRadius.circular(4),
+                                borderRadius: BorderRadius.circular(4.r),
                               ),
-                              child: const Row(
+                              child: Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
                                   Icon(
                                     Icons.zoom_in,
                                     color: Colors.white,
-                                    size: 12,
+                                    size: 12.sp,
                                   ),
-                                  SizedBox(width: 3),
+                                  SizedBox(width: 3.w),
                                   Text(
                                     'Preview',
                                     style: TextStyle(
                                       color: Colors.white,
-                                      fontSize: 10,
+                                      fontSize: 10.sp,
                                     ),
                                   ),
                                 ],
@@ -4254,22 +4321,22 @@ class _EmployeeDetailScreenState extends State<EmployeeDetailScreen> {
                       ),
                     ),
                   ),
-                  const SizedBox(height: 6),
+                  SizedBox(height: 6.h),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.check_circle_rounded,
                         color: AppColors.completedGreen,
-                        size: 16,
+                        size: 16.sp,
                       ),
-                      const SizedBox(width: 6),
+                      SizedBox(width: 6.w),
                       Expanded(
                         child: Text(
                           planName ?? 'Diagram uploaded',
                           textAlign: TextAlign.center,
-                          style: const TextStyle(
-                            fontSize: 11,
+                          style: TextStyle(
+                            fontSize: 11.sp,
                             fontWeight: FontWeight.bold,
                             color: AppColors.completedGreen,
                           ),
@@ -4280,14 +4347,14 @@ class _EmployeeDetailScreenState extends State<EmployeeDetailScreen> {
                   ),
                 ] else if (strokes != null && strokes.isNotEmpty) ...[
                   ClipRRect(
-                    borderRadius: BorderRadius.circular(8),
+                    borderRadius: BorderRadius.circular(8.r),
                     child: Container(
-                      height: 130,
+                      height: 130.h,
                       width: double.infinity,
                       decoration: BoxDecoration(
                         color: isDark ? const Color(0xFF1E293B) : Colors.white,
                         border: Border.all(color: const Color(0xFFCBD5E1)),
-                        borderRadius: BorderRadius.circular(8),
+                        borderRadius: BorderRadius.circular(8.r),
                       ),
                       child: CustomPaint(
                         painter: _SketchPainter(
@@ -4298,22 +4365,26 @@ class _EmployeeDetailScreenState extends State<EmployeeDetailScreen> {
                       ),
                     ),
                   ),
-                  const SizedBox(height: 6),
+                  SizedBox(height: 6.h),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.check_circle_rounded,
                         color: AppColors.completedGreen,
-                        size: 16,
+                        size: 16.sp,
                       ),
-                      const SizedBox(width: 6),
-                      Text(
-                        planName ?? 'Hand-drawn sketch attached',
-                        style: const TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.bold,
-                          color: AppColors.completedGreen,
+                      SizedBox(width: 6.w),
+                      Flexible(
+                        child: Text(
+                          planName ?? 'Hand-drawn sketch attached',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 11.sp,
+                            fontWeight: FontWeight.bold,
+                            color: AppColors.completedGreen,
+                          ),
                         ),
                       ),
                     ],
@@ -4323,7 +4394,7 @@ class _EmployeeDetailScreenState extends State<EmployeeDetailScreen> {
                     'No plan sketch or diagram attached yet\nDraw sketch on canvas or upload layout image above',
                     textAlign: TextAlign.center,
                     style: TextStyle(
-                      fontSize: 10.5,
+                      fontSize: 10.5.sp,
                       color: isDark
                           ? Colors.grey[400]
                           : const Color(0xFF64748B),
@@ -4352,15 +4423,15 @@ class _EmployeeDetailScreenState extends State<EmployeeDetailScreen> {
                   _selectedRoadType = type;
                 });
               },
-        borderRadius: BorderRadius.circular(4),
+        borderRadius: BorderRadius.circular(4.r),
         child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 4.0, horizontal: 2.0),
+          padding: EdgeInsets.symmetric(vertical: 4.h, horizontal: 2.w),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
               Container(
-                width: 18,
-                height: 18,
+                width: 18.r,
+                height: 18.r,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   border: Border.all(
@@ -4373,8 +4444,8 @@ class _EmployeeDetailScreenState extends State<EmployeeDetailScreen> {
                 child: isSelected
                     ? Center(
                         child: Container(
-                          width: 10,
-                          height: 10,
+                          width: 10.r,
+                          height: 10.r,
                           decoration: const BoxDecoration(
                             shape: BoxShape.circle,
                             color: Color(0xFF1E40AF),
@@ -4383,11 +4454,11 @@ class _EmployeeDetailScreenState extends State<EmployeeDetailScreen> {
                       )
                     : null,
               ),
-              const SizedBox(width: 8),
+              SizedBox(width: 8.w),
               Text(
                 type,
                 style: TextStyle(
-                  fontSize: 13,
+                  fontSize: 13.sp,
                   color: isDark ? Colors.white70 : const Color(0xFF1E293B),
                 ),
               ),
@@ -4397,26 +4468,15 @@ class _EmployeeDetailScreenState extends State<EmployeeDetailScreen> {
       );
     }
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    return Wrap(
+      spacing: 18.w,
+      runSpacing: 8.h,
       children: [
-        Row(
-          children: [
-            buildRadioItem('Tar'),
-            const SizedBox(width: 22),
-            buildRadioItem('Mud'),
-            const SizedBox(width: 22),
-            buildRadioItem('Concrete'),
-          ],
-        ),
-        const SizedBox(height: 8),
-        Row(
-          children: [
-            buildRadioItem('Paver Block'),
-            const SizedBox(width: 22),
-            buildRadioItem('Others'),
-          ],
-        ),
+        buildRadioItem('Tar'),
+        buildRadioItem('Mud'),
+        buildRadioItem('Concrete'),
+        buildRadioItem('Paver Block'),
+        buildRadioItem('Others'),
       ],
     );
   }
@@ -4435,15 +4495,15 @@ class _EmployeeDetailScreenState extends State<EmployeeDetailScreen> {
                   _selectedPropertyType = type;
                 });
               },
-        borderRadius: BorderRadius.circular(4),
+        borderRadius: BorderRadius.circular(4.r),
         child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 4.0, horizontal: 2.0),
+          padding: EdgeInsets.symmetric(vertical: 4.h, horizontal: 2.w),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
               Container(
-                width: 18,
-                height: 18,
+                width: 18.r,
+                height: 18.r,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   border: Border.all(
@@ -4456,8 +4516,8 @@ class _EmployeeDetailScreenState extends State<EmployeeDetailScreen> {
                 child: isSelected
                     ? Center(
                         child: Container(
-                          width: 10,
-                          height: 10,
+                          width: 10.r,
+                          height: 10.r,
                           decoration: const BoxDecoration(
                             shape: BoxShape.circle,
                             color: Color(0xFF1E40AF),
@@ -4466,12 +4526,12 @@ class _EmployeeDetailScreenState extends State<EmployeeDetailScreen> {
                       )
                     : null,
               ),
-              const SizedBox(width: 8),
+              SizedBox(width: 8.w),
               Expanded(
                 child: Text(
                   type,
                   style: TextStyle(
-                    fontSize: 12.5,
+                    fontSize: 12.5.sp,
                     color: isDark ? Colors.white70 : const Color(0xFF1E293B),
                   ),
                   overflow: TextOverflow.ellipsis,
@@ -4488,25 +4548,25 @@ class _EmployeeDetailScreenState extends State<EmployeeDetailScreen> {
         Row(
           children: [
             Expanded(child: buildRadioItem('Individual House')),
-            const SizedBox(width: 10),
+            SizedBox(width: 10.w),
             Expanded(child: buildRadioItem('Shop')),
           ],
         ),
-        const SizedBox(height: 6),
+        SizedBox(height: 6.h),
         Row(
           children: [
             Expanded(child: buildRadioItem('Flat / Apartment')),
-            const SizedBox(width: 10),
+            SizedBox(width: 10.w),
             Expanded(child: buildRadioItem('Vacant Land')),
           ],
         ),
-        const SizedBox(height: 6),
+        SizedBox(height: 6.h),
         Row(
           children: [
             Expanded(child: buildRadioItem('Agri')),
-            const SizedBox(width: 6),
+            SizedBox(width: 6.w),
             Expanded(child: buildRadioItem('Office')),
-            const SizedBox(width: 6),
+            SizedBox(width: 6.w),
             Expanded(child: buildRadioItem('Others')),
           ],
         ),
@@ -4527,7 +4587,7 @@ class _EmployeeDetailScreenState extends State<EmployeeDetailScreen> {
     return Container(
       decoration: BoxDecoration(
         color: isDark ? const Color(0xFF1E293B) : Colors.white,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(14.r),
         boxShadow: isDark
             ? []
             : const [
@@ -4539,10 +4599,10 @@ class _EmployeeDetailScreenState extends State<EmployeeDetailScreen> {
               ],
       ),
       foregroundDecoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(14.r),
         border: Border.all(color: borderColor, width: 1.1),
       ),
-      child: ClipRRect(borderRadius: BorderRadius.circular(14), child: child),
+      child: ClipRRect(borderRadius: BorderRadius.circular(14.r), child: child),
     );
   }
 
@@ -4630,20 +4690,17 @@ class _EmployeeDetailScreenState extends State<EmployeeDetailScreen> {
 
   Widget _buildTableHeaderCell(
     String text, {
-    EdgeInsetsGeometry padding = const EdgeInsets.symmetric(
-      vertical: 12.0,
-      horizontal: 10.0,
-    ),
+    EdgeInsetsGeometry? padding,
     double fontSize = 10.5,
   }) {
     return Padding(
-      padding: padding,
+      padding: padding ?? EdgeInsets.symmetric(vertical: 12.h, horizontal: 10.w),
       child: Text(
         text,
         style: TextStyle(
           color: Colors.white,
           fontWeight: FontWeight.w700,
-          fontSize: fontSize,
+          fontSize: fontSize.sp,
           letterSpacing: 0.35,
         ),
       ),
@@ -4665,41 +4722,41 @@ class _EmployeeDetailScreenState extends State<EmployeeDetailScreen> {
         : (isDark ? const Color(0xFF334155) : Colors.white);
 
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 6.0, vertical: 7.0),
+      padding: EdgeInsets.symmetric(horizontal: 6.w, vertical: 7.h),
       child: SizedBox(
-        height: 40,
+        height: 40.h.clamp(36.0, 48.0),
         child: TextField(
           controller: controller,
           enabled: !_isFormLocked,
           keyboardType: keyboardType,
           style: TextStyle(
             fontWeight: fontWeight,
-            fontSize: 11.5,
+            fontSize: 11.5.sp,
             color: isDark ? Colors.white : const Color(0xFF1E293B),
           ),
           decoration: InputDecoration(
             isDense: true,
             hintText: hintText,
             hintStyle: TextStyle(
-              fontSize: 11.5,
+              fontSize: 11.5.sp,
               color: isDark ? Colors.grey[500] : const Color(0xFF94A3B8),
             ),
-            contentPadding: const EdgeInsets.symmetric(
-              horizontal: 10,
-              vertical: 10,
+            contentPadding: EdgeInsets.symmetric(
+              horizontal: 10.w,
+              vertical: 10.h,
             ),
             filled: true,
             fillColor: fillColor,
             border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: BorderRadius.circular(10.r),
               borderSide: BorderSide(color: borderColor, width: 1),
             ),
             enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: BorderRadius.circular(10.r),
               borderSide: BorderSide(color: borderColor, width: 1),
             ),
             disabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: BorderRadius.circular(10.r),
               borderSide: BorderSide(
                 color: isDark
                     ? const Color(0xFF334155)
@@ -4708,7 +4765,7 @@ class _EmployeeDetailScreenState extends State<EmployeeDetailScreen> {
               ),
             ),
             focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: BorderRadius.circular(10.r),
               borderSide: const BorderSide(
                 color: Color(0xFF2563EB),
                 width: 1.5,
@@ -4730,15 +4787,15 @@ class _EmployeeDetailScreenState extends State<EmployeeDetailScreen> {
         : (isDark ? const Color(0xFF475569) : const Color(0xFFCBD5E1));
 
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 6.0, vertical: 7.0),
+      padding: EdgeInsets.symmetric(horizontal: 6.w, vertical: 7.h),
       child: Container(
-        height: 40,
-        padding: const EdgeInsets.symmetric(horizontal: 10.0),
+        height: 40.h.clamp(36.0, 48.0),
+        padding: EdgeInsets.symmetric(horizontal: 10.w),
         decoration: BoxDecoration(
           color: _isFormLocked
               ? (isDark ? const Color(0xFF1E293B) : const Color(0xFFF1F5F9))
               : (isDark ? const Color(0xFF334155) : Colors.white),
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.circular(10.r),
           border: Border.all(
             color: borderColor,
             width: isSelected && !_isFormLocked ? 1.5 : 1.0,
@@ -4755,7 +4812,7 @@ class _EmployeeDetailScreenState extends State<EmployeeDetailScreen> {
   }) {
     final enabled = onPressed != null;
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 6.0, horizontal: 4.0),
+      padding: EdgeInsets.symmetric(vertical: 6.h, horizontal: 4.w),
       child: Center(
         child: Material(
           color: enabled
@@ -4765,16 +4822,16 @@ class _EmployeeDetailScreenState extends State<EmployeeDetailScreen> {
               : (isDark
                     ? const Color(0xFF334155).withValues(alpha: 0.4)
                     : const Color(0xFFF1F5F9)),
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.circular(10.r),
           child: InkWell(
             onTap: onPressed,
-            borderRadius: BorderRadius.circular(10),
+            borderRadius: BorderRadius.circular(10.r),
             child: SizedBox(
-              width: 34,
-              height: 34,
+              width: 34.r,
+              height: 34.r,
               child: Icon(
                 Icons.delete_outline_rounded,
-                size: 17,
+                size: 17.sp,
                 color: enabled ? const Color(0xFFEF4444) : Colors.grey,
               ),
             ),
@@ -4791,11 +4848,11 @@ class _EmployeeDetailScreenState extends State<EmployeeDetailScreen> {
     return _buildStyledTable(
       isDark: isDark,
       scrollable: true,
-      columnWidths: const {
-        0: FixedColumnWidth(88),
-        1: FixedColumnWidth(218),
-        2: FixedColumnWidth(185),
-        3: FixedColumnWidth(54),
+      columnWidths: {
+        0: FixedColumnWidth(88.w),
+        1: FixedColumnWidth(218.w),
+        2: FixedColumnWidth(185.w),
+        3: FixedColumnWidth(54.w),
       },
       headerCells: [
         _buildTableHeaderCell('FLOOR'),
@@ -4803,7 +4860,7 @@ class _EmployeeDetailScreenState extends State<EmployeeDetailScreen> {
         _buildTableHeaderCell('TENANT DETAILS'),
         _buildTableHeaderCell(
           '',
-          padding: const EdgeInsets.symmetric(vertical: 12.0, horizontal: 4.0),
+          padding: EdgeInsets.symmetric(vertical: 12.h, horizontal: 4.w),
         ),
       ],
       bodyRows: _occupancyRows.map((row) {
@@ -4821,48 +4878,48 @@ class _EmployeeDetailScreenState extends State<EmployeeDetailScreen> {
             child: DropdownButtonHideUnderline(
               child: DropdownButton<String>(
                 value: hasSelection ? row.occupiedBy : null,
-                borderRadius: BorderRadius.circular(12),
-                menuMaxHeight: 320,
+                borderRadius: BorderRadius.circular(12.r),
+                menuMaxHeight: 320.h,
                 elevation: 8,
                 hint: Text(
                   'Select',
                   style: TextStyle(
-                    fontSize: 11.5,
+                    fontSize: 11.5.sp,
                     color: isDark ? Colors.grey[400] : const Color(0xFF94A3B8),
                   ),
                 ),
                 style: TextStyle(
-                  fontSize: 12,
+                  fontSize: 12.sp,
                   fontWeight: FontWeight.w500,
                   color: isDark ? Colors.white : const Color(0xFF1E293B),
                 ),
                 isExpanded: true,
                 icon: Icon(
                   Icons.keyboard_arrow_down_rounded,
-                  size: 18,
+                  size: 18.sp,
                   color: hasSelection ? const Color(0xFF64748B) : Colors.grey,
                 ),
                 dropdownColor: isDark ? const Color(0xFF1E293B) : Colors.white,
-                items: const [
+                items: [
                   DropdownMenuItem(
                     value: 'Self',
-                    child: Text('Self', style: TextStyle(fontSize: 12)),
+                    child: Text('Self', style: TextStyle(fontSize: 12.sp)),
                   ),
                   DropdownMenuItem(
                     value: 'Tenants',
-                    child: Text('Tenants', style: TextStyle(fontSize: 12)),
+                    child: Text('Tenants', style: TextStyle(fontSize: 12.sp)),
                   ),
                   DropdownMenuItem(
                     value: 'Both (Owner & Tenant)',
                     child: Text(
                       'Both (Owner & Tenant)',
-                      style: TextStyle(fontSize: 12),
+                      style: TextStyle(fontSize: 12.sp),
                       softWrap: false,
                     ),
                   ),
                   DropdownMenuItem(
                     value: 'Vacant',
-                    child: Text('Vacant', style: TextStyle(fontSize: 12)),
+                    child: Text('Vacant', style: TextStyle(fontSize: 12.sp)),
                   ),
                 ],
                 onChanged: _isFormLocked
@@ -4907,16 +4964,16 @@ class _EmployeeDetailScreenState extends State<EmployeeDetailScreen> {
     return _buildStyledTable(
       isDark: isDark,
       scrollable: true,
-      columnWidths: const {
-        0: FixedColumnWidth(96), // FLOOR (editable)
-        1: FixedColumnWidth(155), // ROOF & HEIGHT
-        2: FixedColumnWidth(148), // FLOORING
-        3: FixedColumnWidth(114), // Y.O.C. / AGE
-        4: FixedColumnWidth(164), // CONDITION OF BUILDING
-        5: FixedColumnWidth(184), // TYPE (1BHK / 2BHK / 3BHK)
-        6: FixedColumnWidth(215), // WORK COMPLETED / CURRENT STATUS
-        7: FixedColumnWidth(100), // AREA
-        8: FixedColumnWidth(54), // Action / Delete
+      columnWidths: {
+        0: FixedColumnWidth(96.w), // FLOOR (editable)
+        1: FixedColumnWidth(155.w), // ROOF & HEIGHT
+        2: FixedColumnWidth(148.w), // FLOORING
+        3: FixedColumnWidth(114.w), // Y.O.C. / AGE
+        4: FixedColumnWidth(164.w), // CONDITION OF BUILDING
+        5: FixedColumnWidth(184.w), // TYPE (1BHK / 2BHK / 3BHK)
+        6: FixedColumnWidth(215.w), // WORK COMPLETED / CURRENT STATUS
+        7: FixedColumnWidth(100.w), // AREA
+        8: FixedColumnWidth(54.w), // Action / Delete
       },
       headerCells: [
         _buildTableHeaderCell('FLOOR'),
@@ -4929,7 +4986,7 @@ class _EmployeeDetailScreenState extends State<EmployeeDetailScreen> {
         _buildTableHeaderCell('AREA'),
         _buildTableHeaderCell(
           '',
-          padding: const EdgeInsets.symmetric(vertical: 12.0, horizontal: 4.0),
+          padding: EdgeInsets.symmetric(vertical: 12.h, horizontal: 4.w),
         ),
       ],
       bodyRows: _buildingFloorRows.map((row) {
@@ -4968,40 +5025,40 @@ class _EmployeeDetailScreenState extends State<EmployeeDetailScreen> {
                 value: row.buildingCondition.isEmpty
                     ? null
                     : row.buildingCondition,
-                borderRadius: BorderRadius.circular(12),
-                menuMaxHeight: 320,
+                borderRadius: BorderRadius.circular(12.r),
+                menuMaxHeight: 320.h,
                 elevation: 8,
                 hint: Text(
                   'Select',
                   style: TextStyle(
-                    fontSize: 11.5,
+                    fontSize: 11.5.sp,
                     color: isDark ? Colors.grey[400] : const Color(0xFF94A3B8),
                   ),
                 ),
                 style: TextStyle(
-                  fontSize: 12,
+                  fontSize: 12.sp,
                   fontWeight: FontWeight.w500,
                   color: isDark ? Colors.white : const Color(0xFF1E293B),
                 ),
                 isExpanded: true,
-                icon: const Icon(
+                icon: Icon(
                   Icons.keyboard_arrow_down_rounded,
-                  size: 18,
+                  size: 18.sp,
                   color: Colors.grey,
                 ),
                 dropdownColor: isDark ? const Color(0xFF1E293B) : Colors.white,
-                items: const [
+                items: [
                   DropdownMenuItem(
                     value: 'Good',
-                    child: Text('Good', style: TextStyle(fontSize: 12)),
+                    child: Text('Good', style: TextStyle(fontSize: 12.sp)),
                   ),
                   DropdownMenuItem(
                     value: 'Average',
-                    child: Text('Average', style: TextStyle(fontSize: 12)),
+                    child: Text('Average', style: TextStyle(fontSize: 12.sp)),
                   ),
                   DropdownMenuItem(
                     value: 'Poor',
-                    child: Text('Poor', style: TextStyle(fontSize: 12)),
+                    child: Text('Poor', style: TextStyle(fontSize: 12.sp)),
                   ),
                 ],
                 onChanged: _isFormLocked
@@ -5023,55 +5080,55 @@ class _EmployeeDetailScreenState extends State<EmployeeDetailScreen> {
             child: DropdownButtonHideUnderline(
               child: DropdownButton<String>(
                 value: row.propertyType.isEmpty ? null : row.propertyType,
-                borderRadius: BorderRadius.circular(12),
-                menuMaxHeight: 320,
+                borderRadius: BorderRadius.circular(12.r),
+                menuMaxHeight: 320.h,
                 elevation: 8,
                 hint: Text(
                   'Select',
                   style: TextStyle(
-                    fontSize: 11.5,
+                    fontSize: 11.5.sp,
                     color: isDark ? Colors.grey[400] : const Color(0xFF94A3B8),
                   ),
                 ),
                 style: TextStyle(
-                  fontSize: 12,
+                  fontSize: 12.sp,
                   fontWeight: FontWeight.w500,
                   color: isDark ? Colors.white : const Color(0xFF1E293B),
                 ),
                 isExpanded: true,
-                icon: const Icon(
+                icon: Icon(
                   Icons.keyboard_arrow_down_rounded,
-                  size: 18,
+                  size: 18.sp,
                   color: Colors.grey,
                 ),
                 dropdownColor: isDark ? const Color(0xFF1E293B) : Colors.white,
-                items: const [
+                items: [
                   DropdownMenuItem(
                     value: '1BHK',
-                    child: Text('1BHK', style: TextStyle(fontSize: 12)),
+                    child: Text('1BHK', style: TextStyle(fontSize: 12.sp)),
                   ),
                   DropdownMenuItem(
                     value: '2BHK',
-                    child: Text('2BHK', style: TextStyle(fontSize: 12)),
+                    child: Text('2BHK', style: TextStyle(fontSize: 12.sp)),
                   ),
                   DropdownMenuItem(
                     value: '3BHK',
-                    child: Text('3BHK', style: TextStyle(fontSize: 12)),
+                    child: Text('3BHK', style: TextStyle(fontSize: 12.sp)),
                   ),
                   DropdownMenuItem(
                     value: '4BHK',
-                    child: Text('4BHK', style: TextStyle(fontSize: 12)),
+                    child: Text('4BHK', style: TextStyle(fontSize: 12.sp)),
                   ),
                   DropdownMenuItem(
                     value: 'Shop / Office',
                     child: Text(
                       'Shop / Office',
-                      style: TextStyle(fontSize: 12),
+                      style: TextStyle(fontSize: 12.sp),
                     ),
                   ),
                   DropdownMenuItem(
                     value: 'Others',
-                    child: Text('Others', style: TextStyle(fontSize: 12)),
+                    child: Text('Others', style: TextStyle(fontSize: 12.sp)),
                   ),
                 ],
                 onChanged: _isFormLocked
@@ -5095,20 +5152,20 @@ class _EmployeeDetailScreenState extends State<EmployeeDetailScreen> {
                 value: _workCompletedOptions.contains(row.workCompleted)
                     ? row.workCompleted
                     : (row.workCompleted.isNotEmpty ? 'Others' : null),
-                borderRadius: BorderRadius.circular(12),
-                menuMaxHeight: 320,
+                borderRadius: BorderRadius.circular(12.r),
+                menuMaxHeight: 320.h,
                 elevation: 8,
                 hint: Text(
                   'Select Status',
                   style: TextStyle(
-                    fontSize: 11.5,
+                    fontSize: 11.5.sp,
                     color: isDark ? Colors.grey[400] : const Color(0xFF94A3B8),
                   ),
                 ),
                 isExpanded: true,
-                icon: const Icon(
+                icon: Icon(
                   Icons.keyboard_arrow_down_rounded,
-                  size: 18,
+                  size: 18.sp,
                   color: AntColors.primary,
                 ),
                 dropdownColor: isDark ? const Color(0xFF1E293B) : Colors.white,
@@ -5118,7 +5175,7 @@ class _EmployeeDetailScreenState extends State<EmployeeDetailScreen> {
                     child: Text(
                       opt,
                       style: TextStyle(
-                        fontSize: 11.5,
+                        fontSize: 11.5.sp,
                         fontWeight: opt == '100% Completed'
                             ? FontWeight.w600
                             : FontWeight.normal,
@@ -5175,28 +5232,31 @@ class _EmployeeDetailScreenState extends State<EmployeeDetailScreen> {
     return _buildStyledTable(
       isDark: isDark,
       scrollable: false,
-      columnWidths: const {
-        0: FlexColumnWidth(1.25),
-        1: FlexColumnWidth(1.7),
-        2: FlexColumnWidth(1.95),
-        3: FlexColumnWidth(0.55),
+      columnWidths: {
+        0: const FlexColumnWidth(1.2),
+        1: const FlexColumnWidth(1.65),
+        2: const FlexColumnWidth(1.85),
+        3: FixedColumnWidth(46.w),
       },
       headerCells: [
         _buildTableHeaderCell(
           'DIRECTION',
-          padding: const EdgeInsets.symmetric(vertical: 12.0, horizontal: 8.0),
+          padding: EdgeInsets.symmetric(vertical: 12.h, horizontal: 6.w),
+          fontSize: 9.8,
         ),
         _buildTableHeaderCell(
           'MEASUREMENT (FT OR M)',
-          padding: const EdgeInsets.symmetric(vertical: 12.0, horizontal: 8.0),
+          padding: EdgeInsets.symmetric(vertical: 12.h, horizontal: 6.w),
+          fontSize: 9.8,
         ),
         _buildTableHeaderCell(
           'BOUNDARIES / DETAILS',
-          padding: const EdgeInsets.symmetric(vertical: 12.0, horizontal: 8.0),
+          padding: EdgeInsets.symmetric(vertical: 12.h, horizontal: 6.w),
+          fontSize: 9.8,
         ),
         _buildTableHeaderCell(
           '',
-          padding: const EdgeInsets.symmetric(vertical: 12.0, horizontal: 2.0),
+          padding: EdgeInsets.symmetric(vertical: 12.h, horizontal: 2.w),
         ),
       ],
       bodyRows: _boundaryMeasurementRows.map((row) {
@@ -5267,16 +5327,16 @@ class _EmployeeDetailScreenState extends State<EmployeeDetailScreen> {
                   }
                 });
               },
-        borderRadius: BorderRadius.circular(4),
+        borderRadius: BorderRadius.circular(4.r),
         child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 4.5),
+          padding: EdgeInsets.symmetric(vertical: 4.5.h),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               Container(
-                width: 18,
-                height: 18,
+                width: 18.r,
+                height: 18.r,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   border: Border.all(
@@ -5290,15 +5350,15 @@ class _EmployeeDetailScreenState extends State<EmployeeDetailScreen> {
                       : Colors.transparent,
                 ),
                 child: isSelected
-                    ? const Icon(Icons.check, size: 12, color: Colors.white)
+                    ? Icon(Icons.check, size: 12.sp, color: Colors.white)
                     : null,
               ),
-              const SizedBox(width: 8),
+              SizedBox(width: 8.w),
               Expanded(
                 child: Text(
                   title,
                   style: TextStyle(
-                    fontSize: 11.5,
+                    fontSize: 11.5.sp,
                     color: isDark ? Colors.white70 : const Color(0xFF334155),
                   ),
                 ),
@@ -5318,7 +5378,7 @@ class _EmployeeDetailScreenState extends State<EmployeeDetailScreen> {
             children: leftAmenities.map(buildAmenityItem).toList(),
           ),
         ),
-        const SizedBox(width: 8),
+        SizedBox(width: 8.w),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -5346,7 +5406,7 @@ class _EmployeeDetailScreenState extends State<EmployeeDetailScreen> {
     return Container(
       decoration: BoxDecoration(
         color: isDark ? AppColors.darkCard : Colors.white,
-        borderRadius: BorderRadius.circular(12.0),
+        borderRadius: BorderRadius.circular(12.r),
         border: Border.all(
           color: isDark
               ? const Color.fromRGBO(255, 255, 255, 0.08)
@@ -5364,33 +5424,38 @@ class _EmployeeDetailScreenState extends State<EmployeeDetailScreen> {
         children: [
           InkWell(
             borderRadius: BorderRadius.vertical(
-              top: const Radius.circular(12.0),
-              bottom: isExpanded ? Radius.zero : const Radius.circular(12.0),
+              top: Radius.circular(12.r),
+              bottom: isExpanded ? Radius.zero : Radius.circular(12.r),
             ),
             onTap: onToggle,
             child: Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: 16.0,
-                vertical: 14.0,
+              padding: EdgeInsets.symmetric(
+                horizontal: 16.w,
+                vertical: 14.h,
               ),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(
-                    title,
-                    style: TextStyle(
-                      fontSize: 14.5,
-                      fontWeight: FontWeight.w700,
-                      color: isDark ? Colors.white : AntColors.textPrimary,
+                  Expanded(
+                    child: Text(
+                      title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 14.5.sp,
+                        fontWeight: FontWeight.w700,
+                        color: isDark ? Colors.white : AntColors.textPrimary,
+                      ),
                     ),
                   ),
+                  SizedBox(width: 8.w),
                   AnimatedRotation(
                     turns: isExpanded ? 0.5 : 0.0,
                     duration: const Duration(milliseconds: 250),
                     curve: Curves.easeInOutCubic,
                     child: Icon(
                       Icons.keyboard_arrow_down_rounded,
-                      size: 20,
+                      size: 20.sp,
                       color: isDark ? Colors.grey[400] : AntColors.textTertiary,
                     ),
                   ),
@@ -5406,7 +5471,7 @@ class _EmployeeDetailScreenState extends State<EmployeeDetailScreen> {
             ),
           AnimatedCrossFade(
             firstChild: Padding(
-              padding: const EdgeInsets.all(16.0),
+              padding: EdgeInsets.all(16.r),
               child: content,
             ),
             secondChild: const SizedBox.shrink(),
@@ -5429,21 +5494,22 @@ class _EmployeeDetailScreenState extends State<EmployeeDetailScreen> {
     VoidCallback? onAction,
   }) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: 10.0),
+      padding: EdgeInsets.only(bottom: 10.h),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           SizedBox(
-            width: 120,
+            width: 112.w,
             child: Text(
               label,
               style: TextStyle(
-                fontSize: 13,
+                fontSize: 13.sp,
                 color: isDark ? Colors.grey[400] : const Color(0xFF6B7280),
                 fontWeight: FontWeight.w400,
               ),
             ),
           ),
+          SizedBox(width: 6.w),
           Expanded(
             child: Row(
               children: [
@@ -5451,21 +5517,21 @@ class _EmployeeDetailScreenState extends State<EmployeeDetailScreen> {
                   child: Text(
                     value,
                     style: TextStyle(
-                      fontSize: 13,
+                      fontSize: 13.sp,
                       color: isDark ? Colors.white : const Color(0xFF1F2937),
                       fontWeight: FontWeight.w600,
                     ),
                   ),
                 ),
                 if (actionText != null) ...[
-                  const SizedBox(width: 6),
+                  SizedBox(width: 6.w),
                   GestureDetector(
                     onTap: onAction,
                     child: Text(
                       actionText,
-                      style: const TextStyle(
-                        fontSize: 12,
-                        color: Color(0xFF1E40AF),
+                      style: TextStyle(
+                        fontSize: 12.sp,
+                        color: const Color(0xFF1E40AF),
                         fontWeight: FontWeight.w600,
                         decoration: TextDecoration.underline,
                       ),
@@ -5485,29 +5551,33 @@ class _EmployeeDetailScreenState extends State<EmployeeDetailScreen> {
       children: [
         Icon(
           Icons.description_outlined,
-          size: 18,
+          size: 18.sp,
           color: isDark ? Colors.grey[400] : AppColors.textSecondary,
         ),
-        const SizedBox(width: 8),
-        Text(
-          fileName,
-          style: TextStyle(
-            fontSize: 14,
-            fontWeight: FontWeight.w600,
-            color: isDark ? Colors.white : AppColors.textPrimary,
+        SizedBox(width: 8.w),
+        Flexible(
+          child: Text(
+            fileName,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              fontSize: 14.sp,
+              fontWeight: FontWeight.w600,
+              color: isDark ? Colors.white : AppColors.textPrimary,
+            ),
           ),
         ),
-        const SizedBox(width: 8),
+        SizedBox(width: 8.w),
         Container(
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+          padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 2.h),
           decoration: BoxDecoration(
             color: isDark ? Colors.grey[800] : const Color(0xFFF3F4F6),
-            borderRadius: BorderRadius.circular(10),
+            borderRadius: BorderRadius.circular(10.r),
           ),
           child: Text(
             badge,
             style: TextStyle(
-              fontSize: 11,
+              fontSize: 11.sp,
               fontWeight: FontWeight.w500,
               color: isDark ? Colors.grey[300] : AppColors.textMuted,
             ),

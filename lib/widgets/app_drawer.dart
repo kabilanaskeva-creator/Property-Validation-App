@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../app/routes/app_routes.dart';
 import '../app/theme/app_colors.dart';
 import '../core/widgets/app_header.dart';
@@ -25,29 +26,37 @@ class AppDrawer extends StatelessWidget {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: const Row(
+        insetPadding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 24.h),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20.r)),
+        title: Row(
           children: [
-            Icon(Icons.logout_rounded, color: AppColors.reworkRed, size: 24),
-            SizedBox(width: 10),
-            Text('Sign Out', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18)),
+            Icon(Icons.logout_rounded, color: AppColors.reworkRed, size: 24.sp),
+            SizedBox(width: 10.w),
+            Expanded(
+              child: Text(
+                'Sign Out',
+                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18.sp),
+              ),
+            ),
           ],
         ),
-        content: const Text(
-          'Are you sure you want to log out of YA Valuation & Reports? Unsaved field inspection drafts may need to be re-synchronized.',
-          style: TextStyle(fontSize: 13.5, height: 1.4),
+        content: SingleChildScrollView(
+          child: Text(
+            'Are you sure you want to log out of YA Valuation & Reports? Unsaved field inspection drafts may need to be re-synchronized.',
+            style: TextStyle(fontSize: 13.5.sp, height: 1.4),
+          ),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(),
-            child: const Text('Cancel', style: TextStyle(color: Colors.grey)),
+            child: Text('Cancel', style: TextStyle(color: Colors.grey, fontSize: 13.sp)),
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
               backgroundColor: AppColors.reworkRed,
               foregroundColor: Colors.white,
               elevation: 0,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10.r)),
             ),
             onPressed: () {
               final navigator = Navigator.of(context, rootNavigator: true);
@@ -56,7 +65,10 @@ class AppDrawer extends StatelessWidget {
               authProvider.logout();
               navigator.pushNamedAndRemoveUntil(AppRoutes.login, (route) => false);
             },
-            child: const Text('Sign Out', style: TextStyle(fontWeight: FontWeight.bold)),
+            child: Text(
+              'Sign Out',
+              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13.sp),
+            ),
           ),
         ],
       ),
@@ -67,14 +79,15 @@ class AppDrawer extends StatelessWidget {
   Widget build(BuildContext context) {
     final isDark = authProvider.isDarkMode;
     final user = authProvider.currentUser;
-    final drawerWidth = (MediaQuery.of(context).size.width * 0.85).clamp(300.0, 360.0);
+    final drawerWidth = (0.85.sw).clamp(260.0, 360.0);
+    final headerHeight = (162.h + MediaQuery.of(context).padding.top * 0.35).clamp(145.0, 210.0);
 
     return Drawer(
       width: drawerWidth,
       backgroundColor: isDark ? AppColors.darkCard : Colors.white,
-      shape: const RoundedRectangleBorder(
+      shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.horizontal(
-          right: Radius.circular(32),
+          right: Radius.circular(32.r),
         ),
       ),
       clipBehavior: Clip.antiAlias,
@@ -82,31 +95,32 @@ class AppDrawer extends StatelessWidget {
         children: [
           // Wave Header with Floating Avatar
           SizedBox(
-            height: 204,
+            height: headerHeight + 42.r,
             child: Stack(
               clipBehavior: Clip.none,
               children: [
                 // Organic Wave Header
                 WaveHeader(
-                  height: 162,
+                  height: headerHeight,
                   child: SafeArea(
+                    bottom: false,
                     child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
+                      padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         crossAxisAlignment: CrossAxisAlignment.center,
                         children: [
-                          const Expanded(
+                          Expanded(
                             child: Row(
                               children: [
-                                YaBrandLogo(size: 36),
-                                SizedBox(width: 10),
+                                const YaBrandLogo(size: 36),
+                                SizedBox(width: 10.w),
                                 Expanded(
                                   child: Text(
                                     'YA Valuation & Reports',
                                     style: TextStyle(
                                       color: Colors.white,
-                                      fontSize: 16,
+                                      fontSize: 16.sp,
                                       fontWeight: FontWeight.w800,
                                       letterSpacing: -0.2,
                                     ),
@@ -117,18 +131,22 @@ class AppDrawer extends StatelessWidget {
                               ],
                             ),
                           ),
-                          const SizedBox(width: 8),
+                          SizedBox(width: 8.w),
                           // Close button '<'
                           Container(
-                            width: 38,
-                            height: 38,
+                            width: 38.r,
+                            height: 38.r,
                             decoration: BoxDecoration(
                               color: Colors.white.withValues(alpha: 0.25),
                               shape: BoxShape.circle,
                             ),
                             child: IconButton(
                               padding: EdgeInsets.zero,
-                              icon: const Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white, size: 17),
+                              icon: Icon(
+                                Icons.arrow_back_ios_new_rounded,
+                                color: Colors.white,
+                                size: 17.sp,
+                              ),
                               tooltip: 'Close Drawer',
                               onPressed: () => Navigator.of(context).pop(),
                             ),
@@ -141,8 +159,8 @@ class AppDrawer extends StatelessWidget {
 
                 // Floating Circular Avatar & Profile Info
                 Positioned(
-                  left: 20,
-                  right: 16,
+                  left: 20.w,
+                  right: 16.w,
                   bottom: 0,
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.end,
@@ -162,10 +180,10 @@ class AppDrawer extends StatelessWidget {
                           },
                         ),
                       ),
-                      const SizedBox(width: 14),
+                      SizedBox(width: 14.w),
                       Expanded(
                         child: Padding(
-                          padding: const EdgeInsets.only(bottom: 6.0),
+                          padding: EdgeInsets.only(bottom: 6.h),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             mainAxisSize: MainAxisSize.min,
@@ -173,7 +191,7 @@ class AppDrawer extends StatelessWidget {
                               Text(
                                 user?.name ?? 'Ravi Shankar',
                                 style: TextStyle(
-                                  fontSize: 19,
+                                  fontSize: 19.sp,
                                   fontWeight: FontWeight.w800,
                                   color: isDark ? Colors.white : AppColors.textPrimary,
                                   letterSpacing: -0.3,
@@ -181,11 +199,11 @@ class AppDrawer extends StatelessWidget {
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                               ),
-                              const SizedBox(height: 2),
+                              SizedBox(height: 2.h),
                               Text(
                                 user?.email ?? 'engineer@valupro.in',
                                 style: TextStyle(
-                                  fontSize: 13,
+                                  fontSize: 13.sp,
                                   color: isDark ? Colors.grey[400] : AppColors.textMuted,
                                 ),
                                 maxLines: 1,
@@ -201,12 +219,12 @@ class AppDrawer extends StatelessWidget {
               ],
             ),
           ),
-          const SizedBox(height: 12),
+          SizedBox(height: 12.h),
 
           // Drawer Navigation Items (Matching the Reference Image Layout)
           Expanded(
             child: ListView(
-              padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 14),
+              padding: EdgeInsets.symmetric(vertical: 8.h, horizontal: 14.w),
               children: [
                 _buildDrawerItem(
                   context,
@@ -216,7 +234,7 @@ class AppDrawer extends StatelessWidget {
                   title: 'Home',
                   isDark: isDark,
                 ),
-                const SizedBox(height: 4),
+                SizedBox(height: 4.h),
                 _buildDrawerItem(
                   context,
                   index: 1,
@@ -226,7 +244,7 @@ class AppDrawer extends StatelessWidget {
                   isDark: isDark,
                   badgeText: '${employeeProvider.allTasks.length}',
                 ),
-                const SizedBox(height: 4),
+                SizedBox(height: 4.h),
                 _buildDrawerItem(
                   context,
                   index: 2,
@@ -236,7 +254,7 @@ class AppDrawer extends StatelessWidget {
                   isDark: isDark,
                   badgeText: '${employeeProvider.allClaims.length}',
                 ),
-                const SizedBox(height: 4),
+                SizedBox(height: 4.h),
                 _buildDrawerItem(
                   context,
                   index: 3,
@@ -247,16 +265,16 @@ class AppDrawer extends StatelessWidget {
                   badgeText: '${employeeProvider.completedTasks.length}',
                 ),
 
-                const Padding(
-                  padding: EdgeInsets.symmetric(vertical: 10.0),
-                  child: Divider(),
+                Padding(
+                  padding: EdgeInsets.symmetric(vertical: 10.h),
+                  child: const Divider(),
                 ),
 
                 // Theme Mode Switch in Drawer
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                  padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 8.h),
                   decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(16),
+                    borderRadius: BorderRadius.circular(16.r),
                     color: isDark ? const Color(0xFF1E293B) : const Color(0xFFF8FAFC),
                   ),
                   child: Row(
@@ -264,16 +282,18 @@ class AppDrawer extends StatelessWidget {
                       Icon(
                         isDark ? Icons.light_mode_outlined : Icons.dark_mode_outlined,
                         color: isDark ? const Color(0xFFF59E0B) : const Color(0xFF1E40AF),
-                        size: 22,
+                        size: 22.sp,
                       ),
-                      const SizedBox(width: 14),
+                      SizedBox(width: 14.w),
                       Expanded(
                         child: Text(
                           isDark ? 'Dark Theme' : 'Light Theme',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                           style: TextStyle(
                             color: isDark ? Colors.white : AppColors.textPrimary,
                             fontWeight: FontWeight.w600,
-                            fontSize: 14.5,
+                            fontSize: 14.5.sp,
                           ),
                         ),
                       ),
@@ -288,23 +308,23 @@ class AppDrawer extends StatelessWidget {
                   ),
                 ),
 
-                const SizedBox(height: 10),
+                SizedBox(height: 10.h),
 
                 // Sign Out Button matching the bottom of reference drawer
                 ListTile(
-                  contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 2),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-                  leading: const Icon(
+                  contentPadding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 2.h),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16.r)),
+                  leading: Icon(
                     Icons.logout_rounded,
                     color: AppColors.reworkRed,
-                    size: 24,
+                    size: 24.sp,
                   ),
-                  title: const Text(
+                  title: Text(
                     'Sign Out',
                     style: TextStyle(
                       color: AppColors.reworkRed,
                       fontWeight: FontWeight.w700,
-                      fontSize: 15,
+                      fontSize: 15.sp,
                     ),
                   ),
                   onTap: () => _showLogoutDialog(context),
@@ -314,14 +334,17 @@ class AppDrawer extends StatelessWidget {
           ),
 
           // Drawer Bottom Version
-          Padding(
-            padding: const EdgeInsets.only(bottom: 12.0),
-            child: Text(
-              'YA Valuation & Reports v1.0.0',
-              style: TextStyle(
-                fontSize: 11,
-                color: isDark ? Colors.grey[500] : AppColors.textLight,
-                fontWeight: FontWeight.w500,
+          SafeArea(
+            top: false,
+            child: Padding(
+              padding: EdgeInsets.only(bottom: 12.h),
+              child: Text(
+                'YA Valuation & Reports v1.0.0',
+                style: TextStyle(
+                  fontSize: 11.sp,
+                  color: isDark ? Colors.grey[500] : AppColors.textLight,
+                  fontWeight: FontWeight.w500,
+                ),
               ),
             ),
           ),
@@ -344,21 +367,21 @@ class AppDrawer extends StatelessWidget {
     return Material(
       color: Colors.transparent,
       child: InkWell(
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(14.r),
         onTap: () {
           Navigator.of(context).pop(); // Close drawer
           onSelectTab(index);
         },
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 250),
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
+          padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 13.h),
           decoration: BoxDecoration(
             color: isSelected
                 ? (isDark
                     ? const Color(0xFF1E40AF).withValues(alpha: 0.25)
                     : const Color(0xFFEFF6FF))
                 : Colors.transparent,
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(16.r),
             border: isSelected
                 ? Border.all(
                     color: isDark
@@ -371,17 +394,19 @@ class AppDrawer extends StatelessWidget {
             children: [
               Icon(
                 isSelected ? activeIcon : icon,
-                size: 24,
+                size: 24.sp,
                 color: isSelected
                     ? const Color(0xFF1E40AF)
                     : (isDark ? Colors.grey[400] : const Color(0xFF64748B)),
               ),
-              const SizedBox(width: 15),
+              SizedBox(width: 15.w),
               Expanded(
                 child: Text(
                   title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    fontSize: 15.5,
+                    fontSize: 15.5.sp,
                     fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
                     color: isSelected
                         ? const Color(0xFF1E40AF)
@@ -389,19 +414,20 @@ class AppDrawer extends StatelessWidget {
                   ),
                 ),
               ),
-              if (badgeText != null)
+              if (badgeText != null) ...[
+                SizedBox(width: 6.w),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
+                  padding: EdgeInsets.symmetric(horizontal: 9.w, vertical: 3.h),
                   decoration: BoxDecoration(
                     color: isSelected
                         ? const Color(0xFF1E40AF)
                         : (isDark ? const Color(0xFF334155) : const Color(0xFFF1F5F9)),
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(12.r),
                   ),
                   child: Text(
                     badgeText,
                     style: TextStyle(
-                      fontSize: 12,
+                      fontSize: 12.sp,
                       fontWeight: FontWeight.w700,
                       color: isSelected
                           ? Colors.white
@@ -409,6 +435,7 @@ class AppDrawer extends StatelessWidget {
                     ),
                   ),
                 ),
+              ],
             ],
           ),
         ),

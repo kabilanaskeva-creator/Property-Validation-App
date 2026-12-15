@@ -1,14 +1,20 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 /// Custom Organic Wave Clipper for the top hero headers
 class HeaderWaveClipper extends CustomClipper<Path> {
   @override
   Path getClip(Size size) {
     final path = Path();
-    path.lineTo(0, size.height - 32);
+    final waveDrop = 32.h.clamp(16.0, size.height * 0.35);
+    final midDrop = 18.h.clamp(10.0, size.height * 0.25);
+    final crestLift = 38.h.clamp(18.0, size.height * 0.4);
+    final endDrop = 12.h.clamp(6.0, size.height * 0.2);
+
+    path.lineTo(0, size.height - waveDrop);
 
     final firstControlPoint = Offset(size.width * 0.25, size.height);
-    final firstEndPoint = Offset(size.width * 0.5, size.height - 18);
+    final firstEndPoint = Offset(size.width * 0.5, size.height - midDrop);
     path.quadraticBezierTo(
       firstControlPoint.dx,
       firstControlPoint.dy,
@@ -16,8 +22,8 @@ class HeaderWaveClipper extends CustomClipper<Path> {
       firstEndPoint.dy,
     );
 
-    final secondControlPoint = Offset(size.width * 0.78, size.height - 38);
-    final secondEndPoint = Offset(size.width, size.height - 12);
+    final secondControlPoint = Offset(size.width * 0.78, size.height - crestLift);
+    final secondEndPoint = Offset(size.width, size.height - endDrop);
     path.quadraticBezierTo(
       secondControlPoint.dx,
       secondControlPoint.dy,
@@ -50,7 +56,7 @@ class WaveHeader extends StatelessWidget {
     return ClipPath(
       clipper: HeaderWaveClipper(),
       child: Container(
-        height: height,
+        constraints: BoxConstraints(minHeight: height.h),
         width: double.infinity,
         decoration: const BoxDecoration(
           gradient: LinearGradient(

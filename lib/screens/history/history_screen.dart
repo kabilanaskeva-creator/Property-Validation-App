@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../app/theme/app_colors.dart';
 import '../../app/theme/app_text_styles.dart';
 import '../../providers/employee_provider.dart';
@@ -19,7 +20,7 @@ class HistoryScreen extends StatelessWidget {
     final completedTasks = provider.completedTasks;
 
     return SingleChildScrollView(
-      padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 18.0),
+      padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 18.h),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -30,27 +31,28 @@ class HistoryScreen extends StatelessWidget {
               color: isDark ? Colors.white : AppColors.textPrimary,
             ),
           ),
-          const SizedBox(height: 12),
+          SizedBox(height: 12.h),
 
           // Subtitle: Completed tasks (5)
           Text(
             'Completed tasks (${completedTasks.length})',
             style: TextStyle(
-              fontSize: 16,
+              fontSize: 16.sp,
               fontWeight: FontWeight.w600,
               color: isDark ? Colors.grey[200] : AppColors.textPrimary,
             ),
           ),
-          const SizedBox(height: 16),
+          SizedBox(height: 16.h),
 
           // List of Completed Task Cards
           if (completedTasks.isEmpty)
             Center(
               child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 40.0),
+                padding: EdgeInsets.symmetric(vertical: 40.h),
                 child: Text(
                   'No completed tasks yet',
                   style: TextStyle(
+                    fontSize: 14.sp,
                     color: isDark ? Colors.grey[400] : AppColors.textMuted,
                   ),
                 ),

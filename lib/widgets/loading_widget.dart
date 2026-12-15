@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../app/theme/app_colors.dart';
 
 class LoadingWidget extends StatelessWidget {
@@ -21,12 +22,13 @@ class LoadingWidget extends StatelessWidget {
             color: color ?? AppColors.primary,
           ),
           if (message != null) ...[
-            const SizedBox(height: 12),
+            SizedBox(height: 12.h),
             Text(
               message!,
-              style: const TextStyle(
+              textAlign: TextAlign.center,
+              style: TextStyle(
                 color: AppColors.textSecondary,
-                fontSize: 14,
+                fontSize: 14.sp,
               ),
             ),
           ],

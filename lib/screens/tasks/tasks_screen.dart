@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../app/theme/app_colors.dart';
 import '../../app/theme/app_text_styles.dart';
 import '../../providers/employee_provider.dart';
@@ -60,7 +61,7 @@ class _TasksScreenState extends State<TasksScreen> {
     final filteredTasks = widget.provider.filteredTasks;
 
     return SingleChildScrollView(
-      padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 18.0),
+      padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 18.h),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -71,16 +72,16 @@ class _TasksScreenState extends State<TasksScreen> {
               color: isDark ? Colors.white : AppColors.textPrimary,
             ),
           ),
-          const SizedBox(height: 16),
+          SizedBox(height: 16.h),
 
           // Horizontal Filter Pills
           SizedBox(
-            height: 38,
+            height: 38.h.clamp(34.0, 46.0),
             child: ListView.separated(
               controller: _pillScrollController,
               scrollDirection: Axis.horizontal,
               itemCount: _filters.length,
-              separatorBuilder: (_, _) => const SizedBox(width: 8),
+              separatorBuilder: (_, _) => SizedBox(width: 8.w),
               itemBuilder: (context, index) {
                 final filter = _filters[index];
                 final count = _getCountForFilter(filter);
@@ -91,12 +92,12 @@ class _TasksScreenState extends State<TasksScreen> {
                     widget.provider.setTaskFilter(filter);
                   },
                   child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                    padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 8.h),
                     decoration: BoxDecoration(
                       color: isSelected
                           ? (isDark ? AppColors.darkCard : Colors.white)
                           : (isDark ? Colors.grey[850] : Colors.transparent),
-                      borderRadius: BorderRadius.circular(10),
+                      borderRadius: BorderRadius.circular(10.r),
                       border: Border.all(
                         color: isSelected
                             ? (isDark ? AppColors.accent : const Color(0xFFD1D5DB))
@@ -117,7 +118,7 @@ class _TasksScreenState extends State<TasksScreen> {
                       child: Text(
                         '$filter ($count)',
                         style: TextStyle(
-                          fontSize: 13,
+                          fontSize: 13.sp,
                           fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
                           color: isSelected
                               ? (isDark ? Colors.white : AppColors.textPrimary)
@@ -130,14 +131,14 @@ class _TasksScreenState extends State<TasksScreen> {
               },
             ),
           ),
-          const SizedBox(height: 8),
+          SizedBox(height: 10.h),
 
           // Search Field
           Container(
-            height: 44,
+            constraints: BoxConstraints(minHeight: 44.h),
             decoration: BoxDecoration(
               color: isDark ? AppColors.darkCard : Colors.white,
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: BorderRadius.circular(10.r),
               border: Border.all(
                 color: isDark ? const Color.fromRGBO(255, 255, 255, 0.1) : const Color(0xFFE5E7EB),
               ),
@@ -146,45 +147,46 @@ class _TasksScreenState extends State<TasksScreen> {
               controller: _searchController,
               onChanged: (val) => widget.provider.setTaskSearch(val),
               style: TextStyle(
-                fontSize: 14,
+                fontSize: 14.sp,
                 color: isDark ? Colors.white : AppColors.textPrimary,
               ),
               decoration: InputDecoration(
                 hintText: 'Search file no / property',
                 hintStyle: TextStyle(
-                  fontSize: 14,
+                  fontSize: 14.sp,
                   color: isDark ? Colors.grey[500] : const Color(0xFF9CA3AF),
                 ),
                 prefixIcon: Icon(
                   Icons.search,
-                  size: 20,
+                  size: 20.sp,
                   color: isDark ? Colors.grey[400] : const Color(0xFF9CA3AF),
                 ),
                 border: InputBorder.none,
-                contentPadding: const EdgeInsets.symmetric(vertical: 10),
+                contentPadding: EdgeInsets.symmetric(vertical: 11.h, horizontal: 12.w),
               ),
             ),
           ),
-          const SizedBox(height: 16),
+          SizedBox(height: 16.h),
 
           // Filtered Task Cards
           if (filteredTasks.isEmpty)
             Center(
               child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 40.0),
+                padding: EdgeInsets.symmetric(vertical: 40.h),
                 child: Column(
                   children: [
                     Icon(
                       Icons.assignment_outlined,
-                      size: 48,
+                      size: 48.sp,
                       color: isDark ? Colors.grey[600] : Colors.grey[400],
                     ),
-                    const SizedBox(height: 12),
+                    SizedBox(height: 12.h),
                     Text(
                       'No tasks found for "$activeFilter"',
+                      textAlign: TextAlign.center,
                       style: TextStyle(
                         color: isDark ? Colors.grey[400] : AppColors.textMuted,
-                        fontSize: 14,
+                        fontSize: 14.sp,
                       ),
                     ),
                   ],

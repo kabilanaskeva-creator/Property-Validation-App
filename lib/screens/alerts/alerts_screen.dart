@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../app/theme/app_colors.dart';
 import '../../app/theme/app_text_styles.dart';
 import '../../providers/employee_provider.dart';
@@ -44,7 +45,7 @@ class _AlertsScreenState extends State<AlertsScreen> {
     final alerts = widget.provider.filteredAlerts;
 
     return SingleChildScrollView(
-      padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 18.0),
+      padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 18.h),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -55,24 +56,28 @@ class _AlertsScreenState extends State<AlertsScreen> {
               color: isDark ? Colors.white : AppColors.textPrimary,
             ),
           ),
-          const SizedBox(height: 16),
+          SizedBox(height: 16.h),
 
-          // Row with Filter Pills and Mark all read button
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          // Row with Filter Pills and Mark all read button (Wrap prevents overflow on 320px/large font)
+          Wrap(
+            spacing: 8.w,
+            runSpacing: 8.h,
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               // Filter pills: All, Unread
               Row(
+                mainAxisSize: MainAxisSize.min,
                 children: [
                   GestureDetector(
                     onTap: () => widget.provider.setAlertFilter('All'),
                     child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                      padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
                       decoration: BoxDecoration(
                         color: activeFilter == 'All'
                             ? (isDark ? AppColors.darkCard : Colors.white)
                             : Colors.transparent,
-                        borderRadius: BorderRadius.circular(10),
+                        borderRadius: BorderRadius.circular(10.r),
                         border: Border.all(
                           color: activeFilter == 'All'
                               ? (isDark ? AppColors.accent : const Color(0xFFD1D5DB))
@@ -91,7 +96,7 @@ class _AlertsScreenState extends State<AlertsScreen> {
                       child: Text(
                         'All',
                         style: TextStyle(
-                          fontSize: 14,
+                          fontSize: 14.sp,
                           fontWeight: activeFilter == 'All' ? FontWeight.w700 : FontWeight.w500,
                           color: activeFilter == 'All'
                               ? (isDark ? Colors.white : AppColors.textPrimary)
@@ -100,16 +105,16 @@ class _AlertsScreenState extends State<AlertsScreen> {
                       ),
                     ),
                   ),
-                  const SizedBox(width: 8),
+                  SizedBox(width: 8.w),
                   GestureDetector(
                     onTap: () => widget.provider.setAlertFilter('Unread'),
                     child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                      padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
                       decoration: BoxDecoration(
                         color: activeFilter == 'Unread'
                             ? (isDark ? AppColors.darkCard : Colors.white)
                             : Colors.transparent,
-                        borderRadius: BorderRadius.circular(10),
+                        borderRadius: BorderRadius.circular(10.r),
                         border: Border.all(
                           color: activeFilter == 'Unread'
                               ? (isDark ? AppColors.accent : const Color(0xFFD1D5DB))
@@ -128,7 +133,7 @@ class _AlertsScreenState extends State<AlertsScreen> {
                       child: Text(
                         'Unread',
                         style: TextStyle(
-                          fontSize: 14,
+                          fontSize: 14.sp,
                           fontWeight: activeFilter == 'Unread' ? FontWeight.w700 : FontWeight.w500,
                           color: activeFilter == 'Unread'
                               ? (isDark ? Colors.white : AppColors.textPrimary)
@@ -151,14 +156,14 @@ class _AlertsScreenState extends State<AlertsScreen> {
                     color: isDark ? const Color.fromRGBO(255, 255, 255, 0.1) : const Color(0xFFD1D5DB),
                   ),
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(10),
+                    borderRadius: BorderRadius.circular(10.r),
                   ),
-                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                  padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 8.h),
                 ),
                 child: Text(
                   'Mark all read',
                   style: TextStyle(
-                    fontSize: 13,
+                    fontSize: 13.sp,
                     fontWeight: FontWeight.w600,
                     color: isDark ? Colors.white : AppColors.textPrimary,
                   ),
@@ -166,41 +171,44 @@ class _AlertsScreenState extends State<AlertsScreen> {
               ),
             ],
           ),
-          const SizedBox(height: 16),
+          SizedBox(height: 16.h),
 
           // Push Notification Simulation Bar
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+            padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 10.h),
             decoration: BoxDecoration(
               color: isDark ? const Color.fromRGBO(13, 71, 161, 0.3) : const Color(0xFFEFF6FF),
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(12.r),
               border: Border.all(color: const Color.fromRGBO(37, 99, 235, 0.3)),
             ),
             child: Row(
               children: [
-                const Icon(Icons.podcasts_outlined, color: AppColors.newBlue, size: 20),
-                const SizedBox(width: 10),
-                const Expanded(
+                Icon(Icons.podcasts_outlined, color: AppColors.newBlue, size: 20.sp),
+                SizedBox(width: 10.w),
+                Expanded(
                   child: Text(
                     'Push Notifications Active',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                      fontSize: 12,
+                      fontSize: 12.sp,
                       fontWeight: FontWeight.w600,
                       color: AppColors.newBlue,
                     ),
                   ),
                 ),
+                SizedBox(width: 6.w),
                 TextButton(
                   onPressed: _triggerTestPushNotification,
                   style: TextButton.styleFrom(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                    padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 4.h),
                     minimumSize: Size.zero,
                     tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                   ),
-                  child: const Text(
+                  child: Text(
                     '+ Trigger Push',
                     style: TextStyle(
-                      fontSize: 12,
+                      fontSize: 12.sp,
                       fontWeight: FontWeight.w700,
                       color: AppColors.newBlue,
                     ),
@@ -209,16 +217,17 @@ class _AlertsScreenState extends State<AlertsScreen> {
               ],
             ),
           ),
-          const SizedBox(height: 16),
+          SizedBox(height: 16.h),
 
           // Notification Cards List
           if (alerts.isEmpty)
             Center(
               child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 40.0),
+                padding: EdgeInsets.symmetric(vertical: 40.h),
                 child: Text(
                   'No alerts available',
                   style: TextStyle(
+                    fontSize: 14.sp,
                     color: isDark ? Colors.grey[400] : AppColors.textMuted,
                   ),
                 ),
@@ -227,11 +236,11 @@ class _AlertsScreenState extends State<AlertsScreen> {
           else
             ...alerts.map((alert) {
               return Container(
-                margin: const EdgeInsets.only(bottom: 12.0),
-                padding: const EdgeInsets.all(16.0),
+                margin: EdgeInsets.only(bottom: 12.h),
+                padding: EdgeInsets.all(16.r),
                 decoration: BoxDecoration(
                   color: isDark ? AppColors.darkCard : Colors.white,
-                  borderRadius: BorderRadius.circular(16.0),
+                  borderRadius: BorderRadius.circular(16.r),
                   border: Border.all(
                     color: isDark ? const Color.fromRGBO(255, 255, 255, 0.08) : const Color(0xFFEDF2F7),
                   ),
@@ -254,46 +263,47 @@ class _AlertsScreenState extends State<AlertsScreen> {
                       children: [
                         if (!alert.isRead) ...[
                           Container(
-                            width: 8,
-                            height: 8,
+                            width: 8.r,
+                            height: 8.r,
                             decoration: const BoxDecoration(
                               color: AppColors.newBlue,
                               shape: BoxShape.circle,
                             ),
                           ),
-                          const SizedBox(width: 8),
+                          SizedBox(width: 8.w),
                         ],
                         Expanded(
                           child: Text(
                             alert.title,
                             style: TextStyle(
-                              fontSize: 15,
+                              fontSize: 15.sp,
                               fontWeight: FontWeight.w700,
                               color: isDark ? Colors.white : AppColors.textPrimary,
                             ),
                           ),
                         ),
+                        SizedBox(width: 8.w),
                         Text(
                           alert.timeAgo,
                           style: TextStyle(
-                            fontSize: 13,
+                            fontSize: 13.sp,
                             color: isDark ? Colors.grey[400] : AppColors.textMuted,
                           ),
                         ),
                       ],
                     ),
-                    const SizedBox(height: 8),
+                    SizedBox(height: 8.h),
 
                     // Description text
                     Text(
                       alert.description,
                       style: TextStyle(
-                        fontSize: 14,
+                        fontSize: 14.sp,
                         color: isDark ? Colors.grey[300] : AppColors.textSecondary,
                         height: 1.4,
                       ),
                     ),
-                    const SizedBox(height: 10),
+                    SizedBox(height: 10.h),
 
                     // Action link: Open record ->
                     GestureDetector(
@@ -313,10 +323,10 @@ class _AlertsScreenState extends State<AlertsScreen> {
                           widget.onNavigateTab?.call(1);
                         }
                       },
-                      child: const Text(
+                      child: Text(
                         'Open record →',
                         style: TextStyle(
-                          fontSize: 13,
+                          fontSize: 13.sp,
                           fontWeight: FontWeight.w600,
                           color: AppColors.newBlue,
                         ),

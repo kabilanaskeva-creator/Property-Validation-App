@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../app/theme/app_colors.dart';
 
 class PushNotificationBanner extends StatefulWidget {
@@ -72,22 +73,22 @@ class _PushNotificationBannerState extends State<PushNotificationBanner>
       position: _offsetAnimation,
       child: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 14.0, vertical: 8.0),
+          padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 8.h),
           child: Material(
             elevation: 10,
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(16.r),
             color: Colors.transparent,
             child: InkWell(
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(16.r),
               onTap: () {
                 _dismiss();
                 widget.onTap();
               },
               child: Container(
-                padding: const EdgeInsets.all(14.0),
+                padding: EdgeInsets.all(14.r),
                 decoration: BoxDecoration(
                   color: const Color(0xFF1E293B), // Premium dark heads-up style
-                  borderRadius: BorderRadius.circular(16),
+                  borderRadius: BorderRadius.circular(16.r),
                   border: Border.all(
                     color: const Color.fromRGBO(59, 130, 246, 0.4),
                     width: 1.2,
@@ -108,53 +109,57 @@ class _PushNotificationBannerState extends State<PushNotificationBanner>
                     Row(
                       children: [
                         Container(
-                          width: 22,
-                          height: 22,
+                          width: 22.r,
+                          height: 22.r,
                           decoration: BoxDecoration(
                             color: AppColors.primary,
-                            borderRadius: BorderRadius.circular(6),
+                            borderRadius: BorderRadius.circular(6.r),
                           ),
-                          child: const Icon(
+                          child: Icon(
                             Icons.verified_user_rounded,
                             color: Colors.white,
-                            size: 14,
+                            size: 14.sp,
                           ),
                         ),
-                        const SizedBox(width: 8),
-                        const Text(
-                          'YA Valuation & Reports',
-                          style: TextStyle(
-                            color: Colors.white70,
-                            fontSize: 12,
-                            fontWeight: FontWeight.w600,
-                            letterSpacing: 0.2,
+                        SizedBox(width: 8.w),
+                        Flexible(
+                          child: Text(
+                            'YA Valuation & Reports',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              color: Colors.white70,
+                              fontSize: 12.sp,
+                              fontWeight: FontWeight.w600,
+                              letterSpacing: 0.2,
+                            ),
                           ),
                         ),
-                        const SizedBox(width: 6),
-                        const Text(
+                        SizedBox(width: 6.w),
+                        Text(
                           '•',
-                          style: TextStyle(color: Colors.white38, fontSize: 12),
+                          style: TextStyle(color: Colors.white38, fontSize: 12.sp),
                         ),
-                        const SizedBox(width: 6),
+                        SizedBox(width: 6.w),
                         Text(
                           widget.time ?? 'now',
-                          style: const TextStyle(
+                          style: TextStyle(
                             color: Colors.white54,
-                            fontSize: 11,
+                            fontSize: 11.sp,
                           ),
                         ),
-                        const Spacer(),
+                        SizedBox(width: 8.w),
                         GestureDetector(
                           onTap: _dismiss,
-                          child: const Icon(
+                          child: Icon(
                             Icons.close_rounded,
                             color: Colors.white54,
-                            size: 18,
+                            size: 18.sp,
                           ),
                         ),
                       ],
                     ),
-                    const SizedBox(height: 10),
+                    SizedBox(height: 10.h),
 
                     // Title & Description
                     Row(
@@ -166,18 +171,20 @@ class _PushNotificationBannerState extends State<PushNotificationBanner>
                             children: [
                               Text(
                                 widget.title,
-                                style: const TextStyle(
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
                                   color: Colors.white,
-                                  fontSize: 14,
+                                  fontSize: 14.sp,
                                   fontWeight: FontWeight.w700,
                                 ),
                               ),
-                              const SizedBox(height: 3),
+                              SizedBox(height: 3.h),
                               Text(
                                 widget.message,
-                                style: const TextStyle(
-                                  color: Color(0xFFCBD5E1),
-                                  fontSize: 12.5,
+                                style: TextStyle(
+                                  color: const Color(0xFFCBD5E1),
+                                  fontSize: 12.5.sp,
                                   height: 1.35,
                                 ),
                                 maxLines: 2,
@@ -186,18 +193,18 @@ class _PushNotificationBannerState extends State<PushNotificationBanner>
                             ],
                           ),
                         ),
-                        const SizedBox(width: 10),
+                        SizedBox(width: 10.w),
                         Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                          padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 6.h),
                           decoration: BoxDecoration(
                             color: AppColors.primary,
-                            borderRadius: BorderRadius.circular(8),
+                            borderRadius: BorderRadius.circular(8.r),
                           ),
-                          child: const Text(
+                          child: Text(
                             'Open',
                             style: TextStyle(
                               color: Colors.white,
-                              fontSize: 12,
+                              fontSize: 12.sp,
                               fontWeight: FontWeight.bold,
                             ),
                           ),

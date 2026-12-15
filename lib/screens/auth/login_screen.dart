@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../app/routes/app_routes.dart';
 import '../../app/theme/app_colors.dart';
 import '../../core/constants/app_constants.dart';
@@ -49,19 +50,22 @@ class _LoginScreenState extends State<LoginScreen> {
     showDialog<void>(
       context: context,
       builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: const Text(
+        insetPadding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 24.h),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16.r)),
+        title: Text(
           'Contact Support',
-          style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
+          style: TextStyle(fontSize: 18.sp, fontWeight: FontWeight.w700),
         ),
-        content: const Text(
-          'Need help signing in?\n\nEmail: support@valupro.in\nPhone: +91 98400 11003',
-          style: TextStyle(fontSize: 14, height: 1.5),
+        content: SingleChildScrollView(
+          child: Text(
+            'Need help signing in?\n\nEmail: support@valupro.in\nPhone: +91 98400 11003',
+            style: TextStyle(fontSize: 14.sp, height: 1.5),
+          ),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(),
-            child: const Text('Close'),
+            child: Text('Close', style: TextStyle(fontSize: 13.5.sp)),
           ),
         ],
       ),
@@ -82,28 +86,28 @@ class _LoginScreenState extends State<LoginScreen> {
       hintText: hintText,
       hintStyle: TextStyle(
         color: iconColor,
-        fontSize: 14,
+        fontSize: 14.sp,
         fontWeight: FontWeight.w400,
       ),
       filled: true,
       fillColor: fillColor,
       prefixIcon: Padding(
-        padding: const EdgeInsets.only(left: 14, right: 10),
-        child: Icon(prefixIcon, color: iconColor, size: 20),
+        padding: EdgeInsets.only(left: 14.w, right: 10.w),
+        child: Icon(prefixIcon, color: iconColor, size: 20.sp),
       ),
-      prefixIconConstraints: const BoxConstraints(minWidth: 44, minHeight: 48),
+      prefixIconConstraints: BoxConstraints(minWidth: 44.w, minHeight: 46.h),
       suffixIcon: suffixIcon,
-      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+      contentPadding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 14.h),
       border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(12.r),
         borderSide: BorderSide(color: borderColor, width: 1),
       ),
       enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(12.r),
         borderSide: BorderSide(color: borderColor, width: 1),
       ),
       focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(12.r),
         borderSide: const BorderSide(color: Color(0xFF1D4ED8), width: 1.5),
       ),
     );
@@ -132,50 +136,50 @@ class _LoginScreenState extends State<LoginScreen> {
                 builder: (context, constraints) {
                   return SingleChildScrollView(
                     physics: const ClampingScrollPhysics(),
-                    padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+                    padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 16.h),
                     child: ConstrainedBox(
                       constraints: BoxConstraints(
-                        minHeight: constraints.maxHeight - 32,
+                        minHeight: (constraints.maxHeight - 32.h).clamp(0.0, double.infinity),
                       ),
                       child: Center(
                         child: ConstrainedBox(
-                          constraints: const BoxConstraints(maxWidth: 420),
+                          constraints: BoxConstraints(maxWidth: 420.w),
                           child: Column(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
-                              const SizedBox(height: 12),
+                              SizedBox(height: 12.h),
                               // Brand Logo & App Name on blue hero background
                               const YaBrandLogo(size: 72),
-                              const SizedBox(height: 18),
-                              const Text(
+                              SizedBox(height: 18.h),
+                              Text(
                                 'YA Valuation & Reports',
                                 textAlign: TextAlign.center,
                                 style: TextStyle(
-                                  fontSize: 22,
+                                  fontSize: 22.sp,
                                   fontWeight: FontWeight.w700,
                                   color: Colors.white,
                                   letterSpacing: -0.2,
                                 ),
                               ),
-                              const SizedBox(height: 6),
-                              const Text(
+                              SizedBox(height: 6.h),
+                              Text(
                                 'Sign in to access your field tasks',
                                 textAlign: TextAlign.center,
                                 style: TextStyle(
-                                  fontSize: 13.5,
+                                  fontSize: 13.5.sp,
                                   fontWeight: FontWeight.w400,
-                                  color: Color(0xFFE0EAFF),
+                                  color: const Color(0xFFE0EAFF),
                                 ),
                               ),
-                              const SizedBox(height: 28),
+                              SizedBox(height: 28.h),
 
                               // Floating White Sign In Card
                               Container(
                                 width: double.infinity,
-                                padding: const EdgeInsets.fromLTRB(22, 26, 22, 22),
+                                padding: EdgeInsets.fromLTRB(22.w, 26.h, 22.w, 22.h),
                                 decoration: BoxDecoration(
                                   color: isDark ? AppColors.darkCard : Colors.white,
-                                  borderRadius: BorderRadius.circular(22),
+                                  borderRadius: BorderRadius.circular(22.r),
                                   border: isDark
                                       ? Border.all(color: AppColors.darkBorder)
                                       : null,
@@ -207,40 +211,40 @@ class _LoginScreenState extends State<LoginScreen> {
                                       'Sign In',
                                       textAlign: TextAlign.center,
                                       style: TextStyle(
-                                        fontSize: 23,
+                                        fontSize: 23.sp,
                                         fontWeight: FontWeight.w800,
                                         color: primaryText,
                                         letterSpacing: -0.3,
                                       ),
                                     ),
-                                    const SizedBox(height: 6),
+                                    SizedBox(height: 6.h),
                                     Text(
                                       'Enter your credentials to access your account.',
                                       textAlign: TextAlign.center,
                                       style: TextStyle(
-                                        fontSize: 12.8,
+                                        fontSize: 12.8.sp,
                                         fontWeight: FontWeight.w400,
                                         color: mutedText,
                                       ),
                                     ),
-                                    const SizedBox(height: 24),
+                                    SizedBox(height: 24.h),
 
                                     // Email Address Field
                                     Text(
                                       'Email address',
                                       style: TextStyle(
-                                        fontSize: 13,
+                                        fontSize: 13.sp,
                                         fontWeight: FontWeight.w600,
                                         color: primaryText,
                                       ),
                                     ),
-                                    const SizedBox(height: 7),
+                                    SizedBox(height: 7.h),
                                     TextFormField(
                                       controller: _emailController,
                                       keyboardType: TextInputType.emailAddress,
                                       textInputAction: TextInputAction.next,
                                       style: TextStyle(
-                                        fontSize: 14.5,
+                                        fontSize: 14.5.sp,
                                         color: primaryText,
                                         fontWeight: FontWeight.w400,
                                       ),
@@ -250,25 +254,25 @@ class _LoginScreenState extends State<LoginScreen> {
                                         isDark: isDark,
                                       ),
                                     ),
-                                    const SizedBox(height: 18),
+                                    SizedBox(height: 18.h),
 
                                     // Password Field
                                     Text(
                                       'Password',
                                       style: TextStyle(
-                                        fontSize: 13,
+                                        fontSize: 13.sp,
                                         fontWeight: FontWeight.w600,
                                         color: primaryText,
                                       ),
                                     ),
-                                    const SizedBox(height: 7),
+                                    SizedBox(height: 7.h),
                                     TextFormField(
                                       controller: _passwordController,
                                       obscureText: _obscurePassword,
                                       textInputAction: TextInputAction.done,
                                       onFieldSubmitted: (_) => _handleLogin(),
                                       style: TextStyle(
-                                        fontSize: 14.5,
+                                        fontSize: 14.5.sp,
                                         color: primaryText,
                                         letterSpacing: _obscurePassword ? 1.5 : 0,
                                       ),
@@ -284,7 +288,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                             color: isDark
                                                 ? AppColors.darkTextMuted
                                                 : const Color(0xFF94A3B8),
-                                            size: 20,
+                                            size: 20.sp,
                                           ),
                                           onPressed: () => setState(
                                             () => _obscurePassword = !_obscurePassword,
@@ -292,7 +296,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                         ),
                                       ),
                                     ),
-                                    const SizedBox(height: 10),
+                                    SizedBox(height: 10.h),
 
                                     // Forgot Password
                                     Align(
@@ -304,9 +308,9 @@ class _LoginScreenState extends State<LoginScreen> {
                                           );
                                         },
                                         style: TextButton.styleFrom(
-                                          padding: const EdgeInsets.symmetric(
-                                            horizontal: 4,
-                                            vertical: 4,
+                                          padding: EdgeInsets.symmetric(
+                                            horizontal: 4.w,
+                                            vertical: 4.h,
                                           ),
                                           minimumSize: Size.zero,
                                           tapTargetSize:
@@ -318,18 +322,18 @@ class _LoginScreenState extends State<LoginScreen> {
                                             color: isDark
                                                 ? AppColors.primaryLight
                                                 : const Color(0xFF1D4ED8),
-                                            fontSize: 13,
+                                            fontSize: 13.sp,
                                             fontWeight: FontWeight.w600,
                                           ),
                                         ),
                                       ),
                                     ),
-                                    const SizedBox(height: 20),
+                                    SizedBox(height: 20.h),
 
                                     // Pill-shaped Sign In Button
                                     Container(
                                       decoration: BoxDecoration(
-                                        borderRadius: BorderRadius.circular(26),
+                                        borderRadius: BorderRadius.circular(26.r),
                                         boxShadow: const [
                                           BoxShadow(
                                             color: Color.fromRGBO(29, 78, 216, 0.28),
@@ -347,22 +351,23 @@ class _LoginScreenState extends State<LoginScreen> {
                                         backgroundColor: const Color(0xFF1D4ED8),
                                       ),
                                     ),
-                                    const SizedBox(height: 18),
+                                    SizedBox(height: 18.h),
 
                                     // Support Footer inside Card
                                     Center(
                                       child: InkWell(
-                                        borderRadius: BorderRadius.circular(8),
+                                        borderRadius: BorderRadius.circular(8.r),
                                         onTap: _showSupportDialog,
                                         child: Padding(
-                                          padding: const EdgeInsets.symmetric(
-                                            horizontal: 8,
-                                            vertical: 4,
+                                          padding: EdgeInsets.symmetric(
+                                            horizontal: 8.w,
+                                            vertical: 4.h,
                                           ),
                                           child: Text(
                                             'Need help? Contact support',
+                                            textAlign: TextAlign.center,
                                             style: TextStyle(
-                                              fontSize: 12.5,
+                                              fontSize: 12.5.sp,
                                               fontWeight: FontWeight.w400,
                                               color: mutedText,
                                             ),
@@ -373,7 +378,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                   ],
                                 ),
                               ),
-                              const SizedBox(height: 16),
+                              SizedBox(height: 16.h),
                             ],
                           ),
                         ),

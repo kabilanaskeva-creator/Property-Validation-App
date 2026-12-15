@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 /// Ant Design 5.0 Design Tokens and Component System for ValuPro Field
 /// Delivers an authentic enterprise look: crisp borders, refined micro-animations,
@@ -185,10 +186,10 @@ class AntTag extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     Widget content = Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 3.h),
       decoration: BoxDecoration(
         color: backgroundColor,
-        borderRadius: BorderRadius.circular(4),
+        borderRadius: BorderRadius.circular(4.r),
         border: Border.all(color: borderColor, width: 1),
       ),
       child: Row(
@@ -197,25 +198,29 @@ class AntTag extends StatelessWidget {
         children: [
           if (showDot) ...[
             Container(
-              width: 6,
-              height: 6,
-              margin: const EdgeInsets.only(right: 6),
+              width: 6.r,
+              height: 6.r,
+              margin: EdgeInsets.only(right: 6.w),
               decoration: BoxDecoration(
                 color: textColor,
                 shape: BoxShape.circle,
               ),
             ),
           ] else if (icon != null) ...[
-            Icon(icon, size: 12, color: textColor),
-            const SizedBox(width: 4),
+            Icon(icon, size: 12.sp, color: textColor),
+            SizedBox(width: 4.w),
           ],
-          Text(
-            text,
-            style: TextStyle(
-              fontSize: 11.5,
-              fontWeight: FontWeight.w600,
-              color: textColor,
-              height: 1.2,
+          Flexible(
+            child: Text(
+              text,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: 11.5.sp,
+                fontWeight: FontWeight.w600,
+                color: textColor,
+                height: 1.2,
+              ),
             ),
           ),
         ],
@@ -279,16 +284,16 @@ class _AntPulseDotState extends State<AntPulseDot>
           alignment: Alignment.center,
           children: [
             Container(
-              width: widget.size * _animation.value,
-              height: widget.size * _animation.value,
+              width: widget.size.r * _animation.value,
+              height: widget.size.r * _animation.value,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 color: widget.color.withValues(alpha: (2.0 - _animation.value).clamp(0.1, 0.45)),
               ),
             ),
             Container(
-              width: widget.size,
-              height: widget.size,
+              width: widget.size.r,
+              height: widget.size.r,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 color: widget.color,
@@ -354,7 +359,7 @@ class AntButton extends StatelessWidget {
   final bool isFullWidth;
   final double height;
   final double fontSize;
-  final EdgeInsetsGeometry padding;
+  final EdgeInsetsGeometry? padding;
 
   const AntButton({
     super.key,
@@ -367,7 +372,7 @@ class AntButton extends StatelessWidget {
     this.isFullWidth = false,
     this.height = 38.0,
     this.fontSize = 13.0,
-    this.padding = const EdgeInsets.symmetric(horizontal: 16),
+    this.padding,
   });
 
   factory AntButton.primary({
@@ -472,11 +477,11 @@ class AntButton extends StatelessWidget {
     }
 
     Widget content = Container(
-      height: height,
-      padding: padding,
+      constraints: BoxConstraints(minHeight: height.h),
+      padding: padding ?? EdgeInsets.symmetric(horizontal: 16.w, vertical: 6.h),
       decoration: BoxDecoration(
         color: bg,
-        borderRadius: BorderRadius.circular(6),
+        borderRadius: BorderRadius.circular(6.r),
         border: Border.all(color: border, width: isDashed ? 1.2 : 1),
         boxShadow: isPrimary && isEnabled
             ? [
@@ -494,15 +499,19 @@ class AntButton extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           if (icon != null) ...[
-            Icon(icon, size: fontSize + 2, color: fg),
-            const SizedBox(width: 6),
+            Icon(icon, size: (fontSize + 2).sp, color: fg),
+            SizedBox(width: 6.w),
           ],
-          Text(
-            text,
-            style: TextStyle(
-              fontSize: fontSize,
-              fontWeight: FontWeight.w600,
-              color: fg,
+          Flexible(
+            child: Text(
+              text,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: fontSize.sp,
+                fontWeight: FontWeight.w600,
+                color: fg,
+              ),
             ),
           ),
         ],
@@ -573,8 +582,8 @@ class AntSteps extends StatelessWidget {
                         AnimatedContainer(
                           duration: const Duration(milliseconds: 300),
                           curve: Curves.easeInOutCubic,
-                          width: 30,
-                          height: 30,
+                          width: 30.r,
+                          height: 30.r,
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
                             color: isCompleted
@@ -602,17 +611,17 @@ class AntSteps extends StatelessWidget {
                             child: AnimatedSwitcher(
                               duration: const Duration(milliseconds: 200),
                               child: isCompleted
-                                  ? const Icon(
+                                  ? Icon(
                                       Icons.check_rounded,
-                                      key: ValueKey('completed'),
-                                      size: 16,
+                                      key: const ValueKey('completed'),
+                                      size: 16.sp,
                                       color: AntColors.primary,
                                     )
                                   : Text(
                                       '${index + 1}',
                                       key: ValueKey('step-$index'),
                                       style: TextStyle(
-                                        fontSize: 12,
+                                        fontSize: 12.sp,
                                         fontWeight: FontWeight.bold,
                                         color: isCurrent
                                             ? Colors.white
@@ -640,11 +649,11 @@ class AntSteps extends StatelessWidget {
                         ),
                       ],
                     ),
-                    const SizedBox(height: 6),
+                    SizedBox(height: 6.h),
                     AnimatedDefaultTextStyle(
                       duration: const Duration(milliseconds: 250),
                       style: TextStyle(
-                        fontSize: 10,
+                        fontSize: 10.sp,
                         fontWeight: isCurrent ? FontWeight.w700 : FontWeight.w500,
                         color: isCurrent
                             ? AntColors.primary
@@ -671,7 +680,7 @@ class AntCard extends StatelessWidget {
   final String? title;
   final IconData? icon;
   final Widget? extra;
-  final EdgeInsetsGeometry padding;
+  final EdgeInsetsGeometry? padding;
   final bool isExpanded;
   final VoidCallback? onToggle;
 
@@ -681,7 +690,7 @@ class AntCard extends StatelessWidget {
     this.title,
     this.icon,
     this.extra,
-    this.padding = const EdgeInsets.all(16),
+    this.padding,
     this.isExpanded = true,
     this.onToggle,
   });
@@ -693,7 +702,7 @@ class AntCard extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         color: isDark ? const Color(0xFF1E293B) : Colors.white,
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(8.r),
         border: Border.all(
           color: isDark ? const Color(0xFF334155) : const Color(0xFFE5E7EB),
           width: 1,
@@ -713,22 +722,22 @@ class AntCard extends StatelessWidget {
             InkWell(
               onTap: onToggle,
               borderRadius: BorderRadius.vertical(
-                top: const Radius.circular(8),
-                bottom: isExpanded ? Radius.zero : const Radius.circular(8),
+                top: Radius.circular(8.r),
+                bottom: isExpanded ? Radius.zero : Radius.circular(8.r),
               ),
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 12.h),
                 child: Row(
                   children: [
                     if (icon != null) ...[
-                      Icon(icon, size: 18, color: AntColors.primary),
-                      const SizedBox(width: 8),
+                      Icon(icon, size: 18.sp, color: AntColors.primary),
+                      SizedBox(width: 8.w),
                     ],
                     Expanded(
                       child: Text(
                         title!,
                         style: TextStyle(
-                          fontSize: 14,
+                          fontSize: 14.sp,
                           fontWeight: FontWeight.bold,
                           color: isDark ? Colors.white : AntColors.textPrimary,
                         ),
@@ -736,7 +745,7 @@ class AntCard extends StatelessWidget {
                     ),
                     if (extra != null) ...[
                       extra!,
-                      const SizedBox(width: 8),
+                      SizedBox(width: 8.w),
                     ],
                     if (onToggle != null) ...[
                       AnimatedRotation(
@@ -745,7 +754,7 @@ class AntCard extends StatelessWidget {
                         curve: Curves.easeInOutCubic,
                         child: Icon(
                           Icons.keyboard_arrow_down_rounded,
-                          size: 20,
+                          size: 20.sp,
                           color: isDark ? Colors.grey[400] : AntColors.textTertiary,
                         ),
                       ),
@@ -763,7 +772,7 @@ class AntCard extends StatelessWidget {
           ],
           AnimatedCrossFade(
             firstChild: Padding(
-              padding: padding,
+              padding: padding ?? EdgeInsets.all(16.r),
               child: child,
             ),
             secondChild: const SizedBox.shrink(),
@@ -788,10 +797,10 @@ class AntInputDecoration {
   }) {
     return InputDecoration(
       isDense: isDense,
-      contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
+      contentPadding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 9.h),
       hintText: hintText,
       hintStyle: TextStyle(
-        fontSize: 11.5,
+        fontSize: 11.5.sp,
         color: isDark ? Colors.grey[500] : const Color(0xFF94A3B8),
       ),
       prefixIcon: prefixIcon,
@@ -799,21 +808,21 @@ class AntInputDecoration {
       filled: true,
       fillColor: isDark ? const Color(0xFF334155) : Colors.white,
       border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(6),
+        borderRadius: BorderRadius.circular(6.r),
         borderSide: BorderSide(
           color: isDark ? const Color(0xFF475569) : AntColors.border,
           width: 1,
         ),
       ),
       enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(6),
+        borderRadius: BorderRadius.circular(6.r),
         borderSide: BorderSide(
           color: isDark ? const Color(0xFF475569) : AntColors.border,
           width: 1,
         ),
       ),
       focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(6),
+        borderRadius: BorderRadius.circular(6.r),
         borderSide: const BorderSide(
           color: AntColors.primary,
           width: 1.5,

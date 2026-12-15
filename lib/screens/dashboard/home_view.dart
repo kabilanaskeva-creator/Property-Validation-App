@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../app/theme/ant_design_theme.dart';
 import '../../app/theme/app_colors.dart';
 import '../../core/utils/date_formatter.dart';
@@ -48,205 +49,225 @@ class HomeView extends StatelessWidget {
           }
 
           return AlertDialog(
+            insetPadding: EdgeInsets.symmetric(horizontal: 18.w, vertical: 20.h),
             backgroundColor: isDark ? AppColors.darkCard : Colors.white,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-            contentPadding: const EdgeInsets.fromLTRB(20, 20, 20, 16),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20.r)),
+            contentPadding: EdgeInsets.fromLTRB(20.w, 16.h, 20.w, 16.h),
             title: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Row(
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.all(7),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFF1E40AF).withValues(alpha: 0.1),
-                        borderRadius: BorderRadius.circular(10),
+                Expanded(
+                  child: Row(
+                    children: [
+                      Container(
+                        padding: EdgeInsets.all(7.r),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFF1E40AF).withValues(alpha: 0.1),
+                          borderRadius: BorderRadius.circular(10.r),
+                        ),
+                        child: Icon(
+                          Icons.calendar_month_rounded,
+                          color: const Color(0xFF1E40AF),
+                          size: 20.sp,
+                        ),
                       ),
-                      child: const Icon(
-                        Icons.calendar_month_rounded,
-                        color: Color(0xFF1E40AF),
-                        size: 20,
+                      SizedBox(width: 10.w),
+                      Flexible(
+                        child: Text(
+                          'Select Date Range',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 17.sp,
+                            fontWeight: FontWeight.w800,
+                            letterSpacing: -0.2,
+                            color: isDark ? Colors.white : AppColors.textPrimary,
+                          ),
+                        ),
                       ),
-                    ),
-                    const SizedBox(width: 10),
-                    Text(
-                      'Select Date Range',
-                      style: TextStyle(
-                        fontSize: 17,
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: -0.2,
-                        color: isDark ? Colors.white : AppColors.textPrimary,
-                      ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
                 IconButton(
-                  icon: const Icon(Icons.close, size: 20, color: Colors.grey),
+                  icon: Icon(Icons.close, size: 20.sp, color: Colors.grey),
                   padding: EdgeInsets.zero,
                   constraints: const BoxConstraints(),
                   onPressed: () => Navigator.of(ctx).pop(),
                 ),
               ],
             ),
-            content: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Quick Presets',
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                    color: isDark ? Colors.grey[400] : AppColors.textMuted,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Wrap(
-                  spacing: 6,
-                  runSpacing: 6,
+            content: SizedBox(
+              width: double.maxFinite,
+              child: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    _presetChip(
-                      label: 'All Dates',
-                      isSelected: activePreset == 'all' ||
-                          (provider.dateRange == null && activePreset.isEmpty),
-                      isDark: isDark,
-                      onTap: () {
-                        provider.clearDateRange();
-                        Navigator.of(ctx).pop();
-                      },
+                    Text(
+                      'Quick Presets',
+                      style: TextStyle(
+                        fontSize: 12.sp,
+                        fontWeight: FontWeight.w600,
+                        color: isDark ? Colors.grey[400] : AppColors.textMuted,
+                      ),
                     ),
-                    _presetChip(
-                      label: 'Nov 2026',
-                      isSelected: activePreset == 'nov',
-                      isDark: isDark,
-                      onTap: () => applyPreset('nov', DateTime(2026, 11, 1), DateTime(2026, 11, 30)),
+                    SizedBox(height: 8.h),
+                    Wrap(
+                      spacing: 6.w,
+                      runSpacing: 6.h,
+                      children: [
+                        _presetChip(
+                          label: 'All Dates',
+                          isSelected: activePreset == 'all' ||
+                              (provider.dateRange == null && activePreset.isEmpty),
+                          isDark: isDark,
+                          onTap: () {
+                            provider.clearDateRange();
+                            Navigator.of(ctx).pop();
+                          },
+                        ),
+                        _presetChip(
+                          label: 'Nov 2026',
+                          isSelected: activePreset == 'nov',
+                          isDark: isDark,
+                          onTap: () => applyPreset('nov', DateTime(2026, 11, 1), DateTime(2026, 11, 30)),
+                        ),
+                        _presetChip(
+                          label: 'Oct 2026',
+                          isSelected: activePreset == 'oct',
+                          isDark: isDark,
+                          onTap: () => applyPreset('oct', DateTime(2026, 10, 1), DateTime(2026, 10, 31)),
+                        ),
+                        _presetChip(
+                          label: 'This Week',
+                          isSelected: activePreset == 'week',
+                          isDark: isDark,
+                          onTap: () => applyPreset('week', DateTime(2026, 11, 1), DateTime(2026, 11, 7)),
+                        ),
+                      ],
                     ),
-                    _presetChip(
-                      label: 'Oct 2026',
-                      isSelected: activePreset == 'oct',
-                      isDark: isDark,
-                      onTap: () => applyPreset('oct', DateTime(2026, 10, 1), DateTime(2026, 10, 31)),
+                    SizedBox(height: 18.h),
+                    Text(
+                      'Custom Range',
+                      style: TextStyle(
+                        fontSize: 12.sp,
+                        fontWeight: FontWeight.w600,
+                        color: isDark ? Colors.grey[400] : AppColors.textMuted,
+                      ),
                     ),
-                    _presetChip(
-                      label: 'This Week',
-                      isSelected: activePreset == 'week',
-                      isDark: isDark,
-                      onTap: () => applyPreset('week', DateTime(2026, 11, 1), DateTime(2026, 11, 7)),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 18),
-                Text(
-                  'Custom Range',
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                    color: isDark ? Colors.grey[400] : AppColors.textMuted,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Row(
-                  children: [
-                    // Start Date
-                    Expanded(
-                      child: InkWell(
-                        borderRadius: BorderRadius.circular(10),
-                        onTap: () async {
-                          final picked = await showDatePicker(
-                            context: context,
-                            initialDate: selectedStart,
-                            firstDate: DateTime(2025, 1, 1),
-                            lastDate: DateTime(2027, 12, 31),
-                          );
-                          if (picked != null) {
-                            setDialogState(() {
-                              selectedStart = picked;
-                              activePreset = 'custom';
-                              if (selectedEnd.isBefore(selectedStart)) {
-                                selectedEnd = selectedStart;
+                    SizedBox(height: 8.h),
+                    Row(
+                      children: [
+                        // Start Date
+                        Expanded(
+                          child: InkWell(
+                            borderRadius: BorderRadius.circular(10.r),
+                            onTap: () async {
+                              final picked = await showDatePicker(
+                                context: context,
+                                initialDate: selectedStart,
+                                firstDate: DateTime(2025, 1, 1),
+                                lastDate: DateTime(2027, 12, 31),
+                              );
+                              if (picked != null) {
+                                setDialogState(() {
+                                  selectedStart = picked;
+                                  activePreset = 'custom';
+                                  if (selectedEnd.isBefore(selectedStart)) {
+                                    selectedEnd = selectedStart;
+                                  }
+                                });
                               }
-                            });
-                          }
-                        },
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-                          decoration: BoxDecoration(
-                            color: isDark ? const Color(0xFF334155) : const Color(0xFFF8FAFC),
-                            borderRadius: BorderRadius.circular(10),
-                            border: Border.all(
-                              color: isDark ? const Color(0xFF475569) : const Color(0xFFCBD5E1),
-                            ),
-                          ),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text('Start Date', style: TextStyle(fontSize: 10, color: Colors.grey[500])),
-                              const SizedBox(height: 2),
-                              Text(
-                                DateFormatter.format(selectedStart),
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.bold,
-                                  color: isDark ? Colors.white : AppColors.textPrimary,
+                            },
+                            child: Container(
+                              padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 10.h),
+                              decoration: BoxDecoration(
+                                color: isDark ? const Color(0xFF334155) : const Color(0xFFF8FAFC),
+                                borderRadius: BorderRadius.circular(10.r),
+                                border: Border.all(
+                                  color: isDark ? const Color(0xFF475569) : const Color(0xFFCBD5E1),
                                 ),
                               ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                    const Padding(
-                      padding: EdgeInsets.symmetric(horizontal: 8),
-                      child: Icon(Icons.arrow_forward_rounded, size: 16, color: Colors.grey),
-                    ),
-                    // End Date
-                    Expanded(
-                      child: InkWell(
-                        borderRadius: BorderRadius.circular(10),
-                        onTap: () async {
-                          final picked = await showDatePicker(
-                            context: context,
-                            initialDate: selectedEnd,
-                            firstDate: selectedStart,
-                            lastDate: DateTime(2027, 12, 31),
-                          );
-                          if (picked != null) {
-                            setDialogState(() {
-                              selectedEnd = picked;
-                              activePreset = 'custom';
-                            });
-                          }
-                        },
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-                          decoration: BoxDecoration(
-                            color: isDark ? const Color(0xFF334155) : const Color(0xFFF8FAFC),
-                            borderRadius: BorderRadius.circular(10),
-                            border: Border.all(
-                              color: isDark ? const Color(0xFF475569) : const Color(0xFFCBD5E1),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text('Start Date', style: TextStyle(fontSize: 10.sp, color: Colors.grey[500])),
+                                  SizedBox(height: 2.h),
+                                  FittedBox(
+                                    fit: BoxFit.scaleDown,
+                                    alignment: Alignment.centerLeft,
+                                    child: Text(
+                                      DateFormatter.format(selectedStart),
+                                      style: TextStyle(
+                                        fontSize: 12.sp,
+                                        fontWeight: FontWeight.bold,
+                                        color: isDark ? Colors.white : AppColors.textPrimary,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
                             ),
                           ),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text('End Date', style: TextStyle(fontSize: 10, color: Colors.grey[500])),
-                              const SizedBox(height: 2),
-                              Text(
-                                DateFormatter.format(selectedEnd),
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.bold,
-                                  color: isDark ? Colors.white : AppColors.textPrimary,
+                        ),
+                        Padding(
+                          padding: EdgeInsets.symmetric(horizontal: 8.w),
+                          child: Icon(Icons.arrow_forward_rounded, size: 16.sp, color: Colors.grey),
+                        ),
+                        // End Date
+                        Expanded(
+                          child: InkWell(
+                            borderRadius: BorderRadius.circular(10.r),
+                            onTap: () async {
+                              final picked = await showDatePicker(
+                                context: context,
+                                initialDate: selectedEnd,
+                                firstDate: selectedStart,
+                                lastDate: DateTime(2027, 12, 31),
+                              );
+                              if (picked != null) {
+                                setDialogState(() {
+                                  selectedEnd = picked;
+                                  activePreset = 'custom';
+                                });
+                              }
+                            },
+                            child: Container(
+                              padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 10.h),
+                              decoration: BoxDecoration(
+                                color: isDark ? const Color(0xFF334155) : const Color(0xFFF8FAFC),
+                                borderRadius: BorderRadius.circular(10.r),
+                                border: Border.all(
+                                  color: isDark ? const Color(0xFF475569) : const Color(0xFFCBD5E1),
                                 ),
                               ),
-                            ],
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text('End Date', style: TextStyle(fontSize: 10.sp, color: Colors.grey[500])),
+                                  SizedBox(height: 2.h),
+                                  FittedBox(
+                                    fit: BoxFit.scaleDown,
+                                    alignment: Alignment.centerLeft,
+                                    child: Text(
+                                      DateFormatter.format(selectedEnd),
+                                      style: TextStyle(
+                                        fontSize: 12.sp,
+                                        fontWeight: FontWeight.bold,
+                                        color: isDark ? Colors.white : AppColors.textPrimary,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
                           ),
                         ),
-                      ),
+                      ],
                     ),
                   ],
                 ),
-              ],
+              ),
             ),
             actions: [
               AntButton.defaultBtn(
@@ -283,12 +304,12 @@ class HomeView extends StatelessWidget {
       onTap: onTap,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 200),
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+        padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 6.h),
         decoration: BoxDecoration(
           color: isSelected
               ? AntColors.primary
               : (isDark ? const Color(0xFF334155) : const Color(0xFFF1F5F9)),
-          borderRadius: BorderRadius.circular(6),
+          borderRadius: BorderRadius.circular(6.r),
           border: Border.all(
             color: isSelected
                 ? AntColors.primary
@@ -298,7 +319,7 @@ class HomeView extends StatelessWidget {
         child: Text(
           label,
           style: TextStyle(
-            fontSize: 11,
+            fontSize: 11.sp,
             fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
             color: isSelected ? Colors.white : (isDark ? Colors.white70 : const Color(0xFF475569)),
           ),
@@ -326,13 +347,13 @@ class HomeView extends StatelessWidget {
       child: Material(
         color: Colors.transparent,
         child: InkWell(
-          borderRadius: BorderRadius.circular(18.0),
+          borderRadius: BorderRadius.circular(18.r),
           onTap: onTap,
           child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 14.0, vertical: 14.0),
+            padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 13.h),
             decoration: BoxDecoration(
               color: isDark ? AppColors.darkCard : Colors.white,
-              borderRadius: BorderRadius.circular(18.0),
+              borderRadius: BorderRadius.circular(18.r),
               border: Border.all(
                 color: isDark
                     ? const Color.fromRGBO(255, 255, 255, 0.08)
@@ -357,39 +378,48 @@ class HomeView extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Container(
-                      padding: const EdgeInsets.all(7),
+                      padding: EdgeInsets.all(7.r),
                       decoration: BoxDecoration(
                         color: bgColor,
                         shape: BoxShape.circle,
                         border: Border.all(color: borderColor, width: 0.8),
                       ),
-                      child: Icon(icon, size: 16, color: color),
+                      child: Icon(icon, size: 16.sp, color: color),
                     ),
+                    SizedBox(width: 4.w),
                     // Animated Count
-                    TweenAnimationBuilder<double>(
-                      tween: Tween<double>(begin: 0, end: count.toDouble()),
-                      duration: const Duration(milliseconds: 600),
-                      curve: Curves.easeOutCubic,
-                      builder: (context, val, child) {
-                        return Text(
-                          val.toInt().toString(),
-                          style: TextStyle(
-                            fontSize: 26,
-                            fontWeight: FontWeight.w800,
-                            color: color,
-                            letterSpacing: -0.8,
-                            height: 1.1,
-                          ),
-                        );
-                      },
+                    Flexible(
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerRight,
+                        child: TweenAnimationBuilder<double>(
+                          tween: Tween<double>(begin: 0, end: count.toDouble()),
+                          duration: const Duration(milliseconds: 600),
+                          curve: Curves.easeOutCubic,
+                          builder: (context, val, child) {
+                            return Text(
+                              val.toInt().toString(),
+                              style: TextStyle(
+                                fontSize: 24.sp,
+                                fontWeight: FontWeight.w800,
+                                color: color,
+                                letterSpacing: -0.8,
+                                height: 1.1,
+                              ),
+                            );
+                          },
+                        ),
+                      ),
                     ),
                   ],
                 ),
-                const SizedBox(height: 8),
+                SizedBox(height: 8.h),
                 Text(
                   label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    fontSize: 12.5,
+                    fontSize: 12.sp,
                     fontWeight: FontWeight.w600,
                     color: isDark ? Colors.grey[400] : const Color(0xFF64748B),
                     letterSpacing: 0.1,
@@ -419,55 +449,62 @@ class HomeView extends StatelessWidget {
           WaveHeader(
             height: 110,
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(18, 6, 18, 0),
+              padding: EdgeInsets.fromLTRB(18.w, 6.h, 18.w, 26.h),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        _getTimeGreeting(),
-                        style: const TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w500,
-                          color: Color(0xD9FFFFFF),
-                          letterSpacing: 0.2,
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          _getTimeGreeting(),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 13.sp,
+                            fontWeight: FontWeight.w500,
+                            color: const Color(0xD9FFFFFF),
+                            letterSpacing: 0.2,
+                          ),
                         ),
-                      ),
-                      const SizedBox(height: 2),
-                      const Text(
-                        'Hi, Ravi Shankar',
-                        style: TextStyle(
-                          fontSize: 22,
-                          fontWeight: FontWeight.w800,
-                          color: Colors.white,
-                          letterSpacing: -0.4,
+                        SizedBox(height: 2.h),
+                        Text(
+                          'Hi, Ravi Shankar',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 22.sp,
+                            fontWeight: FontWeight.w800,
+                            color: Colors.white,
+                            letterSpacing: -0.4,
+                          ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
+                  SizedBox(width: 8.w),
                   // On-Duty Status Pill on Header with AntPulseDot
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                    padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 5.h),
                     decoration: BoxDecoration(
                       color: Colors.white.withValues(alpha: 0.16),
-                      borderRadius: BorderRadius.circular(20),
+                      borderRadius: BorderRadius.circular(20.r),
                       border: Border.all(
                         color: Colors.white.withValues(alpha: 0.35),
                       ),
                     ),
-                    child: const Row(
+                    child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        AntPulseDot(size: 6, color: Color(0xFF34D399)),
-                        SizedBox(width: 6),
+                        const AntPulseDot(size: 6, color: Color(0xFF34D399)),
+                        SizedBox(width: 6.w),
                         Text(
                           'On Duty',
                           style: TextStyle(
-                            fontSize: 11,
+                            fontSize: 11.sp,
                             fontWeight: FontWeight.bold,
                             color: Colors.white,
                           ),
@@ -481,7 +518,7 @@ class HomeView extends StatelessWidget {
           ),
 
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16.0),
+            padding: EdgeInsets.symmetric(horizontal: 16.w),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -489,16 +526,16 @@ class HomeView extends StatelessWidget {
                 // Floating Top Card: Ant Design Date Range Filter
                 // -------------------------------------------------------------
                 Transform.translate(
-                  offset: const Offset(0, -18),
+                  offset: Offset(0, -18.h),
                   child: AntTapFeedback(
                     onTap: () => _showDateRangePopup(context),
                     child: AnimatedContainer(
                       duration: const Duration(milliseconds: 250),
                       curve: Curves.easeInOutCubic,
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                      padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 10.h),
                       decoration: BoxDecoration(
                         color: isDark ? AppColors.darkCard : Colors.white,
-                        borderRadius: BorderRadius.circular(10),
+                        borderRadius: BorderRadius.circular(10.r),
                         border: Border.all(
                           color: activeRange != null
                               ? AntColors.primaryBorder
@@ -522,15 +559,15 @@ class HomeView extends StatelessWidget {
                       child: Row(
                         children: [
                           Container(
-                            width: 36,
-                            height: 36,
+                            width: 36.r,
+                            height: 36.r,
                             decoration: BoxDecoration(
                               color: activeRange != null
                                   ? AntColors.primaryBg
                                   : (isDark
                                       ? const Color(0xFF334155)
                                       : const Color(0xFFF5F7FA)),
-                              borderRadius: BorderRadius.circular(8),
+                              borderRadius: BorderRadius.circular(8.r),
                               border: Border.all(
                                 color: activeRange != null
                                     ? AntColors.primaryBorder
@@ -544,37 +581,41 @@ class HomeView extends StatelessWidget {
                               color: activeRange != null
                                   ? AntColors.primary
                                   : (isDark ? Colors.grey[300] : AntColors.textSecondary),
-                              size: 18,
+                              size: 18.sp,
                             ),
                           ),
-                          const SizedBox(width: 10),
+                          SizedBox(width: 10.w),
                           Expanded(
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Row(
                                   children: [
-                                    Text(
-                                      'Date Range',
-                                      style: TextStyle(
-                                        fontSize: 11,
-                                        fontWeight: FontWeight.w500,
-                                        color: isDark ? Colors.grey[400] : AntColors.textTertiary,
+                                    Flexible(
+                                      child: Text(
+                                        'Date Range',
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: TextStyle(
+                                          fontSize: 11.sp,
+                                          fontWeight: FontWeight.w500,
+                                          color: isDark ? Colors.grey[400] : AntColors.textTertiary,
+                                        ),
                                       ),
                                     ),
                                     if (activeRange != null) ...[
-                                      const SizedBox(width: 6),
+                                      SizedBox(width: 6.w),
                                       AntTag.processing(text: 'Active', showDot: true),
                                     ],
                                   ],
                                 ),
-                                const SizedBox(height: 2),
+                                SizedBox(height: 2.h),
                                 Text(
                                   activeRange != null
                                       ? '${DateFormatter.format(activeRange.start)}  →  ${DateFormatter.format(activeRange.end)}'
                                       : 'All scheduled dates',
                                   style: TextStyle(
-                                    fontSize: 13,
+                                    fontSize: 13.sp,
                                     fontWeight: FontWeight.w600,
                                     color: isDark ? Colors.white : AntColors.textPrimary,
                                     letterSpacing: -0.2,
@@ -589,18 +630,18 @@ class HomeView extends StatelessWidget {
                             AntTapFeedback(
                               onTap: () => provider.clearDateRange(),
                               child: Container(
-                                padding: const EdgeInsets.all(6),
-                                margin: const EdgeInsets.only(right: 6),
+                                padding: EdgeInsets.all(6.r),
+                                margin: EdgeInsets.only(right: 6.w),
                                 decoration: BoxDecoration(
                                   color: isDark ? const Color(0xFF334155) : AntColors.bgMuted,
-                                  borderRadius: BorderRadius.circular(6),
+                                  borderRadius: BorderRadius.circular(6.r),
                                   border: Border.all(
                                     color: isDark ? const Color(0xFF475569) : AntColors.border,
                                   ),
                                 ),
                                 child: Icon(
                                   Icons.close_rounded,
-                                  size: 14,
+                                  size: 14.sp,
                                   color: isDark ? Colors.grey[300] : AntColors.textSecondary,
                                 ),
                               ),
@@ -612,7 +653,7 @@ class HomeView extends StatelessWidget {
                             isPrimary: activeRange == null,
                             height: 32,
                             fontSize: 12,
-                            padding: const EdgeInsets.symmetric(horizontal: 10),
+                            padding: EdgeInsets.symmetric(horizontal: 10.w),
                             onPressed: () => _showDateRangePopup(context),
                           ),
                         ],
@@ -639,7 +680,7 @@ class HomeView extends StatelessWidget {
                         onNavigateTab?.call(1);
                       },
                     ),
-                    const SizedBox(width: 10),
+                    SizedBox(width: 10.w),
                     _buildMetricCard(
                       context,
                       count: provider.acceptedCount,
@@ -653,7 +694,7 @@ class HomeView extends StatelessWidget {
                         onNavigateTab?.call(1);
                       },
                     ),
-                    const SizedBox(width: 10),
+                    SizedBox(width: 10.w),
                     _buildMetricCard(
                       context,
                       count: provider.inProgressCount,
@@ -669,7 +710,7 @@ class HomeView extends StatelessWidget {
                     ),
                   ],
                 ),
-                const SizedBox(height: 10),
+                SizedBox(height: 10.h),
 
                 Row(
                   children: [
@@ -686,7 +727,7 @@ class HomeView extends StatelessWidget {
                         onNavigateTab?.call(1);
                       },
                     ),
-                    const SizedBox(width: 10),
+                    SizedBox(width: 10.w),
                     _buildMetricCard(
                       context,
                       count: provider.completedCount,
@@ -699,11 +740,11 @@ class HomeView extends StatelessWidget {
                         onNavigateTab?.call(3); // History
                       },
                     ),
-                    const SizedBox(width: 10),
+                    SizedBox(width: 10.w),
                     const Expanded(child: SizedBox()),
                   ],
                 ),
-                const SizedBox(height: 24),
+                SizedBox(height: 24.h),
 
                 // -------------------------------------------------------------
                 // Section Title: Upcoming Site Visits
@@ -711,34 +752,41 @@ class HomeView extends StatelessWidget {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Row(
-                      children: [
-                        Container(
-                          width: 4,
-                          height: 18,
-                          decoration: BoxDecoration(
-                            color: const Color(0xFF1E40AF),
-                            borderRadius: BorderRadius.circular(2),
+                    Expanded(
+                      child: Row(
+                        children: [
+                          Container(
+                            width: 4.w,
+                            height: 18.h,
+                            decoration: BoxDecoration(
+                              color: const Color(0xFF1E40AF),
+                              borderRadius: BorderRadius.circular(2.r),
+                            ),
                           ),
-                        ),
-                        const SizedBox(width: 8),
-                        Text(
-                          'Upcoming site visits',
-                          style: TextStyle(
-                            fontSize: 17,
-                            fontWeight: FontWeight.w800,
-                            color: isDark ? Colors.white : const Color(0xFF0F172A),
-                            letterSpacing: -0.3,
+                          SizedBox(width: 8.w),
+                          Expanded(
+                            child: Text(
+                              'Upcoming site visits',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontSize: 17.sp,
+                                fontWeight: FontWeight.w800,
+                                color: isDark ? Colors.white : const Color(0xFF0F172A),
+                                letterSpacing: -0.3,
+                              ),
+                            ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
+                    SizedBox(width: 8.w),
                     AntTag.processing(
                       text: '${visits.length} ${visits.length == 1 ? 'visit' : 'visits'}',
                     ),
                   ],
                 ),
-                const SizedBox(height: 12),
+                SizedBox(height: 12.h),
 
                 // -------------------------------------------------------------
                 // List of Site Visit Cards matching Reference Style
@@ -747,10 +795,10 @@ class HomeView extends StatelessWidget {
                   Center(
                     child: Container(
                       width: double.infinity,
-                      padding: const EdgeInsets.symmetric(vertical: 36.0, horizontal: 20),
+                      padding: EdgeInsets.symmetric(vertical: 36.h, horizontal: 20.w),
                       decoration: BoxDecoration(
                         color: isDark ? AppColors.darkCard : Colors.white,
-                        borderRadius: BorderRadius.circular(16),
+                        borderRadius: BorderRadius.circular(16.r),
                         border: Border.all(
                           color: isDark
                               ? const Color.fromRGBO(255, 255, 255, 0.08)
@@ -761,17 +809,17 @@ class HomeView extends StatelessWidget {
                         children: [
                           Icon(
                             Icons.event_busy_rounded,
-                            size: 38,
+                            size: 38.sp,
                             color: isDark ? Colors.grey[600] : Colors.grey[400],
                           ),
-                          const SizedBox(height: 10),
+                          SizedBox(height: 10.h),
                           Text(
                             activeRange != null
                                 ? 'No site visits found for selected date range'
                                 : 'No upcoming site visits scheduled',
                             textAlign: TextAlign.center,
                             style: TextStyle(
-                              fontSize: 13,
+                              fontSize: 13.sp,
                               fontWeight: FontWeight.w500,
                               color: isDark ? Colors.grey[400] : AppColors.textMuted,
                             ),
@@ -794,7 +842,7 @@ class HomeView extends StatelessWidget {
                           );
                         },
                       )),
-                const SizedBox(height: 28),
+                SizedBox(height: 28.h),
               ],
             ),
           ),

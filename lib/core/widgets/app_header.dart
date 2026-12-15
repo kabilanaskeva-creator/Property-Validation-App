@@ -1,5 +1,6 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../app/theme/app_colors.dart';
 import '../../app/theme/app_text_styles.dart';
 
@@ -32,7 +33,7 @@ class AppHeader extends StatelessWidget implements PreferredSizeWidget {
   });
 
   @override
-  Size get preferredSize => const Size.fromHeight(66.0);
+  Size get preferredSize => Size.fromHeight(66.h.clamp(64.0, 78.0));
 
   @override
   Widget build(BuildContext context) {
@@ -60,16 +61,16 @@ class AppHeader extends StatelessWidget implements PreferredSizeWidget {
       child: SafeArea(
         bottom: false,
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 10.0, vertical: 8.0),
+          padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 4.h),
           child: Row(
             children: [
               // Hamburger Menu Button (opens Drawer)
               Builder(
                 builder: (ctx) => Material(
                   color: Colors.transparent,
-                  borderRadius: BorderRadius.circular(10),
+                  borderRadius: BorderRadius.circular(10.r),
                   child: InkWell(
-                    borderRadius: BorderRadius.circular(10),
+                    borderRadius: BorderRadius.circular(10.r),
                     onTap: () {
                       if (onMenuTap != null) {
                         onMenuTap!();
@@ -77,43 +78,48 @@ class AppHeader extends StatelessWidget implements PreferredSizeWidget {
                         Scaffold.of(ctx).openDrawer();
                       }
                     },
-                    child: const Padding(
-                      padding: EdgeInsets.all(7.0),
+                    child: Padding(
+                      padding: EdgeInsets.all(7.r),
                       child: Icon(
                         Icons.menu_rounded,
                         color: Colors.white,
-                        size: 24,
+                        size: 24.sp,
                       ),
                     ),
                   ),
                 ),
               ),
-              const SizedBox(width: 4),
+              SizedBox(width: 4.w),
 
               // YA Valuation & Reports Brand Logo Badge
               const YaBrandLogo(size: 38),
-              const SizedBox(width: 10),
+              SizedBox(width: 10.w),
 
-              // Title and Role Subtitle (Handles long engineer names)
+              // Title and Role Subtitle (Handles long engineer names & large text scales)
               Expanded(
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      title,
-                      style: AppTextStyles.headerTitle,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    const SizedBox(height: 1),
-                    Text(
-                      subtitle,
-                      style: AppTextStyles.headerSubtitle,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ],
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        title,
+                        style: AppTextStyles.headerTitle,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      SizedBox(height: 1.h),
+                      Text(
+                        subtitle,
+                        style: AppTextStyles.headerSubtitle,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ],
+                  ),
                 ),
               ),
 
@@ -124,18 +130,18 @@ class AppHeader extends StatelessWidget implements PreferredSizeWidget {
                   // Dark/Light Theme Toggle
                   Material(
                     color: Colors.transparent,
-                    borderRadius: BorderRadius.circular(20),
+                    borderRadius: BorderRadius.circular(20.r),
                     child: InkWell(
-                      borderRadius: BorderRadius.circular(20),
+                      borderRadius: BorderRadius.circular(20.r),
                       onTap: onDarkModeToggle,
                       child: Padding(
-                        padding: const EdgeInsets.all(7.0),
+                        padding: EdgeInsets.all(7.r),
                         child: Icon(
                           isDarkMode
                               ? Icons.wb_sunny_rounded
                               : Icons.nightlight_round_outlined,
                           color: Colors.white,
-                          size: 20,
+                          size: 20.sp,
                         ),
                       ),
                     ),
@@ -147,26 +153,26 @@ class AppHeader extends StatelessWidget implements PreferredSizeWidget {
                     children: [
                       Material(
                         color: Colors.transparent,
-                        borderRadius: BorderRadius.circular(20),
+                        borderRadius: BorderRadius.circular(20.r),
                         child: InkWell(
-                          borderRadius: BorderRadius.circular(20),
+                          borderRadius: BorderRadius.circular(20.r),
                           onTap: onNotificationTap,
-                          child: const Padding(
-                            padding: EdgeInsets.all(7.0),
+                          child: Padding(
+                            padding: EdgeInsets.all(7.r),
                             child: Icon(
                               Icons.notifications_none_rounded,
                               color: Colors.white,
-                              size: 22,
+                              size: 22.sp,
                             ),
                           ),
                         ),
                       ),
                       if (unreadNotificationCount > 0)
                         Positioned(
-                          right: 4,
-                          top: 4,
+                          right: 4.w,
+                          top: 4.h,
                           child: Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+                            padding: EdgeInsets.symmetric(horizontal: 4.w, vertical: 2.h),
                             decoration: BoxDecoration(
                               color: const Color(0xFFEF4444), // Vivid Red
                               shape: BoxShape.circle,
@@ -175,16 +181,16 @@ class AppHeader extends StatelessWidget implements PreferredSizeWidget {
                                 width: 1.5,
                               ),
                             ),
-                            constraints: const BoxConstraints(
-                              minWidth: 17,
-                              minHeight: 17,
+                            constraints: BoxConstraints(
+                              minWidth: 17.r,
+                              minHeight: 17.r,
                             ),
                             child: Center(
                               child: Text(
                                 unreadNotificationCount > 9 ? '9+' : '$unreadNotificationCount',
-                                style: const TextStyle(
+                                style: TextStyle(
                                   color: Colors.white,
-                                  fontSize: 9.5,
+                                  fontSize: 9.5.sp,
                                   fontWeight: FontWeight.w800,
                                   height: 1,
                                 ),
@@ -194,14 +200,14 @@ class AppHeader extends StatelessWidget implements PreferredSizeWidget {
                         ),
                     ],
                   ),
-                  const SizedBox(width: 4),
+                  SizedBox(width: 4.w),
 
                   // Profile Avatar Circle
                   GestureDetector(
                     onTap: onProfileTap,
                     child: Container(
-                      width: 34,
-                      height: 34,
+                      width: 34.r,
+                      height: 34.r,
                       decoration: BoxDecoration(
                         color: Colors.white,
                         shape: BoxShape.circle,
@@ -223,17 +229,17 @@ class AppHeader extends StatelessWidget implements PreferredSizeWidget {
                           ? ClipOval(
                               child: Image.file(
                                 File(profileImagePath!),
-                                width: 32,
-                                height: 32,
+                                width: 32.r,
+                                height: 32.r,
                                 fit: BoxFit.cover,
                               ),
                             )
                           : Center(
                               child: Text(
                                 initials,
-                                style: const TextStyle(
-                                  color: Color(0xFF1E40AF),
-                                  fontSize: 13,
+                                style: TextStyle(
+                                  color: const Color(0xFF1E40AF),
+                                  fontSize: 13.sp,
                                   fontWeight: FontWeight.w800,
                                   letterSpacing: -0.2,
                                 ),
@@ -259,11 +265,12 @@ class YaBrandLogo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final responsiveSize = size.r;
     return Container(
-      width: size,
-      height: size,
+      width: responsiveSize,
+      height: responsiveSize,
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(size * 0.22),
+        borderRadius: BorderRadius.circular(responsiveSize * 0.22),
         boxShadow: const [
           BoxShadow(
             color: Color.fromRGBO(0, 0, 0, 0.18),
@@ -273,11 +280,11 @@ class YaBrandLogo extends StatelessWidget {
         ],
       ),
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(size * 0.22),
+        borderRadius: BorderRadius.circular(responsiveSize * 0.22),
         child: Image.asset(
           'assets/images/ya_logo.png',
-          width: size,
-          height: size,
+          width: responsiveSize,
+          height: responsiveSize,
           fit: BoxFit.cover,
           filterQuality: FilterQuality.high,
         ),

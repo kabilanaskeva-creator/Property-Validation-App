@@ -2,6 +2,7 @@ import 'package:employee/providers/employee_provider.dart';
 import 'package:employee/screens/employees/employee_detail_screen.dart';
 import 'package:employee/widgets/task_card.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -20,35 +21,40 @@ void main() {
       provider.advanceTaskStage(initialTask.id);
 
       await tester.pumpWidget(
-        MaterialApp(
-          home: AnimatedBuilder(
-            animation: provider,
-            builder: (context, _) {
-              final task = provider.allTasks.firstWhere(
-                (item) => item.id == initialTask.id,
-              );
-              return Scaffold(
-                body: Column(
-                  children: [
-                    const Text('Previous page'),
-                    TaskCard(task: task),
-                    ElevatedButton(
-                      onPressed: () {
-                        Navigator.of(context).push(
-                          MaterialPageRoute<void>(
-                            builder: (_) => EmployeeDetailScreen(
-                              task: task,
-                              provider: provider,
+        ScreenUtilInit(
+          designSize: const Size(360, 800),
+          minTextAdapt: true,
+          splitScreenMode: true,
+          builder: (context, child) => MaterialApp(
+            home: AnimatedBuilder(
+              animation: provider,
+              builder: (context, _) {
+                final task = provider.allTasks.firstWhere(
+                  (item) => item.id == initialTask.id,
+                );
+                return Scaffold(
+                  body: Column(
+                    children: [
+                      const Text('Previous page'),
+                      TaskCard(task: task),
+                      ElevatedButton(
+                        onPressed: () {
+                          Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              builder: (_) => EmployeeDetailScreen(
+                                task: task,
+                                provider: provider,
+                              ),
                             ),
-                          ),
-                        );
-                      },
-                      child: const Text('Open report'),
-                    ),
-                  ],
-                ),
-              );
-            },
+                          );
+                        },
+                        child: const Text('Open report'),
+                      ),
+                    ],
+                  ),
+                );
+              },
+            ),
           ),
         ),
       );

@@ -1,5 +1,6 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:image_picker/image_picker.dart';
 import '../../app/theme/ant_design_theme.dart';
 import '../../app/theme/app_colors.dart';
@@ -54,156 +55,170 @@ class _ExpenseScreenState extends State<ExpenseScreen> {
     showDialog(
       context: context,
       builder: (ctx) => Dialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16.r)),
+        insetPadding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 20.h),
         child: Container(
           decoration: BoxDecoration(
             color: isDark ? const Color(0xFF1E293B) : Colors.white,
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(16.r),
           ),
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              // Title Row: Bill Proof — Category (Amount) + Close 'X'
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Expanded(
-                    child: Text(
-                      'Bill Proof — ${claim.category} (${claim.amount})',
-                      style: TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.bold,
-                        color: isDark ? Colors.white : const Color(0xFF0F172A),
-                      ),
-                      overflow: TextOverflow.ellipsis,
-                      maxLines: 1,
-                    ),
-                  ),
-                  IconButton(
-                    padding: EdgeInsets.zero,
-                    constraints: const BoxConstraints(),
-                    icon: const Icon(Icons.close, color: Colors.grey, size: 20),
-                    onPressed: () => Navigator.of(ctx).pop(),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 12),
-
-              // Outer Card Border matching Image 3
-              Container(
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: const Color(0xFFE2E8F0)),
-                ),
-                child: Column(
+          padding: EdgeInsets.all(16.r),
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                // Title Row: Bill Proof — Category (Amount) + Close 'X'
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    // Top Info Row: [Submitted Bill Proof] filename + [Download]
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                      decoration: BoxDecoration(
-                        color: isDark ? const Color(0xFF334155) : const Color(0xFFF8FAFC),
-                        borderRadius: const BorderRadius.vertical(top: Radius.circular(10)),
-                        border: Border(
-                          bottom: BorderSide(
-                            color: isDark ? const Color(0xFF475569) : const Color(0xFFE2E8F0),
-                          ),
+                    Expanded(
+                      child: Text(
+                        'Bill Proof — ${claim.category} (${claim.amount})',
+                        style: TextStyle(
+                          fontSize: 15.sp,
+                          fontWeight: FontWeight.bold,
+                          color: isDark ? Colors.white : const Color(0xFF0F172A),
                         ),
-                      ),
-                      child: Row(
-                        children: [
-                          Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                            decoration: BoxDecoration(
-                              color: const Color(0xFFEFF6FF),
-                              borderRadius: BorderRadius.circular(6),
-                            ),
-                            child: const Text(
-                              'Submitted Bill Proof',
-                              style: TextStyle(
-                                fontSize: 10.5,
-                                fontWeight: FontWeight.bold,
-                                color: Color(0xFF2563EB),
-                              ),
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: Text(
-                              fileName,
-                              style: TextStyle(
-                                fontSize: 11.5,
-                                fontWeight: FontWeight.w600,
-                                color: isDark ? Colors.white : const Color(0xFF334155),
-                              ),
-                              overflow: TextOverflow.ellipsis,
-                              maxLines: 1,
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          OutlinedButton.icon(
-                            style: OutlinedButton.styleFrom(
-                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                              side: const BorderSide(color: Color(0xFFCBD5E1)),
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
-                              minimumSize: Size.zero,
-                              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                            ),
-                            onPressed: () {
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(content: Text('Downloading $fileName...')),
-                              );
-                            },
-                            icon: const Icon(Icons.download_rounded, size: 14, color: Color(0xFF334155)),
-                            label: const Text(
-                              'Download',
-                              style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: Color(0xFF334155)),
-                            ),
-                          ),
-                        ],
+                        overflow: TextOverflow.ellipsis,
+                        maxLines: 1,
                       ),
                     ),
-
-                    // Bill Proof Image Preview
-                    Container(
-                      height: 270,
-                      width: double.infinity,
-                      decoration: const BoxDecoration(
-                        color: Colors.black,
-                        borderRadius: BorderRadius.vertical(bottom: Radius.circular(10)),
-                      ),
-                      clipBehavior: Clip.antiAlias,
-                      child: hasLocalFile
-                          ? InteractiveViewer(
-                              child: Image.file(
-                                File(claim.receiptFilePath!),
-                                fit: BoxFit.contain,
-                                errorBuilder: (context, error, stackTrace) => _buildSamuraiFallbackProof(),
-                              ),
-                            )
-                          : _buildSamuraiFallbackProof(),
+                    SizedBox(width: 8.w),
+                    IconButton(
+                      padding: EdgeInsets.zero,
+                      constraints: const BoxConstraints(),
+                      icon: Icon(Icons.close, color: Colors.grey, size: 20.sp),
+                      onPressed: () => Navigator.of(ctx).pop(),
                     ),
                   ],
                 ),
-              ),
-              const SizedBox(height: 14),
+                SizedBox(height: 12.h),
 
-              // Close Button on Bottom Right
-              Align(
-                alignment: Alignment.centerRight,
-                child: OutlinedButton(
-                  style: OutlinedButton.styleFrom(
-                    padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
-                    side: const BorderSide(color: Color(0xFFCBD5E1)),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                // Outer Card Border matching Image 3
+                Container(
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(10.r),
+                    border: Border.all(color: const Color(0xFFE2E8F0)),
                   ),
-                  onPressed: () => Navigator.of(ctx).pop(),
-                  child: const Text('Close', style: TextStyle(color: Color(0xFF334155), fontWeight: FontWeight.w600)),
+                  child: Column(
+                    children: [
+                      // Top Info Row: [Submitted Bill Proof] filename + [Download]
+                      Container(
+                        padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 10.h),
+                        decoration: BoxDecoration(
+                          color: isDark ? const Color(0xFF334155) : const Color(0xFFF8FAFC),
+                          borderRadius: BorderRadius.vertical(top: Radius.circular(10.r)),
+                          border: Border(
+                            bottom: BorderSide(
+                              color: isDark ? const Color(0xFF475569) : const Color(0xFFE2E8F0),
+                            ),
+                          ),
+                        ),
+                        child: Row(
+                          children: [
+                            Container(
+                              padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 3.h),
+                              decoration: BoxDecoration(
+                                color: const Color(0xFFEFF6FF),
+                                borderRadius: BorderRadius.circular(6.r),
+                              ),
+                              child: Text(
+                                'Submitted Bill Proof',
+                                style: TextStyle(
+                                  fontSize: 10.5.sp,
+                                  fontWeight: FontWeight.bold,
+                                  color: const Color(0xFF2563EB),
+                                ),
+                              ),
+                            ),
+                            SizedBox(width: 8.w),
+                            Expanded(
+                              child: Text(
+                                fileName,
+                                style: TextStyle(
+                                  fontSize: 11.5.sp,
+                                  fontWeight: FontWeight.w600,
+                                  color: isDark ? Colors.white : const Color(0xFF334155),
+                                ),
+                                overflow: TextOverflow.ellipsis,
+                                maxLines: 1,
+                              ),
+                            ),
+                            SizedBox(width: 8.w),
+                            OutlinedButton.icon(
+                              style: OutlinedButton.styleFrom(
+                                padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 4.h),
+                                side: const BorderSide(color: Color(0xFFCBD5E1)),
+                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6.r)),
+                                minimumSize: Size.zero,
+                                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                              ),
+                              onPressed: () {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(content: Text('Downloading $fileName...')),
+                                );
+                              },
+                              icon: Icon(Icons.download_rounded, size: 14.sp, color: const Color(0xFF334155)),
+                              label: Text(
+                                'Download',
+                                style: TextStyle(
+                                  fontSize: 11.sp,
+                                  fontWeight: FontWeight.w600,
+                                  color: const Color(0xFF334155),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+
+                      // Bill Proof Image Preview
+                      Container(
+                        height: 270.h.clamp(190.0, 320.0),
+                        width: double.infinity,
+                        decoration: BoxDecoration(
+                          color: Colors.black,
+                          borderRadius: BorderRadius.vertical(bottom: Radius.circular(10.r)),
+                        ),
+                        clipBehavior: Clip.antiAlias,
+                        child: hasLocalFile
+                            ? InteractiveViewer(
+                                child: Image.file(
+                                  File(claim.receiptFilePath!),
+                                  fit: BoxFit.contain,
+                                  errorBuilder: (context, error, stackTrace) => _buildSamuraiFallbackProof(),
+                                ),
+                              )
+                            : _buildSamuraiFallbackProof(),
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-            ],
+                SizedBox(height: 14.h),
+
+                // Close Button on Bottom Right
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: OutlinedButton(
+                    style: OutlinedButton.styleFrom(
+                      padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 8.h),
+                      side: const BorderSide(color: Color(0xFFCBD5E1)),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8.r)),
+                    ),
+                    onPressed: () => Navigator.of(ctx).pop(),
+                    child: Text(
+                      'Close',
+                      style: TextStyle(
+                        color: const Color(0xFF334155),
+                        fontWeight: FontWeight.w600,
+                        fontSize: 13.sp,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -221,78 +236,85 @@ class _ExpenseScreenState extends State<ExpenseScreen> {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Row(
+        insetPadding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 24.h),
+        title: Row(
           children: [
-            Icon(Icons.check_circle, color: AppColors.completedGreen),
-            SizedBox(width: 8),
+            Icon(Icons.check_circle, color: AppColors.completedGreen, size: 22.sp),
+            SizedBox(width: 8.w),
             Expanded(
               child: Text(
                 'Payment Settlement Proof',
+                style: TextStyle(fontSize: 17.sp, fontWeight: FontWeight.bold),
                 overflow: TextOverflow.ellipsis,
                 maxLines: 1,
               ),
             ),
           ],
         ),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Container(
-              padding: const EdgeInsets.all(14),
-              decoration: BoxDecoration(
-                color: const Color(0xFFECFDF5),
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: const Color(0xFFA7F3D0)),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text(
-                        claim.paymentMethod ?? 'Paid via UPI',
-                        style: const TextStyle(
-                          color: AppColors.completedGreen,
-                          fontWeight: FontWeight.bold,
-                          fontSize: 14,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16.r)),
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                padding: EdgeInsets.all(14.r),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFECFDF5),
+                  borderRadius: BorderRadius.circular(12.r),
+                  border: Border.all(color: const Color(0xFFA7F3D0)),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Expanded(
+                          child: Text(
+                            claim.paymentMethod ?? 'Paid via UPI',
+                            style: TextStyle(
+                              color: AppColors.completedGreen,
+                              fontWeight: FontWeight.bold,
+                              fontSize: 14.sp,
+                            ),
+                          ),
                         ),
-                      ),
-                      Text(
-                        claim.paymentDate ?? claim.date,
-                        style: const TextStyle(
-                          color: AppColors.completedGreen,
-                          fontSize: 12,
+                        SizedBox(width: 8.w),
+                        Text(
+                          claim.paymentDate ?? claim.date,
+                          style: TextStyle(
+                            color: AppColors.completedGreen,
+                            fontSize: 12.sp,
+                          ),
                         ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 6),
-                  Text(
-                    'Ref / Txn ID: ${claim.txnId ?? 'UPI-9823419082'}',
-                    style: const TextStyle(
-                      color: Color(0xFF065F46),
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600,
+                      ],
                     ),
-                  ),
-                  const Divider(height: 16),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      const Text('Settled Amount:', style: TextStyle(fontSize: 13)),
-                      Text(
-                        claim.amount,
-                        style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                    SizedBox(height: 6.h),
+                    Text(
+                      'Ref / Txn ID: ${claim.txnId ?? 'UPI-9823419082'}',
+                      style: TextStyle(
+                        color: const Color(0xFF065F46),
+                        fontSize: 12.sp,
+                        fontWeight: FontWeight.w600,
                       ),
-                    ],
-                  ),
-                ],
+                    ),
+                    Divider(height: 16.h),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text('Settled Amount:', style: TextStyle(fontSize: 13.sp)),
+                        Text(
+                          claim.amount,
+                          style: TextStyle(fontSize: 16.sp, fontWeight: FontWeight.bold),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
         actions: [
           ElevatedButton(
@@ -301,7 +323,7 @@ class _ExpenseScreenState extends State<ExpenseScreen> {
               foregroundColor: Colors.white,
             ),
             onPressed: () => Navigator.of(ctx).pop(),
-            child: const Text('Done'),
+            child: Text('Done', style: TextStyle(fontSize: 13.sp)),
           ),
         ],
       ),
@@ -323,7 +345,7 @@ class _ExpenseScreenState extends State<ExpenseScreen> {
     final approvedAmount = widget.provider.approvedClaimedAmount;
 
     return SingleChildScrollView(
-      padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 18.0),
+      padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 18.h),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -339,15 +361,15 @@ class _ExpenseScreenState extends State<ExpenseScreen> {
                       'Expense & Claims',
                       style: AppTextStyles.screenTitle.copyWith(
                         color: isDark ? Colors.white : AppColors.textPrimary,
-                        fontSize: 22,
+                        fontSize: 22.sp,
                         fontWeight: FontWeight.w800,
                       ),
                     ),
-                    const SizedBox(height: 4),
+                    SizedBox(height: 4.h),
                     Text(
                       'Submit and track field conveyance, fuel and inspection claims',
                       style: TextStyle(
-                        fontSize: 12.5,
+                        fontSize: 12.5.sp,
                         color: isDark ? Colors.grey[400] : const Color(0xFF6B7280),
                         height: 1.3,
                       ),
@@ -355,25 +377,25 @@ class _ExpenseScreenState extends State<ExpenseScreen> {
                   ],
                 ),
               ),
-              const SizedBox(width: 8),
+              SizedBox(width: 8.w),
               ElevatedButton.icon(
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.primary,
                   foregroundColor: Colors.white,
                   elevation: 0,
-                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                  padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 10.h),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10.r)),
                 ),
                 onPressed: () => _showExpenseRequestModal(context),
-                icon: const Icon(Icons.add, size: 18),
-                label: const Text(
+                icon: Icon(Icons.add, size: 17.sp),
+                label: Text(
                   'Expense Request',
-                  style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700),
+                  style: TextStyle(fontSize: 12.sp, fontWeight: FontWeight.w700),
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 18),
+          SizedBox(height: 18.h),
 
           // 3 Metric Summary Cards Row
           Row(
@@ -381,10 +403,10 @@ class _ExpenseScreenState extends State<ExpenseScreen> {
               // Total Claimed Card
               Expanded(
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+                  padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 12.h),
                   decoration: BoxDecoration(
                     color: isDark ? AppColors.darkCard : Colors.white,
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(12.r),
                     border: Border.all(
                       color: isDark ? const Color.fromRGBO(255, 255, 255, 0.08) : const Color(0xFFEDF2F7),
                     ),
@@ -401,26 +423,34 @@ class _ExpenseScreenState extends State<ExpenseScreen> {
                     children: [
                       Text(
                         'Total Claimed',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                         style: TextStyle(
-                          fontSize: 11.5,
+                          fontSize: 11.sp,
                           fontWeight: FontWeight.w500,
                           color: isDark ? Colors.grey[400] : const Color(0xFF6B7280),
                         ),
                       ),
-                      const SizedBox(height: 4),
-                      Text(
-                        '₹ ${totalAmount.toString().replaceAllMapped(RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'), (Match m) => '${m[1]},')}',
-                        style: TextStyle(
-                          fontSize: 17,
-                          fontWeight: FontWeight.w800,
-                          color: isDark ? Colors.white : AppColors.textPrimary,
+                      SizedBox(height: 4.h),
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerLeft,
+                        child: Text(
+                          '₹ ${totalAmount.toString().replaceAllMapped(RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'), (Match m) => '${m[1]},')}',
+                          style: TextStyle(
+                            fontSize: 17.sp,
+                            fontWeight: FontWeight.w800,
+                            color: isDark ? Colors.white : AppColors.textPrimary,
+                          ),
                         ),
                       ),
-                      const SizedBox(height: 2),
+                      SizedBox(height: 2.h),
                       Text(
                         '$totalCount requests',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                         style: TextStyle(
-                          fontSize: 11,
+                          fontSize: 11.sp,
                           color: isDark ? Colors.grey[500] : const Color(0xFF9CA3AF),
                         ),
                       ),
@@ -428,15 +458,15 @@ class _ExpenseScreenState extends State<ExpenseScreen> {
                   ),
                 ),
               ),
-              const SizedBox(width: 8),
+              SizedBox(width: 8.w),
 
               // Pending Card (Soft Amber Tint)
               Expanded(
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+                  padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 12.h),
                   decoration: BoxDecoration(
                     color: isDark ? const Color(0xFF2E2415) : const Color(0xFFFFFBEB),
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(12.r),
                     border: Border.all(
                       color: isDark ? const Color(0xFF78350F) : const Color(0xFFFEF3C7),
                     ),
@@ -444,44 +474,52 @@ class _ExpenseScreenState extends State<ExpenseScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
-                        'Pending',
-                        style: TextStyle(
-                          fontSize: 11.5,
-                          fontWeight: FontWeight.w600,
-                          color: Color(0xFFD97706),
-                        ),
-                      ),
-                      const SizedBox(height: 4),
                       Text(
-                        '₹ ${pendingAmount.toString().replaceAllMapped(RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'), (Match m) => '${m[1]},')}',
-                        style: const TextStyle(
-                          fontSize: 17,
-                          fontWeight: FontWeight.w800,
-                          color: Color(0xFFD97706),
+                        'Pending',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 11.sp,
+                          fontWeight: FontWeight.w600,
+                          color: const Color(0xFFD97706),
                         ),
                       ),
-                      const SizedBox(height: 2),
+                      SizedBox(height: 4.h),
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerLeft,
+                        child: Text(
+                          '₹ ${pendingAmount.toString().replaceAllMapped(RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'), (Match m) => '${m[1]},')}',
+                          style: TextStyle(
+                            fontSize: 17.sp,
+                            fontWeight: FontWeight.w800,
+                            color: const Color(0xFFD97706),
+                          ),
+                        ),
+                      ),
+                      SizedBox(height: 2.h),
                       Text(
                         '$pendingCount pending',
-                        style: const TextStyle(
-                          fontSize: 11,
-                          color: Color(0xFFB45309),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 11.sp,
+                          color: const Color(0xFFB45309),
                         ),
                       ),
                     ],
                   ),
                 ),
               ),
-              const SizedBox(width: 8),
+              SizedBox(width: 8.w),
 
               // Approved Card (Soft Green Tint)
               Expanded(
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+                  padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 12.h),
                   decoration: BoxDecoration(
                     color: isDark ? const Color(0xFF132D20) : const Color(0xFFECFDF5),
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(12.r),
                     border: Border.all(
                       color: isDark ? const Color(0xFF065F46) : const Color(0xFFD1FAE5),
                     ),
@@ -489,29 +527,37 @@ class _ExpenseScreenState extends State<ExpenseScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
-                        'Approved',
-                        style: TextStyle(
-                          fontSize: 11.5,
-                          fontWeight: FontWeight.w600,
-                          color: Color(0xFF16A34A),
-                        ),
-                      ),
-                      const SizedBox(height: 4),
                       Text(
-                        '₹ ${approvedAmount.toString().replaceAllMapped(RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'), (Match m) => '${m[1]},')}',
-                        style: const TextStyle(
-                          fontSize: 17,
-                          fontWeight: FontWeight.w800,
-                          color: Color(0xFF16A34A),
+                        'Approved',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 11.sp,
+                          fontWeight: FontWeight.w600,
+                          color: const Color(0xFF16A34A),
                         ),
                       ),
-                      const SizedBox(height: 2),
+                      SizedBox(height: 4.h),
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerLeft,
+                        child: Text(
+                          '₹ ${approvedAmount.toString().replaceAllMapped(RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'), (Match m) => '${m[1]},')}',
+                          style: TextStyle(
+                            fontSize: 17.sp,
+                            fontWeight: FontWeight.w800,
+                            color: const Color(0xFF16A34A),
+                          ),
+                        ),
+                      ),
+                      SizedBox(height: 2.h),
                       Text(
                         '$approvedCount settled',
-                        style: const TextStyle(
-                          fontSize: 11,
-                          color: Color(0xFF15803D),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 11.sp,
+                          color: const Color(0xFF15803D),
                         ),
                       ),
                     ],
@@ -520,15 +566,15 @@ class _ExpenseScreenState extends State<ExpenseScreen> {
               ),
             ],
           ),
-          const SizedBox(height: 18),
+          SizedBox(height: 18.h),
 
           // Filter Tabs Pills
           SizedBox(
-            height: 38,
+            height: 38.h.clamp(34.0, 46.0),
             child: ListView.separated(
               scrollDirection: Axis.horizontal,
               itemCount: _filters.length,
-              separatorBuilder: (_, _) => const SizedBox(width: 8),
+              separatorBuilder: (_, _) => SizedBox(width: 8.w),
               itemBuilder: (context, index) {
                 final filter = _filters[index];
                 final isSelected = activeFilter.toLowerCase() == filter.toLowerCase();
@@ -545,12 +591,12 @@ class _ExpenseScreenState extends State<ExpenseScreen> {
                 return GestureDetector(
                   onTap: () => widget.provider.setClaimsFilter(filter),
                   child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                    padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
                     decoration: BoxDecoration(
                       color: isSelected
                           ? (isDark ? AppColors.darkCard : Colors.white)
                           : (isDark ? Colors.grey[850] : Colors.transparent),
-                      borderRadius: BorderRadius.circular(10),
+                      borderRadius: BorderRadius.circular(10.r),
                       border: Border.all(
                         color: isSelected
                             ? (isDark ? AppColors.accent : const Color(0xFFD1D5DB))
@@ -571,7 +617,7 @@ class _ExpenseScreenState extends State<ExpenseScreen> {
                       child: Text(
                         label,
                         style: TextStyle(
-                          fontSize: 13,
+                          fontSize: 13.sp,
                           fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
                           color: isSelected
                               ? (isDark ? Colors.white : AppColors.textPrimary)
@@ -584,16 +630,19 @@ class _ExpenseScreenState extends State<ExpenseScreen> {
               },
             ),
           ),
-          const SizedBox(height: 18),
+          SizedBox(height: 18.h),
 
           // Claims Card List
           if (claims.isEmpty)
             Center(
               child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 40.0),
+                padding: EdgeInsets.symmetric(vertical: 40.h),
                 child: Text(
                   'No claims found for "$activeFilter"',
-                  style: TextStyle(color: isDark ? Colors.grey[400] : AppColors.textMuted),
+                  style: TextStyle(
+                    fontSize: 14.sp,
+                    color: isDark ? Colors.grey[400] : AppColors.textMuted,
+                  ),
                 ),
               ),
             )
@@ -602,11 +651,11 @@ class _ExpenseScreenState extends State<ExpenseScreen> {
               final isApproved = claim.status.toLowerCase().contains('approved');
 
               return Container(
-                margin: const EdgeInsets.only(bottom: 16.0),
-                padding: const EdgeInsets.all(16.0),
+                margin: EdgeInsets.only(bottom: 16.h),
+                padding: EdgeInsets.all(16.r),
                 decoration: BoxDecoration(
                   color: isDark ? AppColors.darkCard : Colors.white,
-                  borderRadius: BorderRadius.circular(16.0),
+                  borderRadius: BorderRadius.circular(16.r),
                   border: Border.all(
                     color: isDark ? const Color.fromRGBO(255, 255, 255, 0.08) : const Color(0xFFEDF2F7),
                     width: 1.0,
@@ -623,8 +672,11 @@ class _ExpenseScreenState extends State<ExpenseScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     // Row 1: Category Pill & Status Badge
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    Wrap(
+                      spacing: 8.w,
+                      runSpacing: 6.h,
+                      alignment: WrapAlignment.spaceBetween,
+                      crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
                         // Category Pill with AntTag
                         AntTag.processing(text: claim.category),
@@ -647,33 +699,36 @@ class _ExpenseScreenState extends State<ExpenseScreen> {
                           ),
                       ],
                     ),
-                    const SizedBox(height: 12),
+                    SizedBox(height: 12.h),
 
                     // Row 2: Amount & Date
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text(
-                          claim.amount,
-                          style: TextStyle(
-                            fontSize: 22,
-                            fontWeight: FontWeight.w800,
-                            color: isDark ? Colors.white : AppColors.textPrimary,
-                            letterSpacing: -0.3,
+                        Expanded(
+                          child: Text(
+                            claim.amount,
+                            style: TextStyle(
+                              fontSize: 22.sp,
+                              fontWeight: FontWeight.w800,
+                              color: isDark ? Colors.white : AppColors.textPrimary,
+                              letterSpacing: -0.3,
+                            ),
                           ),
                         ),
                         Row(
+                          mainAxisSize: MainAxisSize.min,
                           children: [
                             Icon(
                               Icons.calendar_today_outlined,
-                              size: 14,
+                              size: 14.sp,
                               color: isDark ? Colors.grey[400] : const Color(0xFF9CA3AF),
                             ),
-                            const SizedBox(width: 5),
+                            SizedBox(width: 5.w),
                             Text(
                               claim.date,
                               style: TextStyle(
-                                fontSize: 13,
+                                fontSize: 13.sp,
                                 color: isDark ? Colors.grey[400] : const Color(0xFF6B7280),
                                 fontWeight: FontWeight.w500,
                               ),
@@ -682,78 +737,78 @@ class _ExpenseScreenState extends State<ExpenseScreen> {
                         ),
                       ],
                     ),
-                    const SizedBox(height: 10),
+                    SizedBox(height: 10.h),
 
                     // Row 3: Description in Light Gray Container
                     Container(
                       width: double.infinity,
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                      padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 10.h),
                       decoration: BoxDecoration(
                         color: isDark
                             ? const Color.fromRGBO(255, 255, 255, 0.04)
                             : const Color(0xFFF8FAFC),
-                        borderRadius: BorderRadius.circular(8),
+                        borderRadius: BorderRadius.circular(8.r),
                       ),
                       child: Text(
                         claim.title,
                         style: TextStyle(
-                          fontSize: 13,
+                          fontSize: 13.sp,
                           color: isDark ? Colors.grey[300] : const Color(0xFF334155),
                           height: 1.35,
                         ),
                       ),
                     ),
-                    const SizedBox(height: 12),
+                    SizedBox(height: 12.h),
 
-                    // Row 4: Action Buttons / Receipt Subtext
+                    // Row 4: Action Buttons / Receipt Subtext (Wrap prevents overflow on narrow screens)
                     if (claim.hasReceiptProof) ...[
-                      Row(
+                      Wrap(
+                        spacing: 8.w,
+                        runSpacing: 8.h,
                         children: [
                           OutlinedButton.icon(
                             style: OutlinedButton.styleFrom(
                               side: const BorderSide(color: Color(0xFFCBD5E1)),
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-                              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8.r)),
+                              padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 6.h),
                             ),
                             onPressed: () => _showBillProofDialog(claim),
-                            icon: const Icon(Icons.attach_file, size: 16, color: Color(0xFF475569)),
-                            label: const Text(
+                            icon: Icon(Icons.attach_file, size: 16.sp, color: const Color(0xFF475569)),
+                            label: Text(
                               'View Bill Proof',
                               style: TextStyle(
-                                fontSize: 12,
+                                fontSize: 12.sp,
                                 fontWeight: FontWeight.w600,
-                                color: Color(0xFF334155),
+                                color: const Color(0xFF334155),
                               ),
                             ),
                           ),
-                          if (claim.hasPaymentProof) ...[
-                            const SizedBox(width: 8),
+                          if (claim.hasPaymentProof)
                             OutlinedButton.icon(
                               style: OutlinedButton.styleFrom(
                                 side: const BorderSide(color: Color(0xFF16A34A)),
-                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-                                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8.r)),
+                                padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 6.h),
                               ),
                               onPressed: () => _showPaymentProofDialog(claim),
-                              icon: const Icon(Icons.visibility_outlined, size: 16, color: Color(0xFF16A34A)),
-                              label: const Text(
+                              icon: Icon(Icons.visibility_outlined, size: 16.sp, color: const Color(0xFF16A34A)),
+                              label: Text(
                                 'View Payment Proof',
                                 style: TextStyle(
-                                  fontSize: 12,
+                                  fontSize: 12.sp,
                                   fontWeight: FontWeight.w700,
-                                  color: Color(0xFF16A34A),
+                                  color: const Color(0xFF16A34A),
                                 ),
                               ),
                             ),
-                          ],
                         ],
                       ),
                     ] else ...[
-                      const Text(
+                      Text(
                         'No receipt attached',
                         style: TextStyle(
-                          fontSize: 12,
-                          color: Color(0xFF94A3B8),
+                          fontSize: 12.sp,
+                          color: const Color(0xFF94A3B8),
                           fontStyle: FontStyle.italic,
                         ),
                       ),
@@ -761,12 +816,12 @@ class _ExpenseScreenState extends State<ExpenseScreen> {
 
                     // Row 5: Settlement Box (for Approved claims)
                     if (isApproved && claim.hasPaymentProof) ...[
-                      const SizedBox(height: 10),
+                      SizedBox(height: 10.h),
                       Container(
-                        padding: const EdgeInsets.all(12),
+                        padding: EdgeInsets.all(12.r),
                         decoration: BoxDecoration(
                           color: isDark ? const Color(0xFF132D20) : const Color(0xFFECFDF5),
-                          borderRadius: BorderRadius.circular(8),
+                          borderRadius: BorderRadius.circular(8.r),
                           border: Border.all(
                             color: isDark ? const Color(0xFF065F46) : const Color(0xFFA7F3D0),
                           ),
@@ -777,30 +832,33 @@ class _ExpenseScreenState extends State<ExpenseScreen> {
                             Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
-                                Text(
-                                  claim.paymentMethod ?? 'Paid via UPI',
-                                  style: const TextStyle(
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w700,
-                                    color: Color(0xFF15803D),
+                                Expanded(
+                                  child: Text(
+                                    claim.paymentMethod ?? 'Paid via UPI',
+                                    style: TextStyle(
+                                      fontSize: 12.sp,
+                                      fontWeight: FontWeight.w700,
+                                      color: const Color(0xFF15803D),
+                                    ),
                                   ),
                                 ),
+                                SizedBox(width: 8.w),
                                 Text(
                                   claim.paymentDate ?? claim.date,
-                                  style: const TextStyle(
-                                    fontSize: 12,
-                                    color: Color(0xFF15803D),
+                                  style: TextStyle(
+                                    fontSize: 12.sp,
+                                    color: const Color(0xFF15803D),
                                     fontWeight: FontWeight.w500,
                                   ),
                                 ),
                               ],
                             ),
-                            const SizedBox(height: 4),
+                            SizedBox(height: 4.h),
                             Text(
                               'Ref / Txn ID: ${claim.txnId ?? 'UPI-9823419082'}',
-                              style: const TextStyle(
-                                fontSize: 11,
-                                color: Color(0xFF166534),
+                              style: TextStyle(
+                                fontSize: 11.sp,
+                                color: const Color(0xFF166534),
                                 fontWeight: FontWeight.w600,
                               ),
                             ),
@@ -872,29 +930,29 @@ class _ExpenseRequestFormModalState extends State<_ExpenseRequestFormModal> {
   void _pickProofImage() {
     showModalBottomSheet(
       context: context,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(16.r)),
       ),
       builder: (ctx) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+        child: SingleChildScrollView(
+          padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 16.h),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
+              Text(
                 'Attach Bill Proof',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                style: TextStyle(fontSize: 16.sp, fontWeight: FontWeight.bold),
               ),
-              const SizedBox(height: 12),
+              SizedBox(height: 12.h),
               ListTile(
                 leading: Container(
-                  padding: const EdgeInsets.all(8),
-                  decoration: BoxDecoration(color: const Color(0xFFEFF6FF), borderRadius: BorderRadius.circular(8)),
-                  child: const Icon(Icons.camera_alt_outlined, color: Color(0xFF2563EB)),
+                  padding: EdgeInsets.all(8.r),
+                  decoration: BoxDecoration(color: const Color(0xFFEFF6FF), borderRadius: BorderRadius.circular(8.r)),
+                  child: Icon(Icons.camera_alt_outlined, color: const Color(0xFF2563EB), size: 22.sp),
                 ),
-                title: const Text('Take Photo with Camera'),
-                subtitle: const Text('Capture receipt, bill or fuel voucher', style: TextStyle(fontSize: 11)),
+                title: Text('Take Photo with Camera', style: TextStyle(fontSize: 14.sp)),
+                subtitle: Text('Capture receipt, bill or fuel voucher', style: TextStyle(fontSize: 11.sp)),
                 onTap: () {
                   Navigator.of(ctx).pop();
                   _captureProof(ImageSource.camera);
@@ -902,12 +960,12 @@ class _ExpenseRequestFormModalState extends State<_ExpenseRequestFormModal> {
               ),
               ListTile(
                 leading: Container(
-                  padding: const EdgeInsets.all(8),
-                  decoration: BoxDecoration(color: const Color(0xFFEFF6FF), borderRadius: BorderRadius.circular(8)),
-                  child: const Icon(Icons.photo_library_outlined, color: Color(0xFF2563EB)),
+                  padding: EdgeInsets.all(8.r),
+                  decoration: BoxDecoration(color: const Color(0xFFEFF6FF), borderRadius: BorderRadius.circular(8.r)),
+                  child: Icon(Icons.photo_library_outlined, color: const Color(0xFF2563EB), size: 22.sp),
                 ),
-                title: const Text('Choose from Device Gallery'),
-                subtitle: const Text('Select receipt image from photo library', style: TextStyle(fontSize: 11)),
+                title: Text('Choose from Device Gallery', style: TextStyle(fontSize: 14.sp)),
+                subtitle: Text('Select receipt image from photo library', style: TextStyle(fontSize: 11.sp)),
                 onTap: () {
                   Navigator.of(ctx).pop();
                   _captureProof(ImageSource.gallery);
@@ -915,12 +973,12 @@ class _ExpenseRequestFormModalState extends State<_ExpenseRequestFormModal> {
               ),
               ListTile(
                 leading: Container(
-                  padding: const EdgeInsets.all(8),
-                  decoration: BoxDecoration(color: const Color(0xFFEFF6FF), borderRadius: BorderRadius.circular(8)),
-                  child: const Icon(Icons.receipt_long_outlined, color: Color(0xFF2563EB)),
+                  padding: EdgeInsets.all(8.r),
+                  decoration: BoxDecoration(color: const Color(0xFFEFF6FF), borderRadius: BorderRadius.circular(8.r)),
+                  child: Icon(Icons.receipt_long_outlined, color: const Color(0xFF2563EB), size: 22.sp),
                 ),
-                title: const Text('Use Sample samurai-dark-night Proof'),
-                subtitle: const Text('Attach samurai-dark-night-minimal-4k-9t-1366x768.jpg (173.6 KB)', style: TextStyle(fontSize: 11)),
+                title: Text('Use Sample samurai-dark-night Proof', style: TextStyle(fontSize: 14.sp)),
+                subtitle: Text('Attach samurai-dark-night-minimal-4k-9t-1366x768.jpg (173.6 KB)', style: TextStyle(fontSize: 11.sp)),
                 onTap: () {
                   Navigator.of(ctx).pop();
                   setState(() {
@@ -1004,15 +1062,16 @@ class _ExpenseRequestFormModalState extends State<_ExpenseRequestFormModal> {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Container(
+      constraints: BoxConstraints(maxHeight: 0.92.sh),
       decoration: BoxDecoration(
         color: isDark ? const Color(0xFF1E293B) : Colors.white,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20.r)),
       ),
       padding: EdgeInsets.only(
-        top: 18,
-        left: 20,
-        right: 20,
-        bottom: MediaQuery.of(context).viewInsets.bottom + 20,
+        top: 18.h,
+        left: 20.w,
+        right: 20.w,
+        bottom: MediaQuery.of(context).viewInsets.bottom + MediaQuery.of(context).padding.bottom + 20.h,
       ),
       child: SingleChildScrollView(
         child: Column(
@@ -1023,57 +1082,63 @@ class _ExpenseRequestFormModalState extends State<_ExpenseRequestFormModal> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Row(
-                  children: [
-                    const Icon(
-                      Icons.attach_file_rounded,
-                      color: Color(0xFF2563EB),
-                      size: 22,
-                    ),
-                    const SizedBox(width: 8),
-                    Text(
-                      'Expense Request',
-                      style: TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.w800,
-                        color: isDark ? Colors.white : const Color(0xFF111827),
+                Expanded(
+                  child: Row(
+                    children: [
+                      Icon(
+                        Icons.attach_file_rounded,
+                        color: const Color(0xFF2563EB),
+                        size: 22.sp,
                       ),
-                    ),
-                  ],
+                      SizedBox(width: 8.w),
+                      Expanded(
+                        child: Text(
+                          'Expense Request',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 18.sp,
+                            fontWeight: FontWeight.w800,
+                            color: isDark ? Colors.white : const Color(0xFF111827),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
                 IconButton(
-                  icon: const Icon(Icons.close, color: Colors.grey, size: 22),
+                  icon: Icon(Icons.close, color: Colors.grey, size: 22.sp),
                   onPressed: () => Navigator.of(context).pop(),
                 ),
               ],
             ),
-            const Divider(height: 20),
+            Divider(height: 20.h),
 
             // Field 1: Type of Expense (Dropdown)
             Text(
               'Type of Expense',
               style: TextStyle(
-                fontSize: 13,
+                fontSize: 13.sp,
                 fontWeight: FontWeight.w600,
                 color: isDark ? Colors.grey[300] : const Color(0xFF374151),
               ),
             ),
-            const SizedBox(height: 6),
+            SizedBox(height: 6.h),
             Container(
-              padding: const EdgeInsets.symmetric(horizontal: 14),
+              padding: EdgeInsets.symmetric(horizontal: 14.w),
               decoration: BoxDecoration(
                 color: isDark ? const Color(0xFF334155) : Colors.white,
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: BorderRadius.circular(10.r),
                 border: Border.all(color: const Color(0xFFCBD5E1)),
               ),
               child: DropdownButtonHideUnderline(
                 child: DropdownButton<String>(
                   value: _expenseType,
                   isExpanded: true,
-                  borderRadius: BorderRadius.circular(12),
-                  menuMaxHeight: 320,
+                  borderRadius: BorderRadius.circular(12.r),
+                  menuMaxHeight: 320.h,
                   elevation: 8,
-                  icon: const Icon(Icons.keyboard_arrow_down, color: Colors.grey),
+                  icon: Icon(Icons.keyboard_arrow_down, color: Colors.grey, size: 22.sp),
                   dropdownColor: isDark ? const Color(0xFF334155) : Colors.white,
                   items: _expenseTypes.map((type) {
                     return DropdownMenuItem(
@@ -1081,7 +1146,7 @@ class _ExpenseRequestFormModalState extends State<_ExpenseRequestFormModal> {
                       child: Text(
                         type,
                         style: TextStyle(
-                          fontSize: 14,
+                          fontSize: 14.sp,
                           color: isDark ? Colors.white : AppColors.textPrimary,
                         ),
                       ),
@@ -1093,47 +1158,47 @@ class _ExpenseRequestFormModalState extends State<_ExpenseRequestFormModal> {
                 ),
               ),
             ),
-            const SizedBox(height: 16),
+            SizedBox(height: 16.h),
 
             // Field 2: * Amount (₹)
-            _buildFieldLabel('Amount (₹)'),
-            const SizedBox(height: 6),
+            _buildFieldLabel('Amount (₹)', isDark: isDark),
+            SizedBox(height: 6.h),
             TextField(
               controller: _amountController,
               keyboardType: TextInputType.number,
               style: TextStyle(
-                fontSize: 14,
+                fontSize: 14.sp,
                 color: isDark ? Colors.white : AppColors.textPrimary,
               ),
               decoration: InputDecoration(
                 hintText: '₹ e.g. 8,845',
-                hintStyle: const TextStyle(color: Color(0xFF94A3B8), fontSize: 14),
+                hintStyle: TextStyle(color: const Color(0xFF94A3B8), fontSize: 14.sp),
                 filled: true,
                 fillColor: isDark ? const Color(0xFF334155) : Colors.white,
-                contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                contentPadding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 12.h),
                 border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(10),
+                  borderRadius: BorderRadius.circular(10.r),
                   borderSide: const BorderSide(color: Color(0xFFCBD5E1)),
                 ),
                 enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(10),
+                  borderRadius: BorderRadius.circular(10.r),
                   borderSide: const BorderSide(color: Color(0xFFCBD5E1)),
                 ),
               ),
             ),
-            const SizedBox(height: 16),
+            SizedBox(height: 16.h),
 
             // Field 3: * 📅 Expense Date
-            _buildFieldLabel('Expense Date', hasCalendarIcon: true),
-            const SizedBox(height: 6),
+            _buildFieldLabel('Expense Date', hasCalendarIcon: true, isDark: isDark),
+            SizedBox(height: 6.h),
             InkWell(
               onTap: _pickDate,
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: BorderRadius.circular(10.r),
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 12.h),
                 decoration: BoxDecoration(
                   color: isDark ? const Color(0xFF334155) : Colors.white,
-                  borderRadius: BorderRadius.circular(10),
+                  borderRadius: BorderRadius.circular(10.r),
                   border: Border.all(color: const Color(0xFFCBD5E1)),
                 ),
                 child: Row(
@@ -1142,43 +1207,43 @@ class _ExpenseRequestFormModalState extends State<_ExpenseRequestFormModal> {
                     Text(
                       DateFormatter.format(_expenseDate),
                       style: TextStyle(
-                        fontSize: 14,
+                        fontSize: 14.sp,
                         color: isDark ? Colors.white : AppColors.textPrimary,
                       ),
                     ),
-                    const Icon(
+                    Icon(
                       Icons.calendar_today_outlined,
-                      size: 18,
-                      color: Color(0xFF2563EB),
+                      size: 18.sp,
+                      color: const Color(0xFF2563EB),
                     ),
                   ],
                 ),
               ),
             ),
-            const SizedBox(height: 16),
+            SizedBox(height: 16.h),
 
             // Field 4: Attach Proof (Document / Image) (Exact from Image 1)
             Text(
               'Attach Proof (Document / Image)',
               style: TextStyle(
-                fontSize: 13,
+                fontSize: 13.sp,
                 fontWeight: FontWeight.w600,
                 color: isDark ? Colors.grey[300] : const Color(0xFF374151),
               ),
             ),
-            const SizedBox(height: 6),
+            SizedBox(height: 6.h),
             if (_attachedFileName != null)
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 12.h),
                 decoration: BoxDecoration(
                   color: isDark ? const Color(0xFF334155) : const Color(0xFFF8FAFC),
-                  borderRadius: BorderRadius.circular(10),
+                  borderRadius: BorderRadius.circular(10.r),
                   border: Border.all(color: const Color(0xFFE2E8F0)),
                 ),
                 child: Row(
                   children: [
-                    const Icon(Icons.attach_file_rounded, color: Color(0xFF2563EB), size: 20),
-                    const SizedBox(width: 10),
+                    Icon(Icons.attach_file_rounded, color: const Color(0xFF2563EB), size: 20.sp),
+                    SizedBox(width: 10.w),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1186,18 +1251,18 @@ class _ExpenseRequestFormModalState extends State<_ExpenseRequestFormModal> {
                           Text(
                             _attachedFileName!,
                             style: TextStyle(
-                              fontSize: 13,
+                              fontSize: 13.sp,
                               fontWeight: FontWeight.w600,
                               color: isDark ? Colors.white : const Color(0xFF1E293B),
                             ),
                             overflow: TextOverflow.ellipsis,
                             maxLines: 1,
                           ),
-                          const SizedBox(height: 2),
+                          SizedBox(height: 2.h),
                           Text(
                             _attachedFileSize ?? '173.6 KB',
                             style: TextStyle(
-                              fontSize: 11,
+                              fontSize: 11.sp,
                               color: isDark ? Colors.grey[400] : const Color(0xFF64748B),
                             ),
                           ),
@@ -1207,7 +1272,7 @@ class _ExpenseRequestFormModalState extends State<_ExpenseRequestFormModal> {
                     IconButton(
                       padding: EdgeInsets.zero,
                       constraints: const BoxConstraints(),
-                      icon: const Icon(Icons.cancel_outlined, color: Color(0xFFEF4444), size: 20),
+                      icon: Icon(Icons.cancel_outlined, color: const Color(0xFFEF4444), size: 20.sp),
                       onPressed: () {
                         setState(() {
                           _attachedFileName = null;
@@ -1222,13 +1287,13 @@ class _ExpenseRequestFormModalState extends State<_ExpenseRequestFormModal> {
             else
               InkWell(
                 onTap: _pickProofImage,
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: BorderRadius.circular(10.r),
                 child: Container(
                   width: double.infinity,
-                  padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 16),
+                  padding: EdgeInsets.symmetric(vertical: 20.h, horizontal: 16.w),
                   decoration: BoxDecoration(
                     color: isDark ? const Color(0xFF1E293B) : const Color(0xFFF8FAFC),
-                    borderRadius: BorderRadius.circular(10),
+                    borderRadius: BorderRadius.circular(10.r),
                     border: Border.all(
                       color: const Color(0xFFCBD5E1),
                       width: 1.2,
@@ -1236,66 +1301,68 @@ class _ExpenseRequestFormModalState extends State<_ExpenseRequestFormModal> {
                   ),
                   child: Column(
                     children: [
-                      const Icon(Icons.cloud_upload_outlined, color: Color(0xFF2563EB), size: 30),
-                      const SizedBox(height: 6),
+                      Icon(Icons.cloud_upload_outlined, color: const Color(0xFF2563EB), size: 30.sp),
+                      SizedBox(height: 6.h),
                       Text(
                         'Click to attach receipt or proof image',
+                        textAlign: TextAlign.center,
                         style: TextStyle(
-                          fontSize: 13,
+                          fontSize: 13.sp,
                           fontWeight: FontWeight.w600,
                           color: isDark ? Colors.white : const Color(0xFF1E293B),
                         ),
                       ),
-                      const SizedBox(height: 3),
-                      const Text(
+                      SizedBox(height: 3.h),
+                      Text(
                         'Take photo with camera or choose from gallery',
-                        style: TextStyle(fontSize: 11, color: Color(0xFF64748B)),
+                        textAlign: TextAlign.center,
+                        style: TextStyle(fontSize: 11.sp, color: const Color(0xFF64748B)),
                       ),
                     ],
                   ),
                 ),
               ),
-            const SizedBox(height: 4),
+            SizedBox(height: 4.h),
             Text(
               'Upload receipt, bill, fuel voucher, or payment ticket (Max 10MB)',
-              style: TextStyle(fontSize: 11, color: isDark ? Colors.grey[400] : const Color(0xFF94A3B8)),
+              style: TextStyle(fontSize: 11.sp, color: isDark ? Colors.grey[400] : const Color(0xFF94A3B8)),
             ),
-            const SizedBox(height: 16),
+            SizedBox(height: 16.h),
 
             // Field 5: * Description with character counter
-            _buildFieldLabel('Description'),
-            const SizedBox(height: 6),
+            _buildFieldLabel('Description', isDark: isDark),
+            SizedBox(height: 6.h),
             TextField(
               controller: _descriptionController,
               maxLines: 3,
               maxLength: 500,
               onChanged: (_) => setState(() {}),
               style: TextStyle(
-                fontSize: 14,
+                fontSize: 14.sp,
                 color: isDark ? Colors.white : AppColors.textPrimary,
               ),
               decoration: InputDecoration(
                 hintText: 'Enter purpose of expense (e.g., Fuel conveyance for Tiruppur site inspection)...',
-                hintStyle: const TextStyle(color: Color(0xFF94A3B8), fontSize: 13),
+                hintStyle: TextStyle(color: const Color(0xFF94A3B8), fontSize: 13.sp),
                 filled: true,
                 fillColor: isDark ? const Color(0xFF334155) : Colors.white,
-                contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                contentPadding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 12.h),
                 counterText: '${_descriptionController.text.length} / 500',
                 counterStyle: TextStyle(
-                  fontSize: 11,
+                  fontSize: 11.sp,
                   color: isDark ? Colors.grey[400] : const Color(0xFF64748B),
                 ),
                 border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(10),
+                  borderRadius: BorderRadius.circular(10.r),
                   borderSide: const BorderSide(color: Color(0xFFCBD5E1)),
                 ),
                 enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(10),
+                  borderRadius: BorderRadius.circular(10.r),
                   borderSide: const BorderSide(color: Color(0xFFCBD5E1)),
                 ),
               ),
             ),
-            const SizedBox(height: 20),
+            SizedBox(height: 20.h),
 
             // Action Buttons: Cancel and Request (Exact from Image 1)
             Row(
@@ -1304,32 +1371,32 @@ class _ExpenseRequestFormModalState extends State<_ExpenseRequestFormModal> {
                 OutlinedButton(
                   onPressed: () => Navigator.of(context).pop(),
                   style: OutlinedButton.styleFrom(
-                    padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 11),
+                    padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 11.h),
                     side: const BorderSide(color: Color(0xFFD1D5DB)),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8.r)),
                   ),
-                  child: const Text(
+                  child: Text(
                     'Cancel',
                     style: TextStyle(
-                      color: Color(0xFF374151),
-                      fontSize: 13.5,
+                      color: isDark ? Colors.grey[300] : const Color(0xFF374151),
+                      fontSize: 13.5.sp,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
                 ),
-                const SizedBox(width: 12),
+                SizedBox(width: 12.w),
                 ElevatedButton(
                   onPressed: _submit,
                   style: ElevatedButton.styleFrom(
                     backgroundColor: const Color(0xFF2563EB),
                     foregroundColor: Colors.white,
                     elevation: 0,
-                    padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 11),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                    padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 11.h),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8.r)),
                   ),
-                  child: const Text(
+                  child: Text(
                     'Request',
-                    style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.bold),
+                    style: TextStyle(fontSize: 13.5.sp, fontWeight: FontWeight.bold),
                   ),
                 ),
               ],
@@ -1340,23 +1407,25 @@ class _ExpenseRequestFormModalState extends State<_ExpenseRequestFormModal> {
     );
   }
 
-  Widget _buildFieldLabel(String label, {bool hasCalendarIcon = false}) {
+  Widget _buildFieldLabel(String label, {bool hasCalendarIcon = false, bool isDark = false}) {
     return Row(
       children: [
-        const Text(
+        Text(
           '* ',
-          style: TextStyle(color: Colors.red, fontWeight: FontWeight.bold, fontSize: 14),
+          style: TextStyle(color: Colors.red, fontWeight: FontWeight.bold, fontSize: 14.sp),
         ),
         if (hasCalendarIcon) ...[
-          const Icon(Icons.calendar_today_outlined, size: 14, color: Color(0xFF2563EB)),
-          const SizedBox(width: 5),
+          Icon(Icons.calendar_today_outlined, size: 14.sp, color: const Color(0xFF2563EB)),
+          SizedBox(width: 5.w),
         ],
-        Text(
-          label,
-          style: const TextStyle(
-            fontSize: 13,
-            fontWeight: FontWeight.w600,
-            color: Color(0xFF374151),
+        Expanded(
+          child: Text(
+            label,
+            style: TextStyle(
+              fontSize: 13.sp,
+              fontWeight: FontWeight.w600,
+              color: isDark ? Colors.grey[300] : const Color(0xFF374151),
+            ),
           ),
         ),
       ],

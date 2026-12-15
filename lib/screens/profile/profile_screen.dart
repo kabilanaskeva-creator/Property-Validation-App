@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../app/routes/app_routes.dart';
 import '../../app/theme/ant_design_theme.dart';
 import '../../app/theme/app_colors.dart';
@@ -20,29 +21,37 @@ class ProfileScreen extends StatelessWidget {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: const Row(
+        insetPadding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 24.h),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20.r)),
+        title: Row(
           children: [
-            Icon(Icons.logout_rounded, color: AppColors.reworkRed, size: 24),
-            SizedBox(width: 10),
-            Text('Sign Out', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18)),
+            Icon(Icons.logout_rounded, color: AppColors.reworkRed, size: 24.sp),
+            SizedBox(width: 10.w),
+            Expanded(
+              child: Text(
+                'Sign Out',
+                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18.sp),
+              ),
+            ),
           ],
         ),
-        content: const Text(
-          'Are you sure you want to log out of YA Valuation & Reports? Unsaved field drafts may need to be re-synchronized.',
-          style: TextStyle(fontSize: 13.5, height: 1.4),
+        content: SingleChildScrollView(
+          child: Text(
+            'Are you sure you want to log out of YA Valuation & Reports? Unsaved field drafts may need to be re-synchronized.',
+            style: TextStyle(fontSize: 13.5.sp, height: 1.4),
+          ),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(),
-            child: const Text('Cancel', style: TextStyle(color: Colors.grey)),
+            child: Text('Cancel', style: TextStyle(color: Colors.grey, fontSize: 13.sp)),
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
               backgroundColor: AppColors.reworkRed,
               foregroundColor: Colors.white,
               elevation: 0,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10.r)),
             ),
             onPressed: () {
               final navigator = Navigator.of(context, rootNavigator: true);
@@ -50,7 +59,10 @@ class ProfileScreen extends StatelessWidget {
               authProvider.logout();
               navigator.pushNamedAndRemoveUntil(AppRoutes.login, (route) => false);
             },
-            child: const Text('Sign Out', style: TextStyle(fontWeight: FontWeight.bold)),
+            child: Text(
+              'Sign Out',
+              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13.sp),
+            ),
           ),
         ],
       ),
@@ -71,7 +83,7 @@ class ProfileScreen extends StatelessWidget {
           WaveHeader(
             height: 152,
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(18.0, 6.0, 18.0, 28.0),
+              padding: EdgeInsets.fromLTRB(18.w, 6.h, 18.w, 28.h),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
@@ -79,32 +91,37 @@ class ProfileScreen extends StatelessWidget {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      const Text(
-                        'Engineer Profile',
-                        style: TextStyle(
-                          color: Color(0xE6FFFFFF),
-                          fontSize: 15,
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: -0.2,
+                      Expanded(
+                        child: Text(
+                          'Engineer Profile',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            color: const Color(0xE6FFFFFF),
+                            fontSize: 15.sp,
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: -0.2,
+                          ),
                         ),
                       ),
+                      SizedBox(width: 8.w),
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                        padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 4.h),
                         decoration: BoxDecoration(
                           color: Colors.white.withValues(alpha: 0.18),
-                          borderRadius: BorderRadius.circular(20),
+                          borderRadius: BorderRadius.circular(20.r),
                           border: Border.all(color: Colors.white.withValues(alpha: 0.35)),
                         ),
-                        child: const Row(
+                        child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            AntPulseDot(size: 5, color: Color(0xFF34D399)),
-                            SizedBox(width: 5),
+                            const AntPulseDot(size: 5, color: Color(0xFF34D399)),
+                            SizedBox(width: 5.w),
                             Text(
                               'Verified Staff',
                               style: TextStyle(
                                 color: Colors.white,
-                                fontSize: 11,
+                                fontSize: 11.sp,
                                 fontWeight: FontWeight.bold,
                               ),
                             ),
@@ -113,7 +130,7 @@ class ProfileScreen extends StatelessWidget {
                       ),
                     ],
                   ),
-                  const SizedBox(height: 12),
+                  SizedBox(height: 12.h),
                   // Profile Avatar with + icon & Name positioned up on the blue wave
                   Row(
                     children: [
@@ -132,7 +149,7 @@ class ProfileScreen extends StatelessWidget {
                           },
                         ),
                       ),
-                      const SizedBox(width: 14),
+                      SizedBox(width: 14.w),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -140,8 +157,8 @@ class ProfileScreen extends StatelessWidget {
                           children: [
                             Text(
                               user?.name ?? 'Ravi Shankar',
-                              style: const TextStyle(
-                                fontSize: 20,
+                              style: TextStyle(
+                                fontSize: 20.sp,
                                 fontWeight: FontWeight.w800,
                                 color: Colors.white,
                                 letterSpacing: -0.4,
@@ -149,13 +166,13 @@ class ProfileScreen extends StatelessWidget {
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                             ),
-                            const SizedBox(height: 2),
+                            SizedBox(height: 2.h),
                             Text(
                               user?.role ?? 'Site Engineer',
-                              style: const TextStyle(
-                                fontSize: 13,
+                              style: TextStyle(
+                                fontSize: 13.sp,
                                 fontWeight: FontWeight.w500,
-                                color: Color(0xD9FFFFFF),
+                                color: const Color(0xD9FFFFFF),
                               ),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
@@ -170,9 +187,9 @@ class ProfileScreen extends StatelessWidget {
             ),
           ),
           Transform.translate(
-            offset: const Offset(0, -10),
+            offset: Offset(0, -10.h),
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16.0),
+              padding: EdgeInsets.symmetric(horizontal: 16.w),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -188,7 +205,7 @@ class ProfileScreen extends StatelessWidget {
                         icon: Icons.task_alt_rounded,
                         isDark: isDark,
                       ),
-                      const SizedBox(width: 10),
+                      SizedBox(width: 10.w),
                       _buildStatCard(
                         label: 'In Progress',
                         value: '${user?.openTasks ?? 2}',
@@ -196,7 +213,7 @@ class ProfileScreen extends StatelessWidget {
                         icon: Icons.pending_actions_rounded,
                         isDark: isDark,
                       ),
-                      const SizedBox(width: 10),
+                      SizedBox(width: 10.w),
                       _buildStatCard(
                         label: 'Claims Paid',
                         value: '₹ 1,200',
@@ -206,139 +223,153 @@ class ProfileScreen extends StatelessWidget {
                       ),
                     ],
                   ),
-                  const SizedBox(height: 16),
+                  SizedBox(height: 16.h),
 
-                // -------------------------------------------------------------
-                // Engineer Credentials Card
-                // -------------------------------------------------------------
-                Container(
-                  padding: const EdgeInsets.all(16.0),
-                  decoration: BoxDecoration(
-                    color: isDark ? AppColors.darkCard : Colors.white,
-                    borderRadius: BorderRadius.circular(18.0),
-                    border: Border.all(
-                      color: isDark ? const Color.fromRGBO(255, 255, 255, 0.08) : const Color(0xFFE2E8F0),
-                    ),
-                    boxShadow: isDark
-                        ? []
-                        : const [
-                            BoxShadow(
-                              color: Color.fromRGBO(15, 23, 42, 0.03),
-                              blurRadius: 10,
-                              offset: Offset(0, 3),
-                            ),
-                          ],
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Row(
-                        children: [
-                          Icon(Icons.badge_outlined, color: Color(0xFF1E40AF), size: 20),
-                          SizedBox(width: 8),
-                          Text(
-                            'Engineering Credentials',
-                            style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
-                          ),
-                        ],
+                  // -------------------------------------------------------------
+                  // Engineer Credentials Card
+                  // -------------------------------------------------------------
+                  Container(
+                    padding: EdgeInsets.all(16.r),
+                    decoration: BoxDecoration(
+                      color: isDark ? AppColors.darkCard : Colors.white,
+                      borderRadius: BorderRadius.circular(18.r),
+                      border: Border.all(
+                        color: isDark ? const Color.fromRGBO(255, 255, 255, 0.08) : const Color(0xFFE2E8F0),
                       ),
-                      const SizedBox(height: 14),
-                      _buildInfoRow('Employee ID :', 'ENG-4091', isDark),
-                      const SizedBox(height: 10),
-                      _buildInfoRow('Branch Office :', 'Tiruppur Regional Office', isDark),
-                      const SizedBox(height: 10),
-                      _buildInfoRow('Email Address :', user?.email ?? 'engineer@valupro.in', isDark),
-                      const SizedBox(height: 10),
-                      _buildInfoRow('Phone Number :', user?.phone ?? '9840011003', isDark),
-                      const SizedBox(height: 10),
-                      _buildInfoRow('Specialization :', 'Land, Residential & Commercial Survey', isDark),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 16),
-
-                // -------------------------------------------------------------
-                // Preferences & Settings Card
-                // -------------------------------------------------------------
-                Container(
-                  padding: const EdgeInsets.all(16.0),
-                  decoration: BoxDecoration(
-                    color: isDark ? AppColors.darkCard : Colors.white,
-                    borderRadius: BorderRadius.circular(18.0),
-                    border: Border.all(
-                      color: isDark ? const Color.fromRGBO(255, 255, 255, 0.08) : const Color(0xFFE2E8F0),
-                    ),
-                    boxShadow: isDark
-                        ? []
-                        : const [
-                            BoxShadow(
-                              color: Color.fromRGBO(15, 23, 42, 0.03),
-                              blurRadius: 10,
-                              offset: Offset(0, 3),
-                            ),
-                          ],
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Row(
-                        children: [
-                          Icon(Icons.settings_outlined, color: Color(0xFF1E40AF), size: 20),
-                          SizedBox(width: 8),
-                          Text(
-                            'Preferences & Settings',
-                            style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 12),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Row(
-                            children: [
-                              Icon(
-                                isDark ? Icons.light_mode_outlined : Icons.dark_mode_outlined,
-                                size: 20,
-                                color: isDark ? const Color(0xFFF59E0B) : const Color(0xFF1E40AF),
-                              ),
-                              const SizedBox(width: 10),
-                              Text(
-                                isDark ? 'Dark Theme' : 'Light Theme',
-                                style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600),
+                      boxShadow: isDark
+                          ? []
+                          : const [
+                              BoxShadow(
+                                color: Color.fromRGBO(15, 23, 42, 0.03),
+                                blurRadius: 10,
+                                offset: Offset(0, 3),
                               ),
                             ],
-                          ),
-                          Switch(
-                            value: isDark,
-                            activeThumbColor: const Color(0xFF1E40AF),
-                            onChanged: (val) => onDarkModeToggle?.call(),
-                          ),
-                        ],
-                      ),
-                      const Divider(height: 20),
-                      _buildSettingsTile(
-                        icon: Icons.lock_outline_rounded,
-                        title: 'Change Password',
-                        onTap: () {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(content: Text('Password reset link sent to engineer email.')),
-                          );
-                        },
-                      ),
-                      _buildSettingsTile(
-                        icon: Icons.policy_outlined,
-                        title: 'Valuation Standards & Policy',
-                        onTap: () {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(content: Text('Valuation compliance handbook v2026.1')),
-                          );
-                        },
-                      ),
-                    ],
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Icon(Icons.badge_outlined, color: const Color(0xFF1E40AF), size: 20.sp),
+                            SizedBox(width: 8.w),
+                            Expanded(
+                              child: Text(
+                                'Engineering Credentials',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(fontSize: 15.sp, fontWeight: FontWeight.bold),
+                              ),
+                            ),
+                          ],
+                        ),
+                        SizedBox(height: 14.h),
+                        _buildInfoRow('Employee ID :', 'ENG-4091', isDark),
+                        SizedBox(height: 10.h),
+                        _buildInfoRow('Branch Office :', 'Tiruppur Regional Office', isDark),
+                        SizedBox(height: 10.h),
+                        _buildInfoRow('Email Address :', user?.email ?? 'engineer@valupro.in', isDark),
+                        SizedBox(height: 10.h),
+                        _buildInfoRow('Phone Number :', user?.phone ?? '9840011003', isDark),
+                        SizedBox(height: 10.h),
+                        _buildInfoRow('Specialization :', 'Land, Residential & Commercial Survey', isDark),
+                      ],
+                    ),
                   ),
-                ),
-                const SizedBox(height: 16),
+                  SizedBox(height: 16.h),
+
+                  // -------------------------------------------------------------
+                  // Preferences & Settings Card
+                  // -------------------------------------------------------------
+                  Container(
+                    padding: EdgeInsets.all(16.r),
+                    decoration: BoxDecoration(
+                      color: isDark ? AppColors.darkCard : Colors.white,
+                      borderRadius: BorderRadius.circular(18.r),
+                      border: Border.all(
+                        color: isDark ? const Color.fromRGBO(255, 255, 255, 0.08) : const Color(0xFFE2E8F0),
+                      ),
+                      boxShadow: isDark
+                          ? []
+                          : const [
+                              BoxShadow(
+                                color: Color.fromRGBO(15, 23, 42, 0.03),
+                                blurRadius: 10,
+                                offset: Offset(0, 3),
+                              ),
+                            ],
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Icon(Icons.settings_outlined, color: const Color(0xFF1E40AF), size: 20.sp),
+                            SizedBox(width: 8.w),
+                            Expanded(
+                              child: Text(
+                                'Preferences & Settings',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(fontSize: 15.sp, fontWeight: FontWeight.bold),
+                              ),
+                            ),
+                          ],
+                        ),
+                        SizedBox(height: 12.h),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Expanded(
+                              child: Row(
+                                children: [
+                                  Icon(
+                                    isDark ? Icons.light_mode_outlined : Icons.dark_mode_outlined,
+                                    size: 20.sp,
+                                    color: isDark ? const Color(0xFFF59E0B) : const Color(0xFF1E40AF),
+                                  ),
+                                  SizedBox(width: 10.w),
+                                  Expanded(
+                                    child: Text(
+                                      isDark ? 'Dark Theme' : 'Light Theme',
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(fontSize: 13.5.sp, fontWeight: FontWeight.w600),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            Switch(
+                              value: isDark,
+                              activeThumbColor: const Color(0xFF1E40AF),
+                              onChanged: (val) => onDarkModeToggle?.call(),
+                            ),
+                          ],
+                        ),
+                        Divider(height: 20.h),
+                        _buildSettingsTile(
+                          icon: Icons.lock_outline_rounded,
+                          title: 'Change Password',
+                          onTap: () {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(content: Text('Password reset link sent to engineer email.')),
+                            );
+                          },
+                        ),
+                        _buildSettingsTile(
+                          icon: Icons.policy_outlined,
+                          title: 'Valuation Standards & Policy',
+                          onTap: () {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(content: Text('Valuation compliance handbook v2026.1')),
+                            );
+                          },
+                        ),
+                      ],
+                    ),
+                  ),
+                  SizedBox(height: 16.h),
 
                   // -------------------------------------------------------------
                   // Sign Out Button (Ant Design Danger Button)
@@ -350,7 +381,7 @@ class ProfileScreen extends StatelessWidget {
                     height: 46,
                     onPressed: () => _showLogoutDialog(context),
                   ),
-                  const SizedBox(height: 24),
+                  SizedBox(height: 24.h),
                 ],
               ),
             ),
@@ -369,31 +400,36 @@ class ProfileScreen extends StatelessWidget {
   }) {
     return Expanded(
       child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 10),
+        padding: EdgeInsets.symmetric(vertical: 14.h, horizontal: 10.w),
         decoration: BoxDecoration(
           color: isDark ? AppColors.darkCard : Colors.white,
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(16.r),
           border: Border.all(
             color: isDark ? const Color.fromRGBO(255, 255, 255, 0.08) : const Color(0xFFE2E8F0),
           ),
         ),
         child: Column(
           children: [
-            Icon(icon, size: 20, color: color),
-            const SizedBox(height: 6),
-            Text(
-              value,
-              style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w800,
-                color: isDark ? Colors.white : const Color(0xFF0F172A),
+            Icon(icon, size: 20.sp, color: color),
+            SizedBox(height: 6.h),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                value,
+                style: TextStyle(
+                  fontSize: 16.sp,
+                  fontWeight: FontWeight.w800,
+                  color: isDark ? Colors.white : const Color(0xFF0F172A),
+                ),
               ),
             ),
-            const SizedBox(height: 2),
+            SizedBox(height: 2.h),
             Text(
               label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
               style: TextStyle(
-                fontSize: 11,
+                fontSize: 11.sp,
                 color: isDark ? Colors.grey[400] : const Color(0xFF64748B),
                 fontWeight: FontWeight.w500,
               ),
@@ -409,20 +445,21 @@ class ProfileScreen extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         SizedBox(
-          width: 120,
+          width: 114.w,
           child: Text(
             label,
             style: TextStyle(
-              fontSize: 13,
+              fontSize: 13.sp,
               color: isDark ? Colors.grey[400] : const Color(0xFF64748B),
             ),
           ),
         ),
+        SizedBox(width: 6.w),
         Expanded(
           child: Text(
             value,
             style: TextStyle(
-              fontSize: 13,
+              fontSize: 13.sp,
               fontWeight: FontWeight.w600,
               color: isDark ? Colors.white : const Color(0xFF0F172A),
             ),
@@ -439,20 +476,29 @@ class ProfileScreen extends StatelessWidget {
   }) {
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(8),
+      borderRadius: BorderRadius.circular(8.r),
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 8.0),
+        padding: EdgeInsets.symmetric(vertical: 8.h),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Row(
-              children: [
-                Icon(icon, size: 18, color: const Color(0xFF64748B)),
-                const SizedBox(width: 10),
-                Text(title, style: const TextStyle(fontSize: 13)),
-              ],
+            Expanded(
+              child: Row(
+                children: [
+                  Icon(icon, size: 18.sp, color: const Color(0xFF64748B)),
+                  SizedBox(width: 10.w),
+                  Expanded(
+                    child: Text(
+                      title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(fontSize: 13.sp),
+                    ),
+                  ),
+                ],
+              ),
             ),
-            const Icon(Icons.chevron_right_rounded, size: 18, color: Colors.grey),
+            Icon(Icons.chevron_right_rounded, size: 18.sp, color: Colors.grey),
           ],
         ),
       ),

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../app/theme/ant_design_theme.dart';
 import '../app/theme/app_colors.dart';
@@ -77,10 +78,10 @@ class _TaskCardState extends State<TaskCard> {
         : (isDark ? const Color(0xFF94A3B8) : const Color(0xFF475569));
 
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 3.h),
       decoration: BoxDecoration(
         color: bgColor,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(12.r),
         border: Border.all(color: borderColor, width: 0.8),
       ),
       child: Row(
@@ -88,18 +89,22 @@ class _TaskCardState extends State<TaskCard> {
         children: [
           Icon(
             isEditable ? Icons.edit_outlined : Icons.lock_outline_rounded,
-            size: 11.5,
+            size: 11.5.sp,
             color: fgColor,
           ),
-          const SizedBox(width: 4),
-          Text(
-            isEditable
-                ? 'Editable · ${widget.task.remainingEditShortLabel}'
-                : 'Non-Editable',
-            style: TextStyle(
-              fontSize: 10.5,
-              fontWeight: FontWeight.w700,
-              color: fgColor,
+          SizedBox(width: 4.w),
+          Flexible(
+            child: Text(
+              isEditable
+                  ? 'Editable · ${widget.task.remainingEditShortLabel}'
+                  : 'Non-Editable',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: 10.5.sp,
+                fontWeight: FontWeight.w700,
+                color: fgColor,
+              ),
             ),
           ),
         ],
@@ -186,10 +191,10 @@ class _TaskCardState extends State<TaskCard> {
     }
 
     return Container(
-      margin: const EdgeInsets.only(bottom: 12.0),
+      margin: EdgeInsets.only(bottom: 12.h),
       decoration: BoxDecoration(
         color: isDark ? AppColors.darkCard : Colors.white,
-        borderRadius: BorderRadius.circular(18.0),
+        borderRadius: BorderRadius.circular(18.r),
         border: Border.all(
           color: isDark
               ? const Color.fromRGBO(255, 255, 255, 0.08)
@@ -209,22 +214,22 @@ class _TaskCardState extends State<TaskCard> {
       child: Material(
         color: Colors.transparent,
         child: InkWell(
-          borderRadius: BorderRadius.circular(18.0),
+          borderRadius: BorderRadius.circular(18.r),
           onTap: widget.onTap,
           child: Padding(
-            padding: const EdgeInsets.all(14.0),
+            padding: EdgeInsets.all(14.r),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 // Left Date Badge (Matching Reference Image "22 May")
                 Container(
-                  width: 48,
-                  padding: const EdgeInsets.symmetric(vertical: 8),
+                  width: 48.w,
+                  padding: EdgeInsets.symmetric(vertical: 8.h),
                   decoration: BoxDecoration(
                     color: isDark
                         ? const Color(0xFF334155)
                         : const Color(0xFFF1F5F9),
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(12.r),
                   ),
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
@@ -232,7 +237,7 @@ class _TaskCardState extends State<TaskCard> {
                       Text(
                         day,
                         style: TextStyle(
-                          fontSize: 17,
+                          fontSize: 17.sp,
                           fontWeight: FontWeight.w800,
                           color: isDark
                               ? Colors.white
@@ -240,11 +245,11 @@ class _TaskCardState extends State<TaskCard> {
                           height: 1.1,
                         ),
                       ),
-                      const SizedBox(height: 1),
+                      SizedBox(height: 1.h),
                       Text(
                         month,
                         style: TextStyle(
-                          fontSize: 11,
+                          fontSize: 11.sp,
                           fontWeight: FontWeight.w600,
                           color: isDark
                               ? Colors.grey[400]
@@ -254,7 +259,7 @@ class _TaskCardState extends State<TaskCard> {
                     ],
                   ),
                 ),
-                const SizedBox(width: 12),
+                SizedBox(width: 12.w),
 
                 // Middle Content: Title, Status Chip, Metadata
                 Expanded(
@@ -268,7 +273,7 @@ class _TaskCardState extends State<TaskCard> {
                             child: Text(
                               task.propertyName,
                               style: TextStyle(
-                                fontSize: 15,
+                                fontSize: 15.sp,
                                 fontWeight: FontWeight.w700,
                                 color: isDark
                                     ? Colors.white
@@ -279,15 +284,15 @@ class _TaskCardState extends State<TaskCard> {
                               overflow: TextOverflow.ellipsis,
                             ),
                           ),
-                          const SizedBox(width: 6),
+                          SizedBox(width: 6.w),
                           Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 8,
-                              vertical: 3,
+                            padding: EdgeInsets.symmetric(
+                              horizontal: 8.w,
+                              vertical: 3.h,
                             ),
                             decoration: BoxDecoration(
                               color: statusBg,
-                              borderRadius: BorderRadius.circular(12),
+                              borderRadius: BorderRadius.circular(12.r),
                               border: Border.all(
                                 color: statusBorder,
                                 width: 0.8,
@@ -301,12 +306,12 @@ class _TaskCardState extends State<TaskCard> {
                                     size: 5,
                                     color: AntColors.primary,
                                   ),
-                                  const SizedBox(width: 4),
+                                  SizedBox(width: 4.w),
                                 ],
                                 Text(
                                   task.status,
                                   style: TextStyle(
-                                    fontSize: 10.5,
+                                    fontSize: 10.5.sp,
                                     fontWeight: FontWeight.w700,
                                     color: statusColor,
                                   ),
@@ -316,138 +321,152 @@ class _TaskCardState extends State<TaskCard> {
                           ),
                         ],
                       ),
-                      const SizedBox(height: 6),
+                      SizedBox(height: 6.h),
 
                       // Customer & Bank Row
                       Row(
                         children: [
                           Icon(
                             Icons.person_outline_rounded,
-                            size: 14,
+                            size: 14.sp,
                             color: isDark
                                 ? Colors.grey[400]
                                 : const Color(0xFF64748B),
                           ),
-                          const SizedBox(width: 4),
+                          SizedBox(width: 4.w),
                           Expanded(
                             child: Text(
                               task.customerName,
                               style: TextStyle(
-                                fontSize: 12,
+                                fontSize: 12.sp,
                                 fontWeight: FontWeight.w500,
                                 color: isDark
                                     ? Colors.grey[300]
                                     : const Color(0xFF475569),
                               ),
+                              maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                             ),
                           ),
-                          const SizedBox(width: 8),
+                          SizedBox(width: 8.w),
                           Icon(
                             Icons.account_balance_outlined,
-                            size: 14,
+                            size: 14.sp,
                             color: isDark
                                 ? Colors.grey[400]
                                 : const Color(0xFF64748B),
                           ),
-                          const SizedBox(width: 4),
+                          SizedBox(width: 4.w),
                           Expanded(
                             child: Text(
                               task.bankName,
                               style: TextStyle(
-                                fontSize: 12,
+                                fontSize: 12.sp,
                                 fontWeight: FontWeight.w500,
                                 color: isDark
                                     ? Colors.grey[300]
                                     : const Color(0xFF475569),
                               ),
+                              maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                             ),
                           ),
                         ],
                       ),
-                      const SizedBox(height: 6),
+                      SizedBox(height: 6.h),
 
-                      // Location & File No Row
+                      // Location & File No Row (Wrap prevents overflow on narrow screens / large text)
                       Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Icon(
-                            Icons.location_on_outlined,
-                            size: 14,
-                            color: isDark
-                                ? Colors.grey[400]
-                                : const Color(0xFF64748B),
-                          ),
-                          const SizedBox(width: 4),
-                          Expanded(
-                            child: Text(
-                              task.location,
-                              style: TextStyle(
-                                fontSize: 11.5,
-                                color: isDark
-                                    ? Colors.grey[400]
-                                    : const Color(0xFF64748B),
-                              ),
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ),
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 6,
-                              vertical: 2,
-                            ),
-                            decoration: BoxDecoration(
-                              color: isDark
-                                  ? const Color(0xFF334155)
-                                  : const Color(0xFFF1F5F9),
-                              borderRadius: BorderRadius.circular(6),
-                            ),
-                            child: Text(
-                              task.fileNo,
-                              style: TextStyle(
-                                fontSize: 10,
-                                fontWeight: FontWeight.bold,
-                                color: isDark
-                                    ? Colors.grey[300]
-                                    : const Color(0xFF475569),
-                              ),
-                            ),
-                          ),
-                          if (task.isOverdue) ...[
-                            const SizedBox(width: 6),
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 6,
-                                vertical: 2,
-                              ),
-                              decoration: BoxDecoration(
-                                color: AppColors.overdueRedBg,
-                                borderRadius: BorderRadius.circular(6),
-                              ),
-                              child: const Text(
-                                'Overdue',
-                                style: TextStyle(
-                                  fontSize: 9.5,
-                                  fontWeight: FontWeight.bold,
-                                  color: AppColors.overdueRed,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ],
-                      ),
-                      if (task.isCompletedTask && task.completedAt != null) ...[
-                        const SizedBox(height: 8),
-                        Row(
-                          children: [
-                            Icon(
-                              Icons.schedule_rounded,
-                              size: 12,
+                          Padding(
+                            padding: EdgeInsets.only(top: 1.5.h),
+                            child: Icon(
+                              Icons.location_on_outlined,
+                              size: 14.sp,
                               color: isDark
                                   ? Colors.grey[400]
                                   : const Color(0xFF64748B),
                             ),
-                            const SizedBox(width: 4),
+                          ),
+                          SizedBox(width: 4.w),
+                          Expanded(
+                            child: Wrap(
+                              spacing: 6.w,
+                              runSpacing: 4.h,
+                              crossAxisAlignment: WrapCrossAlignment.center,
+                              children: [
+                                Text(
+                                  task.location,
+                                  style: TextStyle(
+                                    fontSize: 11.5.sp,
+                                    color: isDark
+                                        ? Colors.grey[400]
+                                        : const Color(0xFF64748B),
+                                  ),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                                Container(
+                                  padding: EdgeInsets.symmetric(
+                                    horizontal: 6.w,
+                                    vertical: 2.h,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: isDark
+                                        ? const Color(0xFF334155)
+                                        : const Color(0xFFF1F5F9),
+                                    borderRadius: BorderRadius.circular(6.r),
+                                  ),
+                                  child: Text(
+                                    task.fileNo,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      fontSize: 10.sp,
+                                      fontWeight: FontWeight.bold,
+                                      color: isDark
+                                          ? Colors.grey[300]
+                                          : const Color(0xFF475569),
+                                    ),
+                                  ),
+                                ),
+                                if (task.isOverdue)
+                                  Container(
+                                    padding: EdgeInsets.symmetric(
+                                      horizontal: 6.w,
+                                      vertical: 2.h,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: AppColors.overdueRedBg,
+                                      borderRadius: BorderRadius.circular(6.r),
+                                    ),
+                                    child: Text(
+                                      'Overdue',
+                                      style: TextStyle(
+                                        fontSize: 9.5.sp,
+                                        fontWeight: FontWeight.bold,
+                                        color: AppColors.overdueRed,
+                                      ),
+                                    ),
+                                  ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                      if (task.isCompletedTask && task.completedAt != null) ...[
+                        SizedBox(height: 8.h),
+                        Row(
+                          children: [
+                            Icon(
+                              Icons.schedule_rounded,
+                              size: 12.sp,
+                              color: isDark
+                                  ? Colors.grey[400]
+                                  : const Color(0xFF64748B),
+                            ),
+                            SizedBox(width: 4.w),
                             Expanded(
                               child: Text(
                                 _formatSubmissionTime(
@@ -455,7 +474,7 @@ class _TaskCardState extends State<TaskCard> {
                                   task.completedAt!,
                                 ),
                                 style: TextStyle(
-                                  fontSize: 10.5,
+                                  fontSize: 10.5.sp,
                                   color: isDark
                                       ? Colors.grey[400]
                                       : const Color(0xFF64748B),
@@ -469,20 +488,20 @@ class _TaskCardState extends State<TaskCard> {
                         ),
                       ],
                       if (task.isCompletedTask) ...[
-                        const SizedBox(height: 8),
+                        SizedBox(height: 8.h),
                         _buildEditStatusTag(isDark),
                       ],
                     ],
                   ),
                 ),
-                const SizedBox(width: 4),
+                SizedBox(width: 4.w),
                 // Forward arrow chevron
                 Padding(
-                  padding: const EdgeInsets.only(top: 14.0),
+                  padding: EdgeInsets.only(top: 14.h),
                   child: Icon(
                     Icons.chevron_right_rounded,
                     color: isDark ? Colors.grey[500] : const Color(0xFF94A3B8),
-                    size: 20,
+                    size: 20.sp,
                   ),
                 ),
               ],

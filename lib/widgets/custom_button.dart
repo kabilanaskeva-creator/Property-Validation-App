@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../app/theme/app_colors.dart';
 
 class CustomButton extends StatelessWidget {
@@ -31,25 +32,28 @@ class CustomButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final effectiveBg = backgroundColor ?? AppColors.primary;
     final effectiveTextColor = textColor ?? (isOutlined ? effectiveBg : Colors.white);
+    final responsiveHeight = height.h.clamp(40.0, 60.0);
+    final responsiveRadius = borderRadius.r;
 
     if (isOutlined) {
-      return SizedBox(
-        height: height,
+      return ConstrainedBox(
+        constraints: BoxConstraints(minHeight: responsiveHeight),
         child: OutlinedButton(
           onPressed: isLoading ? null : onPressed,
           style: OutlinedButton.styleFrom(
+            padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 10.h),
             side: BorderSide(
               color: borderColor ?? effectiveBg,
               width: 1.5,
             ),
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(borderRadius),
+              borderRadius: BorderRadius.circular(responsiveRadius),
             ),
           ),
           child: isLoading
               ? SizedBox(
-                  width: 20,
-                  height: 20,
+                  width: 20.r,
+                  height: 20.r,
                   child: CircularProgressIndicator(
                     strokeWidth: 2,
                     color: effectiveTextColor,
@@ -60,15 +64,19 @@ class CustomButton extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     if (icon != null) ...[
-                      Icon(icon, color: effectiveTextColor, size: 20),
-                      const SizedBox(width: 8),
+                      Icon(icon, color: effectiveTextColor, size: 20.sp),
+                      SizedBox(width: 8.w),
                     ],
-                    Text(
-                      text,
-                      style: TextStyle(
-                        color: effectiveTextColor,
-                        fontSize: 16,
-                        fontWeight: FontWeight.w600,
+                    Flexible(
+                      child: Text(
+                        text,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: effectiveTextColor,
+                          fontSize: 16.sp,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                     ),
                   ],
@@ -77,23 +85,24 @@ class CustomButton extends StatelessWidget {
       );
     }
 
-    return SizedBox(
-      height: height,
+    return ConstrainedBox(
+      constraints: BoxConstraints(minHeight: responsiveHeight),
       child: ElevatedButton(
         onPressed: isLoading ? null : onPressed,
         style: ElevatedButton.styleFrom(
           backgroundColor: effectiveBg,
           foregroundColor: Colors.white,
           elevation: 0,
+          padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 10.h),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(borderRadius),
+            borderRadius: BorderRadius.circular(responsiveRadius),
           ),
         ),
         child: isLoading
-            ? const SizedBox(
-                width: 20,
-                height: 20,
-                child: CircularProgressIndicator(
+            ? SizedBox(
+                width: 20.r,
+                height: 20.r,
+                child: const CircularProgressIndicator(
                   strokeWidth: 2,
                   color: Colors.white,
                 ),
@@ -103,15 +112,19 @@ class CustomButton extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   if (icon != null) ...[
-                    Icon(icon, color: effectiveTextColor, size: 20),
-                    const SizedBox(width: 8),
+                    Icon(icon, color: effectiveTextColor, size: 20.sp),
+                    SizedBox(width: 8.w),
                   ],
-                  Text(
-                    text,
-                    style: TextStyle(
-                      color: effectiveTextColor,
-                      fontSize: 16,
-                      fontWeight: FontWeight.w600,
+                  Flexible(
+                    child: Text(
+                      text,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: effectiveTextColor,
+                        fontSize: 16.sp,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                   ),
                 ],

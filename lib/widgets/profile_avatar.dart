@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:image_picker/image_picker.dart';
 import '../app/theme/ant_design_theme.dart';
 
@@ -33,8 +34,10 @@ class ProfileAvatar extends StatelessWidget {
         imagePath!.isNotEmpty &&
         File(imagePath!).existsSync();
 
-    final innerSize = (size - (borderWidth * 2)).clamp(16.0, size);
-    final badgeSize = (size * 0.34).clamp(18.0, 26.0);
+    final responsiveSize = size.r;
+    final responsiveBorderWidth = borderWidth.r;
+    final innerSize = (responsiveSize - (responsiveBorderWidth * 2)).clamp(16.0, responsiveSize);
+    final badgeSize = (responsiveSize * 0.34).clamp(18.0, 26.0);
 
     Widget initialsFallback() {
       return Container(
@@ -57,7 +60,7 @@ class ProfileAvatar extends StatelessWidget {
             initials,
             style: TextStyle(
               color: Colors.white,
-              fontSize: (size * 0.34).clamp(11.0, 28.0),
+              fontSize: (responsiveSize * 0.34).clamp(11.0, 28.0),
               fontWeight: FontWeight.w800,
               letterSpacing: -0.2,
             ),
@@ -70,14 +73,14 @@ class ProfileAvatar extends StatelessWidget {
       clipBehavior: Clip.none,
       children: [
         Container(
-          width: size,
-          height: size,
+          width: responsiveSize,
+          height: responsiveSize,
           decoration: BoxDecoration(
             color: Colors.white,
             shape: BoxShape.circle,
             border: Border.all(
               color: borderColor,
-              width: borderWidth,
+              width: responsiveBorderWidth,
             ),
             boxShadow: const [
               BoxShadow(
@@ -207,86 +210,88 @@ Future<void> showProfileImagePickerSheet({
       return Container(
         decoration: BoxDecoration(
           color: isDark ? const Color(0xFF1E293B) : Colors.white,
-          borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+          borderRadius: BorderRadius.vertical(top: Radius.circular(20.r)),
         ),
-        padding: const EdgeInsets.fromLTRB(18, 12, 18, 24),
+        padding: EdgeInsets.fromLTRB(18.w, 12.h, 18.w, 24.h),
         child: SafeArea(
           top: false,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Center(
-                child: Container(
-                  width: 38,
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: isDark ? Colors.grey[700] : const Color(0xFFD9D9D9),
-                    borderRadius: BorderRadius.circular(2),
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Center(
+                  child: Container(
+                    width: 38.w,
+                    height: 4.h,
+                    decoration: BoxDecoration(
+                      color: isDark ? Colors.grey[700] : const Color(0xFFD9D9D9),
+                      borderRadius: BorderRadius.circular(2.r),
+                    ),
                   ),
                 ),
-              ),
-              const SizedBox(height: 14),
-              Text(
-                'Update Profile Photo',
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w700,
-                  color: isDark ? Colors.white : AntColors.textPrimary,
+                SizedBox(height: 14.h),
+                Text(
+                  'Update Profile Photo',
+                  style: TextStyle(
+                    fontSize: 16.sp,
+                    fontWeight: FontWeight.w700,
+                    color: isDark ? Colors.white : AntColors.textPrimary,
+                  ),
                 ),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                'Choose a photo to display across your profile and header',
-                style: TextStyle(
-                  fontSize: 12.5,
-                  color: isDark ? Colors.grey[400] : AntColors.textTertiary,
+                SizedBox(height: 4.h),
+                Text(
+                  'Choose a photo to display across your profile and header',
+                  style: TextStyle(
+                    fontSize: 12.5.sp,
+                    color: isDark ? Colors.grey[400] : AntColors.textTertiary,
+                  ),
                 ),
-              ),
-              const SizedBox(height: 16),
-              _PickerOptionTile(
-                icon: Icons.camera_alt_rounded,
-                iconColor: AntColors.primary,
-                iconBg: AntColors.primaryBg,
-                title: 'Take Photo',
-                subtitle: 'Capture a new photo with your camera',
-                isDark: isDark,
-                onTap: () => pickFrom(ImageSource.camera, sheetCtx),
-              ),
-              const SizedBox(height: 10),
-              _PickerOptionTile(
-                icon: Icons.photo_library_rounded,
-                iconColor: AntColors.success,
-                iconBg: AntColors.successBg,
-                title: 'Choose from Gallery',
-                subtitle: 'Select an image from your device photos',
-                isDark: isDark,
-                onTap: () => pickFrom(ImageSource.gallery, sheetCtx),
-              ),
-              if (hasExisting) ...[
-                const SizedBox(height: 10),
+                SizedBox(height: 16.h),
                 _PickerOptionTile(
-                  icon: Icons.delete_outline_rounded,
-                  iconColor: AntColors.error,
-                  iconBg: AntColors.errorBg,
-                  title: 'Remove Current Photo',
-                  subtitle: 'Revert back to your initials avatar',
+                  icon: Icons.camera_alt_rounded,
+                  iconColor: AntColors.primary,
+                  iconBg: AntColors.primaryBg,
+                  title: 'Take Photo',
+                  subtitle: 'Capture a new photo with your camera',
                   isDark: isDark,
-                  onTap: () {
-                    Navigator.of(sheetCtx).pop();
-                    onImageChanged(null);
-                    if (context.mounted) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          content: Text('Profile photo removed'),
-                          behavior: SnackBarBehavior.floating,
-                        ),
-                      );
-                    }
-                  },
+                  onTap: () => pickFrom(ImageSource.camera, sheetCtx),
                 ),
+                SizedBox(height: 10.h),
+                _PickerOptionTile(
+                  icon: Icons.photo_library_rounded,
+                  iconColor: AntColors.success,
+                  iconBg: AntColors.successBg,
+                  title: 'Choose from Gallery',
+                  subtitle: 'Select an image from your device photos',
+                  isDark: isDark,
+                  onTap: () => pickFrom(ImageSource.gallery, sheetCtx),
+                ),
+                if (hasExisting) ...[
+                  SizedBox(height: 10.h),
+                  _PickerOptionTile(
+                    icon: Icons.delete_outline_rounded,
+                    iconColor: AntColors.error,
+                    iconBg: AntColors.errorBg,
+                    title: 'Remove Current Photo',
+                    subtitle: 'Revert back to your initials avatar',
+                    isDark: isDark,
+                    onTap: () {
+                      Navigator.of(sheetCtx).pop();
+                      onImageChanged(null);
+                      if (context.mounted) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            content: Text('Profile photo removed'),
+                            behavior: SnackBarBehavior.floating,
+                          ),
+                        );
+                      }
+                    },
+                  ),
+                ],
               ],
-            ],
+            ),
           ),
         ),
       );
@@ -318,10 +323,10 @@ class _PickerOptionTile extends StatelessWidget {
     return AntTapFeedback(
       onTap: onTap,
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 10.h),
         decoration: BoxDecoration(
           color: isDark ? const Color(0xFF0F172A) : const Color(0xFFFAFAFA),
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.circular(10.r),
           border: Border.all(
             color: isDark ? const Color(0xFF334155) : AntColors.borderSecondary,
           ),
@@ -329,15 +334,15 @@ class _PickerOptionTile extends StatelessWidget {
         child: Row(
           children: [
             Container(
-              width: 40,
-              height: 40,
+              width: 40.r,
+              height: 40.r,
               decoration: BoxDecoration(
                 color: iconBg,
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: BorderRadius.circular(10.r),
               ),
-              child: Icon(icon, color: iconColor, size: 20),
+              child: Icon(icon, color: iconColor, size: 20.sp),
             ),
-            const SizedBox(width: 12),
+            SizedBox(width: 12.w),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -345,16 +350,16 @@ class _PickerOptionTile extends StatelessWidget {
                   Text(
                     title,
                     style: TextStyle(
-                      fontSize: 14,
+                      fontSize: 14.sp,
                       fontWeight: FontWeight.w600,
                       color: isDark ? Colors.white : AntColors.textPrimary,
                     ),
                   ),
-                  const SizedBox(height: 2),
+                  SizedBox(height: 2.h),
                   Text(
                     subtitle,
                     style: TextStyle(
-                      fontSize: 12,
+                      fontSize: 12.sp,
                       color: isDark ? Colors.grey[400] : AntColors.textTertiary,
                     ),
                   ),
@@ -363,7 +368,7 @@ class _PickerOptionTile extends StatelessWidget {
             ),
             Icon(
               Icons.chevron_right_rounded,
-              size: 20,
+              size: 20.sp,
               color: isDark ? Colors.grey[500] : AntColors.textQuaternary,
             ),
           ],

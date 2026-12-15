@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:employee/app/routes/app_routes.dart';
 import 'package:employee/screens/auth/login_screen.dart';
@@ -15,12 +16,17 @@ void main() {
     });
 
     await tester.pumpWidget(
-      MaterialApp(
-        home: const LoginScreen(),
-        routes: {
-          AppRoutes.forgotPassword: (_) => const Scaffold(body: Text('Forgot')),
-          AppRoutes.dashboard: (_) => const Scaffold(body: Text('Dashboard')),
-        },
+      ScreenUtilInit(
+        designSize: const Size(360, 800),
+        minTextAdapt: true,
+        splitScreenMode: true,
+        builder: (context, child) => MaterialApp(
+          home: const LoginScreen(),
+          routes: {
+            AppRoutes.forgotPassword: (_) => const Scaffold(body: Text('Forgot')),
+            AppRoutes.dashboard: (_) => const Scaffold(body: Text('Dashboard')),
+          },
+        ),
       ),
     );
     await tester.pumpAndSettle();
