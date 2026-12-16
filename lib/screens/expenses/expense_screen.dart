@@ -671,33 +671,36 @@ class _ExpenseScreenState extends State<ExpenseScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // Row 1: Category Pill & Status Badge
-                    Wrap(
-                      spacing: 8.w,
-                      runSpacing: 6.h,
-                      alignment: WrapAlignment.spaceBetween,
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      children: [
-                        // Category Pill with AntTag
-                        AntTag.processing(text: claim.category),
+                    // Row 1: Category Pill & Status Badge (full-width Wrap preserves space-between alignment)
+                    SizedBox(
+                      width: double.infinity,
+                      child: Wrap(
+                        spacing: 8.w,
+                        runSpacing: 6.h,
+                        alignment: WrapAlignment.spaceBetween,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          // Category Pill with AntTag
+                          AntTag.processing(text: claim.category),
 
-                        // Status Badge with AntTag
-                        if (isApproved)
-                          AntTag.success(
-                            text: 'Approved',
-                            icon: Icons.check_circle_outline_rounded,
-                          )
-                        else if (claim.status == 'Rejected')
-                          AntTag.error(
-                            text: 'Rejected',
-                            icon: Icons.close_rounded,
-                          )
-                        else
-                          AntTag.warning(
-                            text: 'Pending Approval',
-                            icon: Icons.access_time_rounded,
-                          ),
-                      ],
+                          // Status Badge with AntTag
+                          if (isApproved)
+                            AntTag.success(
+                              text: 'Approved',
+                              icon: Icons.check_circle_outline_rounded,
+                            )
+                          else if (claim.status == 'Rejected')
+                            AntTag.error(
+                              text: 'Rejected',
+                              icon: Icons.close_rounded,
+                            )
+                          else
+                            AntTag.warning(
+                              text: 'Pending Approval',
+                              icon: Icons.access_time_rounded,
+                            ),
+                        ],
+                      ),
                     ),
                     SizedBox(height: 12.h),
 

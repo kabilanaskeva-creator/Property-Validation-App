@@ -44,19 +44,22 @@ class HeaderWaveClipper extends CustomClipper<Path> {
 class WaveHeader extends StatelessWidget {
   final double height;
   final Widget child;
+  final bool scaleHeight;
 
   const WaveHeader({
     super.key,
     required this.height,
     required this.child,
+    this.scaleHeight = true,
   });
 
   @override
   Widget build(BuildContext context) {
+    final resolvedHeight = scaleHeight ? height.h : height;
     return ClipPath(
       clipper: HeaderWaveClipper(),
       child: Container(
-        constraints: BoxConstraints(minHeight: height.h),
+        constraints: BoxConstraints(minHeight: resolvedHeight),
         width: double.infinity,
         decoration: const BoxDecoration(
           gradient: LinearGradient(

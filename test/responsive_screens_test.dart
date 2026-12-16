@@ -13,6 +13,7 @@ import 'package:employee/screens/history/history_screen.dart';
 import 'package:employee/screens/profile/profile_screen.dart';
 import 'package:employee/screens/splash/splash_screen.dart';
 import 'package:employee/screens/tasks/tasks_screen.dart';
+import 'package:employee/widgets/wave_header.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -147,6 +148,20 @@ void main() {
       await tester.pump(const Duration(milliseconds: 350));
       expect(tester.takeException(), isNull);
 
+      // Verify drawer engineer name sits cleanly below the WaveHeader (no overlap)
+      final drawerFinder = find.byType(Drawer);
+      final drawerWaveFinder = find.descendant(
+        of: drawerFinder,
+        matching: find.byType(WaveHeader),
+      );
+      final drawerNameFinder = find.descendant(
+        of: drawerFinder,
+        matching: find.text('Ravi Shankar'),
+      );
+      final waveBottom = tester.getBottomLeft(drawerWaveFinder).dy;
+      final nameTop = tester.getTopLeft(drawerNameFinder).dy;
+      expect(nameTop, greaterThanOrEqualTo(waveBottom));
+
       // Close drawer
       await tester.tap(find.byTooltip('Close Drawer'));
       await tester.pump();
@@ -194,6 +209,12 @@ void main() {
         child: Scaffold(body: AlertsScreen(provider: employeeProvider)),
       );
       expect(tester.takeException(), isNull);
+      // Verify 'Mark all read' aligns to the right edge of the content area (unless wrapped on narrow widths)
+      final markReadRect = tester.getRect(find.widgetWithText(OutlinedButton, 'Mark all read'));
+      final unreadRect = tester.getRect(find.text('Unread'));
+      if (markReadRect.top < unreadRect.bottom) {
+        expect(markReadRect.right, closeTo(size.width - 16.w, 1.5));
+      }
 
       // 9. ProfileScreen
       await pumpResponsiveWidget(

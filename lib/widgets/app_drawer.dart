@@ -80,7 +80,11 @@ class AppDrawer extends StatelessWidget {
     final isDark = authProvider.isDarkMode;
     final user = authProvider.currentUser;
     final drawerWidth = (0.85.sw).clamp(260.0, 360.0);
-    final headerHeight = (162.h + MediaQuery.of(context).padding.top * 0.35).clamp(145.0, 210.0);
+    final topInset = MediaQuery.of(context).padding.top;
+    final waveHeight = topInset + 98.h.clamp(86.0, 120.0);
+    final textScale = MediaQuery.textScalerOf(context).scale(1.0);
+    final profileTextClearance = (48.h * textScale).clamp(48.0, 76.0);
+    final headerStackHeight = waveHeight + profileTextClearance + 6.h;
 
     return Drawer(
       width: drawerWidth,
@@ -93,19 +97,20 @@ class AppDrawer extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       child: Column(
         children: [
-          // Wave Header with Floating Avatar
+          // Wave Header with Floating Avatar & Name cleanly below the wave curve
           SizedBox(
-            height: headerHeight + 42.r,
+            height: headerStackHeight,
             child: Stack(
               clipBehavior: Clip.none,
               children: [
                 // Organic Wave Header
                 WaveHeader(
-                  height: headerHeight,
+                  height: waveHeight,
+                  scaleHeight: false,
                   child: SafeArea(
                     bottom: false,
                     child: Padding(
-                      padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
+                      padding: EdgeInsets.fromLTRB(16.w, 8.h, 16.w, 34.h),
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         crossAxisAlignment: CrossAxisAlignment.center,
@@ -157,61 +162,56 @@ class AppDrawer extends StatelessWidget {
                   ),
                 ),
 
-                // Floating Circular Avatar & Profile Info
+                // Floating Circular Avatar straddling the left side of the wave
                 Positioned(
                   left: 20.w,
+                  top: waveHeight - 36.r,
+                  child: ProfileAvatar(
+                    size: 80,
+                    initials: user?.initials ?? 'RS',
+                    imagePath: user?.profileImagePath,
+                    showAddBadge: true,
+                    borderColor: isDark ? AppColors.darkCard : Colors.white,
+                    borderWidth: 3.5,
+                    onTap: () => showProfileImagePickerSheet(
+                      context: context,
+                      currentImagePath: user?.profileImagePath,
+                      onImageChanged: (newPath) {
+                        authProvider.updateProfileImage(newPath);
+                      },
+                    ),
+                  ),
+                ),
+
+                // Engineer Name & Email aligned cleanly in the white space below the wave
+                Positioned(
+                  left: 20.w + 80.r + 14.w,
                   right: 16.w,
-                  bottom: 0,
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.end,
+                  top: waveHeight + 2.h,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
                     children: [
-                      ProfileAvatar(
-                        size: 80,
-                        initials: user?.initials ?? 'RS',
-                        imagePath: user?.profileImagePath,
-                        showAddBadge: true,
-                        borderColor: isDark ? AppColors.darkCard : Colors.white,
-                        borderWidth: 3.5,
-                        onTap: () => showProfileImagePickerSheet(
-                          context: context,
-                          currentImagePath: user?.profileImagePath,
-                          onImageChanged: (newPath) {
-                            authProvider.updateProfileImage(newPath);
-                          },
+                      Text(
+                        user?.name ?? 'Ravi Shankar',
+                        style: TextStyle(
+                          fontSize: 19.sp,
+                          fontWeight: FontWeight.w800,
+                          color: isDark ? Colors.white : AppColors.textPrimary,
+                          letterSpacing: -0.3,
                         ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                       ),
-                      SizedBox(width: 14.w),
-                      Expanded(
-                        child: Padding(
-                          padding: EdgeInsets.only(bottom: 6.h),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Text(
-                                user?.name ?? 'Ravi Shankar',
-                                style: TextStyle(
-                                  fontSize: 19.sp,
-                                  fontWeight: FontWeight.w800,
-                                  color: isDark ? Colors.white : AppColors.textPrimary,
-                                  letterSpacing: -0.3,
-                                ),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                              SizedBox(height: 2.h),
-                              Text(
-                                user?.email ?? 'engineer@valupro.in',
-                                style: TextStyle(
-                                  fontSize: 13.sp,
-                                  color: isDark ? Colors.grey[400] : AppColors.textMuted,
-                                ),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            ],
-                          ),
+                      SizedBox(height: 2.h),
+                      Text(
+                        user?.email ?? 'engineer@valupro.in',
+                        style: TextStyle(
+                          fontSize: 13.sp,
+                          color: isDark ? Colors.grey[400] : AppColors.textMuted,
                         ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                       ),
                     ],
                   ),

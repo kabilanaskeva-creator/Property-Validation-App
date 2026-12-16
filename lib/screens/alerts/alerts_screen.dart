@@ -58,118 +58,121 @@ class _AlertsScreenState extends State<AlertsScreen> {
           ),
           SizedBox(height: 16.h),
 
-          // Row with Filter Pills and Mark all read button (Wrap prevents overflow on 320px/large font)
-          Wrap(
-            spacing: 8.w,
-            runSpacing: 8.h,
-            alignment: WrapAlignment.spaceBetween,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              // Filter pills: All, Unread
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  GestureDetector(
-                    onTap: () => widget.provider.setAlertFilter('All'),
-                    child: Container(
-                      padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
-                      decoration: BoxDecoration(
-                        color: activeFilter == 'All'
-                            ? (isDark ? AppColors.darkCard : Colors.white)
-                            : Colors.transparent,
-                        borderRadius: BorderRadius.circular(10.r),
-                        border: Border.all(
+          // Row with Filter Pills and Mark all read button (full-width Wrap preserves right alignment and prevents overflow)
+          SizedBox(
+            width: double.infinity,
+            child: Wrap(
+              spacing: 8.w,
+              runSpacing: 8.h,
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                // Filter pills: All, Unread
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    GestureDetector(
+                      onTap: () => widget.provider.setAlertFilter('All'),
+                      child: Container(
+                        padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
+                        decoration: BoxDecoration(
                           color: activeFilter == 'All'
-                              ? (isDark ? AppColors.accent : const Color(0xFFD1D5DB))
+                              ? (isDark ? AppColors.darkCard : Colors.white)
                               : Colors.transparent,
+                          borderRadius: BorderRadius.circular(10.r),
+                          border: Border.all(
+                            color: activeFilter == 'All'
+                                ? (isDark ? AppColors.accent : const Color(0xFFD1D5DB))
+                                : Colors.transparent,
+                          ),
+                          boxShadow: activeFilter == 'All' && !isDark
+                              ? const [
+                                  BoxShadow(
+                                    color: Color.fromRGBO(0, 0, 0, 0.04),
+                                    blurRadius: 4,
+                                    offset: Offset(0, 1),
+                                  )
+                                ]
+                              : [],
                         ),
-                        boxShadow: activeFilter == 'All' && !isDark
-                            ? const [
-                                BoxShadow(
-                                  color: Color.fromRGBO(0, 0, 0, 0.04),
-                                  blurRadius: 4,
-                                  offset: Offset(0, 1),
-                                )
-                              ]
-                            : [],
-                      ),
-                      child: Text(
-                        'All',
-                        style: TextStyle(
-                          fontSize: 14.sp,
-                          fontWeight: activeFilter == 'All' ? FontWeight.w700 : FontWeight.w500,
-                          color: activeFilter == 'All'
-                              ? (isDark ? Colors.white : AppColors.textPrimary)
-                              : (isDark ? Colors.grey[400] : AppColors.textMuted),
+                        child: Text(
+                          'All',
+                          style: TextStyle(
+                            fontSize: 14.sp,
+                            fontWeight: activeFilter == 'All' ? FontWeight.w700 : FontWeight.w500,
+                            color: activeFilter == 'All'
+                                ? (isDark ? Colors.white : AppColors.textPrimary)
+                                : (isDark ? Colors.grey[400] : AppColors.textMuted),
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                  SizedBox(width: 8.w),
-                  GestureDetector(
-                    onTap: () => widget.provider.setAlertFilter('Unread'),
-                    child: Container(
-                      padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
-                      decoration: BoxDecoration(
-                        color: activeFilter == 'Unread'
-                            ? (isDark ? AppColors.darkCard : Colors.white)
-                            : Colors.transparent,
-                        borderRadius: BorderRadius.circular(10.r),
-                        border: Border.all(
+                    SizedBox(width: 8.w),
+                    GestureDetector(
+                      onTap: () => widget.provider.setAlertFilter('Unread'),
+                      child: Container(
+                        padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
+                        decoration: BoxDecoration(
                           color: activeFilter == 'Unread'
-                              ? (isDark ? AppColors.accent : const Color(0xFFD1D5DB))
+                              ? (isDark ? AppColors.darkCard : Colors.white)
                               : Colors.transparent,
+                          borderRadius: BorderRadius.circular(10.r),
+                          border: Border.all(
+                            color: activeFilter == 'Unread'
+                                ? (isDark ? AppColors.accent : const Color(0xFFD1D5DB))
+                                : Colors.transparent,
+                          ),
+                          boxShadow: activeFilter == 'Unread' && !isDark
+                              ? const [
+                                  BoxShadow(
+                                    color: Color.fromRGBO(0, 0, 0, 0.04),
+                                    blurRadius: 4,
+                                    offset: Offset(0, 1),
+                                  )
+                                ]
+                              : [],
                         ),
-                        boxShadow: activeFilter == 'Unread' && !isDark
-                            ? const [
-                                BoxShadow(
-                                  color: Color.fromRGBO(0, 0, 0, 0.04),
-                                  blurRadius: 4,
-                                  offset: Offset(0, 1),
-                                )
-                              ]
-                            : [],
-                      ),
-                      child: Text(
-                        'Unread',
-                        style: TextStyle(
-                          fontSize: 14.sp,
-                          fontWeight: activeFilter == 'Unread' ? FontWeight.w700 : FontWeight.w500,
-                          color: activeFilter == 'Unread'
-                              ? (isDark ? Colors.white : AppColors.textPrimary)
-                              : (isDark ? Colors.grey[400] : AppColors.textMuted),
+                        child: Text(
+                          'Unread',
+                          style: TextStyle(
+                            fontSize: 14.sp,
+                            fontWeight: activeFilter == 'Unread' ? FontWeight.w700 : FontWeight.w500,
+                            color: activeFilter == 'Unread'
+                                ? (isDark ? Colors.white : AppColors.textPrimary)
+                                : (isDark ? Colors.grey[400] : AppColors.textMuted),
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                ],
-              ),
+                  ],
+                ),
 
-              // Action button: Mark all read
-              OutlinedButton(
-                onPressed: () {
-                  widget.provider.markAllAlertsRead();
-                },
-                style: OutlinedButton.styleFrom(
-                  backgroundColor: isDark ? AppColors.darkCard : Colors.white,
-                  side: BorderSide(
-                    color: isDark ? const Color.fromRGBO(255, 255, 255, 0.1) : const Color(0xFFD1D5DB),
+                // Action button: Mark all read
+                OutlinedButton(
+                  onPressed: () {
+                    widget.provider.markAllAlertsRead();
+                  },
+                  style: OutlinedButton.styleFrom(
+                    backgroundColor: isDark ? AppColors.darkCard : Colors.white,
+                    side: BorderSide(
+                      color: isDark ? const Color.fromRGBO(255, 255, 255, 0.1) : const Color(0xFFD1D5DB),
+                    ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(10.r),
+                    ),
+                    padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 8.h),
                   ),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(10.r),
+                  child: Text(
+                    'Mark all read',
+                    style: TextStyle(
+                      fontSize: 13.sp,
+                      fontWeight: FontWeight.w600,
+                      color: isDark ? Colors.white : AppColors.textPrimary,
+                    ),
                   ),
-                  padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 8.h),
                 ),
-                child: Text(
-                  'Mark all read',
-                  style: TextStyle(
-                    fontSize: 13.sp,
-                    fontWeight: FontWeight.w600,
-                    color: isDark ? Colors.white : AppColors.textPrimary,
-                  ),
-                ),
-              ),
-            ],
+              ],
+            ),
           ),
           SizedBox(height: 16.h),
 
