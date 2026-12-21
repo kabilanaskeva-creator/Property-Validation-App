@@ -11,12 +11,20 @@ import '../../app/theme/app_colors.dart';
 import '../../core/utils/date_formatter.dart';
 import '../../models/employee_model.dart';
 import '../../providers/employee_provider.dart';
+import '../../services/voice_recorder_service.dart';
+import '../../widgets/whatsapp_voice_recorder.dart';
 
 class EmployeeDetailScreen extends StatefulWidget {
   final EmployeeModel task;
   final EmployeeProvider? provider;
+  final VoiceRecorderService? voiceRecorderService;
 
-  const EmployeeDetailScreen({super.key, required this.task, this.provider});
+  const EmployeeDetailScreen({
+    super.key,
+    required this.task,
+    this.provider,
+    this.voiceRecorderService,
+  });
 
   @override
   State<EmployeeDetailScreen> createState() => _EmployeeDetailScreenState();
@@ -123,7 +131,8 @@ class _InspectionPhotoSlot {
 class _EvidenceItem {
   final String id;
   final String name;
-  final String type; // 'Photo', 'Video', 'Audio', 'Document'
+  // 'Photo', 'Video', 'Audio', 'Property Document', 'Supporting Document' (legacy 'Document')
+  final String type;
   final String size;
   final String time;
   final String? filePath;
@@ -702,9 +711,33 @@ class _EmployeeDetailScreenState extends State<EmployeeDetailScreen> {
       TextEditingController();
 
   // ---------------------------------------------------------------------------
-  // Evidence Upload State (Replacing old photos)
+  // Evidence Upload & Voice Note State
   // ---------------------------------------------------------------------------
+  static const String _propertyDocType = 'Property Document';
+  static const String _supportingDocType = 'Supporting Document';
+
   final List<_EvidenceItem> _evidenceList = [];
+  final List<VoiceNoteAttachment> _voiceNotes = [];
+
+  bool _isPropertyDocumentType(String type) =>
+      type == _propertyDocType || type == 'Document';
+
+  bool _isSupportingDocumentType(String type) => type == _supportingDocType;
+
+  bool _isDocumentType(String type) =>
+      _isPropertyDocumentType(type) || _isSupportingDocumentType(type);
+
+  bool _isImagePath(String? path) {
+    if (path == null) return false;
+    final lower = path.toLowerCase();
+    return lower.endsWith('.jpg') ||
+        lower.endsWith('.jpeg') ||
+        lower.endsWith('.png') ||
+        lower.endsWith('.webp') ||
+        lower.endsWith('.gif') ||
+        lower.endsWith('.bmp') ||
+        lower.endsWith('.heic');
+  }
 
   @override
   void initState() {
@@ -841,6 +874,20 @@ class _EmployeeDetailScreenState extends State<EmployeeDetailScreen> {
               'size': item.size,
               'time': item.time,
               'filePath': item.filePath,
+            },
+          )
+          .toList(),
+      'voiceNotes': _voiceNotes
+          .map(
+            (note) => <String, Object?>{
+              'id': note.id,
+              'title': note.title,
+              'fileName': note.fileName,
+              'filePath': note.filePath,
+              'sizeLabel': note.sizeLabel,
+              'durationMs': note.durationMs,
+              'recordedAt': note.recordedAt,
+              'noiseSuppressed': note.noiseSuppressed,
             },
           )
           .toList(),
@@ -1048,6 +1095,23 @@ class _EmployeeDetailScreenState extends State<EmployeeDetailScreen> {
             size: _draftString(item, 'size'),
             time: _draftString(item, 'time'),
             filePath: _draftNullableString(item, 'filePath'),
+          ),
+        ),
+      );
+
+    _voiceNotes
+      ..clear()
+      ..addAll(
+        _draftMaps(draft['voiceNotes']).map(
+          (note) => VoiceNoteAttachment(
+            id: _draftString(note, 'id'),
+            title: _draftString(note, 'title', 'Voice Recording'),
+            fileName: _draftString(note, 'fileName', 'voice_note.m4a'),
+            filePath: _draftNullableString(note, 'filePath'),
+            sizeLabel: _draftString(note, 'sizeLabel', '0 KB'),
+            durationMs: (note['durationMs'] as num?)?.toInt() ?? 0,
+            recordedAt: _draftString(note, 'recordedAt'),
+            noiseSuppressed: note['noiseSuppressed'] != false,
           ),
         ),
       );
@@ -1408,18 +1472,34 @@ class _EmployeeDetailScreenState extends State<EmployeeDetailScreen> {
   }) async {
     final bytes = knownBytes ?? await File(path).length();
     final sizeLabel = _formatFileSize(bytes);
+    final id = DateTime.now().microsecondsSinceEpoch.toString();
+    final clock = _currentClockTime();
     if (!mounted) return;
     setState(() {
       _evidenceList.add(
         _EvidenceItem(
-          id: DateTime.now().microsecondsSinceEpoch.toString(),
+          id: id,
           name: name,
           type: type,
           size: sizeLabel,
-          time: _currentClockTime(),
+          time: clock,
           filePath: path,
         ),
       );
+      if (type == 'Audio') {
+        _voiceNotes.add(
+          VoiceNoteAttachment(
+            id: id,
+            title: name,
+            fileName: name,
+            filePath: path,
+            sizeLabel: sizeLabel,
+            durationMs: 0,
+            recordedAt: clock,
+            noiseSuppressed: false,
+          ),
+        );
+      }
     });
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
@@ -1428,6 +1508,29 @@ class _EmployeeDetailScreenState extends State<EmployeeDetailScreen> {
         behavior: SnackBarBehavior.floating,
       ),
     );
+  }
+
+  void _onVoiceRecorded(VoiceNoteAttachment note) {
+    setState(() {
+      _voiceNotes.add(note);
+      _evidenceList.add(
+        _EvidenceItem(
+          id: note.id,
+          name: '${note.title} (${note.fileName})',
+          type: 'Audio',
+          size: note.sizeLabel,
+          time: note.recordedAt,
+          filePath: note.filePath,
+        ),
+      );
+    });
+  }
+
+  void _onDeleteVoiceNote(String id) {
+    setState(() {
+      _voiceNotes.removeWhere((n) => n.id == id);
+      _evidenceList.removeWhere((e) => e.id == id);
+    });
   }
 
   Future<void> _recordVideo() async {
@@ -1503,7 +1606,7 @@ class _EmployeeDetailScreenState extends State<EmployeeDetailScreen> {
     }
   }
 
-  Future<void> _pickDocumentFile() async {
+  Future<void> _pickDocumentFile({String category = _propertyDocType}) async {
     try {
       final result = await _mediaChannel.invokeMapMethod<String, dynamic>(
         'pickFile',
@@ -1518,16 +1621,154 @@ class _EmployeeDetailScreenState extends State<EmployeeDetailScreen> {
         },
       );
       if (result != null && result['path'] != null) {
+        final fallbackName = _isSupportingDocumentType(category)
+            ? 'supporting_document'
+            : 'property_document';
         await _addPickedMediaFile(
           path: result['path'].toString(),
-          name: (result['name'] ?? 'document').toString(),
-          type: 'Document',
+          name: (result['name'] ?? fallbackName).toString(),
+          type: category,
           knownBytes: (result['size'] as num?)?.toInt(),
         );
       }
     } catch (_) {
-      await _pickGalleryImage();
+      await _pickDocumentFromImageSource(
+        source: ImageSource.gallery,
+        category: category,
+      );
     }
+  }
+
+  Future<void> _pickDocumentFromImageSource({
+    required ImageSource source,
+    required String category,
+  }) async {
+    try {
+      final XFile? image = await _picker.pickImage(
+        source: source,
+        imageQuality: 85,
+      );
+      if (image != null) {
+        await _addPickedMediaFile(
+          path: image.path,
+          name: image.name,
+          type: category,
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Document selection error: $e')),
+        );
+      }
+    }
+  }
+
+  void _showDocumentUploadSheet({required String category}) {
+    final isSupporting = _isSupportingDocumentType(category);
+    final accentColor =
+        isSupporting ? const Color(0xFF0D9488) : const Color(0xFF1E40AF);
+    final title = isSupporting
+        ? 'Upload Supporting Documents'
+        : 'Upload Property Documents';
+    final subtitle = isSupporting
+        ? 'ID proof, NOC, utility bills, comparable & other files'
+        : 'Sale deed, EC, Patta, tax receipt, approval plan or diagram';
+
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20.r)),
+      ),
+      builder: (ctx) => SafeArea(
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxHeight: 0.75.sh),
+          child: SingleChildScrollView(
+            padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 18.h),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: TextStyle(fontSize: 17.sp, fontWeight: FontWeight.bold),
+                ),
+                SizedBox(height: 4.h),
+                Text(
+                  subtitle,
+                  style: TextStyle(fontSize: 12.sp, color: Colors.grey),
+                ),
+                SizedBox(height: 14.h),
+                ListTile(
+                  leading: Icon(
+                    Icons.upload_file_rounded,
+                    color: accentColor,
+                    size: 22.sp,
+                  ),
+                  title: Text(
+                    'Choose PDF, Word or File',
+                    style: TextStyle(fontSize: 14.sp),
+                  ),
+                  subtitle: Text(
+                    'Browse PDF, DOC, DOCX or image files on device',
+                    style: TextStyle(fontSize: 11.sp),
+                  ),
+                  onTap: () {
+                    Navigator.of(ctx).pop();
+                    _pickDocumentFile(category: category);
+                  },
+                ),
+                ListTile(
+                  leading: Icon(
+                    Icons.document_scanner_outlined,
+                    color: const Color(0xFF1E40AF),
+                    size: 22.sp,
+                  ),
+                  title: Text(
+                    'Capture Document Photo (Camera)',
+                    style: TextStyle(fontSize: 14.sp),
+                  ),
+                  subtitle: Text(
+                    'Take a clear photo of physical document pages',
+                    style: TextStyle(fontSize: 11.sp),
+                  ),
+                  onTap: () {
+                    Navigator.of(ctx).pop();
+                    _pickDocumentFromImageSource(
+                      source: ImageSource.camera,
+                      category: category,
+                    );
+                  },
+                ),
+                ListTile(
+                  leading: Icon(
+                    Icons.photo_library_outlined,
+                    color: const Color(0xFF0D9488),
+                    size: 22.sp,
+                  ),
+                  title: Text(
+                    'Pick Scanned Image from Gallery',
+                    style: TextStyle(fontSize: 14.sp),
+                  ),
+                  subtitle: Text(
+                    'Attach scanned document image from gallery',
+                    style: TextStyle(fontSize: 11.sp),
+                  ),
+                  onTap: () {
+                    Navigator.of(ctx).pop();
+                    _pickDocumentFromImageSource(
+                      source: ImageSource.gallery,
+                      category: category,
+                    );
+                  },
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
   }
 
   // ---------------------------------------------------------------------------
@@ -2001,6 +2242,10 @@ class _EmployeeDetailScreenState extends State<EmployeeDetailScreen> {
   void _showMediaInfoDialog(_EvidenceItem item) {
     final isVideo = item.type == 'Video';
     final isAudio = item.type == 'Audio';
+    final isSupportingDoc = _isSupportingDocumentType(item.type);
+    final iconColor = isSupportingDoc
+        ? const Color(0xFF0D9488)
+        : const Color(0xFF1E40AF);
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -2013,8 +2258,10 @@ class _EmployeeDetailScreenState extends State<EmployeeDetailScreen> {
                   ? Icons.videocam_rounded
                   : (isAudio
                         ? Icons.audiotrack_rounded
-                        : Icons.description_rounded),
-              color: const Color(0xFF1E40AF),
+                        : (isSupportingDoc
+                              ? Icons.folder_shared_rounded
+                              : Icons.description_rounded)),
+              color: iconColor,
               size: 22.sp,
             ),
             SizedBox(width: 10.w),
@@ -2203,17 +2450,39 @@ class _EmployeeDetailScreenState extends State<EmployeeDetailScreen> {
                 ListTile(
                   leading: Icon(
                     Icons.description_outlined,
-                    color: const Color(0xFFF59E0B),
+                    color: const Color(0xFF1E40AF),
                     size: 22.sp,
                   ),
-                  title: Text('Upload Property Document / Diagram', style: TextStyle(fontSize: 14.sp)),
+                  title: Text(
+                    'Upload Property Document',
+                    style: TextStyle(fontSize: 14.sp),
+                  ),
                   subtitle: Text(
-                    'Select PDF, document or diagram image',
+                    'Sale deed, EC, Patta, tax receipt or approval plan',
                     style: TextStyle(fontSize: 11.sp),
                   ),
                   onTap: () {
                     Navigator.of(ctx).pop();
-                    _pickDocumentFile();
+                    _pickDocumentFile(category: _propertyDocType);
+                  },
+                ),
+                ListTile(
+                  leading: Icon(
+                    Icons.folder_shared_outlined,
+                    color: const Color(0xFF0D9488),
+                    size: 22.sp,
+                  ),
+                  title: Text(
+                    'Upload Supporting Document',
+                    style: TextStyle(fontSize: 14.sp),
+                  ),
+                  subtitle: Text(
+                    'ID proof, NOC, utility bills or supporting files',
+                    style: TextStyle(fontSize: 11.sp),
+                  ),
+                  onTap: () {
+                    Navigator.of(ctx).pop();
+                    _pickDocumentFile(category: _supportingDocType);
                   },
                 ),
               ],
@@ -3533,6 +3802,50 @@ class _EmployeeDetailScreenState extends State<EmployeeDetailScreen> {
                             ),
                             child: Column(
                               children: [
+                                // WhatsApp-style Noise-Suppressed Voice Recording Field
+                                WhatsAppVoiceRecorderField(
+                                  voiceNotes: _voiceNotes,
+                                  isLocked: _isFormLocked,
+                                  isDark: isDark,
+                                  recorderService: widget.voiceRecorderService,
+                                  onVoiceRecorded: _onVoiceRecorded,
+                                  onDeleteVoiceNote: _onDeleteVoiceNote,
+                                  onPickExistingAudio: _isFormLocked
+                                      ? null
+                                      : _pickAudioFile,
+                                ),
+                                SizedBox(height: 12.h),
+
+                                // Separate Category Upload 1: Property Documents
+                                _buildDocumentCategoryUploadCard(
+                                  title: 'Property Documents',
+                                  subtitle:
+                                      'Sale deed, EC, Patta, tax receipt & approval plan',
+                                  icon: Icons.description_outlined,
+                                  accentColor: const Color(0xFF1E40AF),
+                                  category: _propertyDocType,
+                                  items: _evidenceList
+                                      .where((e) => _isPropertyDocumentType(e.type))
+                                      .toList(),
+                                  isDark: isDark,
+                                ),
+                                SizedBox(height: 10.h),
+
+                                // Separate Category Upload 2: Supporting Documents
+                                _buildDocumentCategoryUploadCard(
+                                  title: 'Supporting Documents',
+                                  subtitle:
+                                      'ID proof, NOC, utility bills & reference files',
+                                  icon: Icons.folder_shared_outlined,
+                                  accentColor: const Color(0xFF0D9488),
+                                  category: _supportingDocType,
+                                  items: _evidenceList
+                                      .where((e) => _isSupportingDocumentType(e.type))
+                                      .toList(),
+                                  isDark: isDark,
+                                ),
+                                SizedBox(height: 12.h),
+
                                 // Upload Evidence Dotted Card
                                 InkWell(
                                   borderRadius: BorderRadius.circular(12.r),
@@ -3652,12 +3965,12 @@ class _EmployeeDetailScreenState extends State<EmployeeDetailScreen> {
                                       ),
                                       SizedBox(width: 6.w),
                                       _buildEvidenceChip(
-                                        'Property Documents: ${_evidenceList.where((e) => e.type == 'Document').length}',
+                                        'Property Documents: ${_evidenceList.where((e) => _isPropertyDocumentType(e.type)).length}',
                                         isDark,
                                       ),
                                       SizedBox(width: 6.w),
                                       _buildEvidenceChip(
-                                        'Supporting Documents: 0',
+                                        'Supporting Documents: ${_evidenceList.where((e) => _isSupportingDocumentType(e.type)).length}',
                                         isDark,
                                       ),
                                     ],
@@ -3665,112 +3978,12 @@ class _EmployeeDetailScreenState extends State<EmployeeDetailScreen> {
                                 ),
                                 SizedBox(height: 12.h),
 
-                                // Uploaded Evidence List Items with real thumbnails
-                                if (_evidenceList.isNotEmpty) ...[
-                                  ..._evidenceList.map((item) {
-                                    final hasFile =
-                                        item.filePath != null &&
-                                        File(item.filePath!).existsSync();
-                                    return Container(
-                                      margin: EdgeInsets.only(bottom: 6.h),
-                                      padding: EdgeInsets.symmetric(
-                                        horizontal: 10.w,
-                                        vertical: 8.h,
-                                      ),
-                                      decoration: BoxDecoration(
-                                        color: isDark
-                                            ? const Color(0xFF334155)
-                                            : const Color(0xFFEFF6FF),
-                                        borderRadius: BorderRadius.circular(8.r),
-                                      ),
-                                      child: Row(
-                                        children: [
-                                          if (hasFile && item.type == 'Photo')
-                                            GestureDetector(
-                                              onTap: () =>
-                                                  _showImagePreviewDialog(
-                                                    item.filePath!,
-                                                    item.name,
-                                                  ),
-                                              child: ClipRRect(
-                                                borderRadius:
-                                                    BorderRadius.circular(4.r),
-                                                child: Image.file(
-                                                  File(item.filePath!),
-                                                  width: 32.r,
-                                                  height: 32.r,
-                                                  fit: BoxFit.cover,
-                                                ),
-                                              ),
-                                            )
-                                          else
-                                            Icon(
-                                              item.type == 'Photo'
-                                                  ? Icons.image_outlined
-                                                  : item.type == 'Video'
-                                                  ? Icons.videocam_rounded
-                                                  : item.type == 'Audio'
-                                                  ? Icons.audiotrack_rounded
-                                                  : (item.type == 'Document'
-                                                        ? Icons
-                                                              .description_outlined
-                                                        : Icons.attach_file),
-                                              size: 18.sp,
-                                              color: const Color(0xFF1E40AF),
-                                            ),
-                                          SizedBox(width: 8.w),
-                                          Expanded(
-                                            child: InkWell(
-                                              onTap: hasFile
-                                                  ? () {
-                                                      if (item.type ==
-                                                          'Photo') {
-                                                        _showImagePreviewDialog(
-                                                          item.filePath!,
-                                                          item.name,
-                                                        );
-                                                      } else {
-                                                        _showMediaInfoDialog(
-                                                          item,
-                                                        );
-                                                      }
-                                                    }
-                                                  : null,
-                                              child: Text(
-                                                '${item.name} (${item.size}) · ${item.time}',
-                                                style: TextStyle(
-                                                  fontSize: 10.5.sp,
-                                                  fontWeight: FontWeight.w600,
-                                                  color: const Color(0xFF1E40AF),
-                                                ),
-                                                overflow: TextOverflow.ellipsis,
-                                              ),
-                                            ),
-                                          ),
-                                          IconButton(
-                                            icon: Icon(
-                                              Icons.close_rounded,
-                                              size: 16.sp,
-                                              color: _isFormLocked
-                                                  ? Colors.grey
-                                                  : Colors.red,
-                                            ),
-                                            padding: EdgeInsets.zero,
-                                            constraints: const BoxConstraints(),
-                                            onPressed: _isFormLocked
-                                                ? null
-                                                : () {
-                                                    setState(() {
-                                                      _evidenceList.removeWhere(
-                                                        (e) => e.id == item.id,
-                                                      );
-                                                    });
-                                                  },
-                                          ),
-                                        ],
-                                      ),
-                                    );
-                                  }),
+                                // Uploaded Media Evidence List (Photos, Videos, Audio;
+                                // Property & Supporting Documents appear in their cards above)
+                                if (_evidenceList.any((e) => !_isDocumentType(e.type))) ...[
+                                  ..._evidenceList
+                                      .where((e) => !_isDocumentType(e.type))
+                                      .map((item) => _buildEvidenceRow(item, isDark)),
                                 ],
 
                                 SizedBox(height: 6.h),
@@ -4087,6 +4300,276 @@ class _EmployeeDetailScreenState extends State<EmployeeDetailScreen> {
           ),
         ),
       ],
+    );
+  }
+
+  Widget _buildDocumentCategoryUploadCard({
+    required String title,
+    required String subtitle,
+    required IconData icon,
+    required Color accentColor,
+    required String category,
+    required List<_EvidenceItem> items,
+    required bool isDark,
+  }) {
+    final cardBg = isDark
+        ? const Color(0xFF0F172A)
+        : accentColor.withValues(alpha: 0.04);
+    final borderColor = _isFormLocked
+        ? (isDark ? const Color(0xFF334155) : const Color(0xFFCBD5E1))
+        : accentColor.withValues(alpha: 0.4);
+
+    return Container(
+      width: double.infinity,
+      padding: EdgeInsets.all(12.r),
+      decoration: BoxDecoration(
+        color: cardBg,
+        borderRadius: BorderRadius.circular(12.r),
+        border: Border.all(color: borderColor, width: 1.1),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          InkWell(
+            borderRadius: BorderRadius.circular(8.r),
+            onTap: _isFormLocked
+                ? null
+                : () => _showDocumentUploadSheet(category: category),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                Container(
+                  width: 36.r,
+                  height: 36.r,
+                  decoration: BoxDecoration(
+                    color: _isFormLocked
+                        ? const Color(0xFF94A3B8).withValues(alpha: 0.16)
+                        : accentColor.withValues(alpha: 0.12),
+                    borderRadius: BorderRadius.circular(10.r),
+                  ),
+                  child: Icon(
+                    _isFormLocked ? Icons.lock_outline_rounded : icon,
+                    size: 19.sp,
+                    color:
+                        _isFormLocked ? const Color(0xFF94A3B8) : accentColor,
+                  ),
+                ),
+                SizedBox(width: 10.w),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Wrap(
+                        spacing: 6.w,
+                        runSpacing: 4.h,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          Text(
+                            title,
+                            style: TextStyle(
+                              fontSize: 12.5.sp,
+                              fontWeight: FontWeight.w700,
+                              color: isDark
+                                  ? Colors.white
+                                  : const Color(0xFF1E293B),
+                            ),
+                          ),
+                          Container(
+                            padding: EdgeInsets.symmetric(
+                              horizontal: 7.w,
+                              vertical: 2.h,
+                            ),
+                            decoration: BoxDecoration(
+                              color: items.isNotEmpty
+                                  ? accentColor.withValues(alpha: 0.14)
+                                  : (isDark
+                                        ? const Color(0xFF334155)
+                                        : const Color(0xFFE2E8F0)),
+                              borderRadius: BorderRadius.circular(10.r),
+                            ),
+                            child: Text(
+                              '${items.length}',
+                              style: TextStyle(
+                                fontSize: 10.sp,
+                                fontWeight: FontWeight.w700,
+                                color: items.isNotEmpty
+                                    ? accentColor
+                                    : (isDark
+                                          ? Colors.grey[300]
+                                          : const Color(0xFF475569)),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      SizedBox(height: 2.h),
+                      Text(
+                        subtitle,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 10.5.sp,
+                          color: isDark
+                              ? Colors.grey[400]
+                              : const Color(0xFF64748B),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                SizedBox(width: 8.w),
+                Container(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: 10.w,
+                    vertical: 6.h,
+                  ),
+                  decoration: BoxDecoration(
+                    color: _isFormLocked
+                        ? const Color(0xFFE2E8F0)
+                        : accentColor,
+                    borderRadius: BorderRadius.circular(8.r),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        _isFormLocked
+                            ? Icons.lock_outline_rounded
+                            : Icons.upload_rounded,
+                        size: 14.sp,
+                        color: _isFormLocked
+                            ? const Color(0xFF64748B)
+                            : Colors.white,
+                      ),
+                      SizedBox(width: 4.w),
+                      Text(
+                        _isFormLocked ? 'Locked' : 'Upload',
+                        style: TextStyle(
+                          fontSize: 11.sp,
+                          fontWeight: FontWeight.w600,
+                          color: _isFormLocked
+                              ? const Color(0xFF64748B)
+                              : Colors.white,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+          if (items.isNotEmpty) ...[
+            SizedBox(height: 10.h),
+            ...items.map(
+              (item) => _buildEvidenceRow(
+                item,
+                isDark,
+                accentColor: accentColor,
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _buildEvidenceRow(
+    _EvidenceItem item,
+    bool isDark, {
+    Color accentColor = const Color(0xFF1E40AF),
+  }) {
+    final hasFile = item.filePath != null && File(item.filePath!).existsSync();
+    final showImageThumb =
+        hasFile && (item.type == 'Photo' || _isImagePath(item.filePath));
+    final isSupportingDoc = _isSupportingDocumentType(item.type);
+
+    return Container(
+      margin: EdgeInsets.only(bottom: 6.h),
+      padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 8.h),
+      decoration: BoxDecoration(
+        color: isDark
+            ? const Color(0xFF334155)
+            : accentColor.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(8.r),
+      ),
+      child: Row(
+        children: [
+          if (showImageThumb)
+            GestureDetector(
+              onTap: () => _showImagePreviewDialog(item.filePath!, item.name),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(4.r),
+                child: Image.file(
+                  File(item.filePath!),
+                  width: 32.r,
+                  height: 32.r,
+                  fit: BoxFit.cover,
+                ),
+              ),
+            )
+          else
+            Icon(
+              item.type == 'Photo'
+                  ? Icons.image_outlined
+                  : item.type == 'Video'
+                  ? Icons.videocam_rounded
+                  : item.type == 'Audio'
+                  ? Icons.audiotrack_rounded
+                  : isSupportingDoc
+                  ? Icons.folder_shared_outlined
+                  : (_isPropertyDocumentType(item.type)
+                        ? Icons.description_outlined
+                        : Icons.attach_file),
+              size: 18.sp,
+              color: accentColor,
+            ),
+          SizedBox(width: 8.w),
+          Expanded(
+            child: InkWell(
+              onTap: hasFile
+                  ? () {
+                      if (showImageThumb) {
+                        _showImagePreviewDialog(item.filePath!, item.name);
+                      } else {
+                        _showMediaInfoDialog(item);
+                      }
+                    }
+                  : () => _showMediaInfoDialog(item),
+              child: Text(
+                '${item.name} (${item.size}) · ${item.time}',
+                style: TextStyle(
+                  fontSize: 10.5.sp,
+                  fontWeight: FontWeight.w600,
+                  color: isDark ? Colors.white : accentColor,
+                ),
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+          ),
+          IconButton(
+            icon: Icon(
+              Icons.close_rounded,
+              size: 16.sp,
+              color: _isFormLocked ? Colors.grey : Colors.red,
+            ),
+            padding: EdgeInsets.zero,
+            constraints: BoxConstraints(minWidth: 26.r, minHeight: 26.r),
+            style: IconButton.styleFrom(
+              padding: EdgeInsets.zero,
+              minimumSize: Size(26.r, 26.r),
+              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            ),
+            onPressed: _isFormLocked
+                ? null
+                : () {
+                    setState(() {
+                      _evidenceList.removeWhere((e) => e.id == item.id);
+                      _voiceNotes.removeWhere((n) => n.id == item.id);
+                    });
+                  },
+          ),
+        ],
+      ),
     );
   }
 
