@@ -2,9 +2,18 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../app/routes/app_routes.dart';
 import '../../core/widgets/app_header.dart';
+import '../../providers/auth_provider.dart';
+import '../../providers/employee_provider.dart';
 
 class SplashScreen extends StatefulWidget {
-  const SplashScreen({super.key});
+  final AuthProvider? authProvider;
+  final EmployeeProvider? employeeProvider;
+
+  const SplashScreen({
+    super.key,
+    this.authProvider,
+    this.employeeProvider,
+  });
 
   @override
   State<SplashScreen> createState() => _SplashScreenState();
@@ -14,11 +23,35 @@ class _SplashScreenState extends State<SplashScreen> {
   @override
   void initState() {
     super.initState();
-    Future.delayed(const Duration(seconds: 2), () {
+    _bootstrap();
+  }
+
+  Future<void> _bootstrap() async {
+    final auth = widget.authProvider;
+    if (auth == null) {
+      await Future.delayed(const Duration(seconds: 2));
       if (mounted) {
         Navigator.of(context).pushReplacementNamed(AppRoutes.dashboard);
       }
-    });
+      return;
+    }
+
+    final results = await Future.wait([
+      auth.restoreSession(),
+      Future<void>.delayed(const Duration(milliseconds: 900)),
+    ]);
+    final restored = results[0] as bool;
+    if (!mounted) return;
+    if (restored) {
+      await widget.employeeProvider?.syncAll(
+        currentUserId: auth.currentUser?.id,
+      );
+      if (mounted) {
+        Navigator.of(context).pushReplacementNamed(AppRoutes.dashboard);
+      }
+    } else {
+      Navigator.of(context).pushReplacementNamed(AppRoutes.login);
+    }
   }
 
   @override

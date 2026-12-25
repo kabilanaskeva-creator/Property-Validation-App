@@ -6,12 +6,18 @@ import '../../app/theme/app_colors.dart';
 import '../../core/constants/app_constants.dart';
 import '../../core/widgets/app_header.dart';
 import '../../providers/auth_provider.dart';
+import '../../providers/employee_provider.dart';
 import '../../widgets/custom_button.dart';
 
 class LoginScreen extends StatefulWidget {
   final AuthProvider? authProvider;
+  final EmployeeProvider? employeeProvider;
 
-  const LoginScreen({super.key, this.authProvider});
+  const LoginScreen({
+    super.key,
+    this.authProvider,
+    this.employeeProvider,
+  });
 
   @override
   State<LoginScreen> createState() => _LoginScreenState();
@@ -30,16 +36,48 @@ class _LoginScreenState extends State<LoginScreen> {
     super.dispose();
   }
 
-  void _handleLogin() async {
+  Future<void> _handleLogin() async {
+    final email = _emailController.text.trim();
+    final password = _passwordController.text;
+    if (email.isEmpty || password.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Enter your email address and password.'),
+          backgroundColor: Color(0xFFDC2626),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+      return;
+    }
+
     setState(() => _isLoading = true);
     if (widget.authProvider != null) {
-      await widget.authProvider!.login(
-        _emailController.text.trim(),
-        _passwordController.text,
-      );
-    } else {
-      await Future.delayed(const Duration(milliseconds: 600));
+      final success = await widget.authProvider!.login(email, password);
+      if (!mounted) return;
+      if (success) {
+        await widget.employeeProvider?.syncAll(
+          currentUserId: widget.authProvider!.currentUser?.id,
+        );
+        if (!mounted) return;
+        setState(() => _isLoading = false);
+        Navigator.of(context).pushReplacementNamed(AppRoutes.dashboard);
+      } else {
+        setState(() => _isLoading = false);
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              widget.authProvider!.errorMessage ??
+                  'Sign in failed. Check your credentials.',
+            ),
+            backgroundColor: const Color(0xFFDC2626),
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+      }
+      return;
     }
+
+    await Future.delayed(const Duration(milliseconds: 600));
     if (mounted) {
       setState(() => _isLoading = false);
       Navigator.of(context).pushReplacementNamed(AppRoutes.dashboard);

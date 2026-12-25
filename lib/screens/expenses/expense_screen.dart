@@ -25,20 +25,34 @@ class _ExpenseScreenState extends State<ExpenseScreen> {
   final List<String> _filters = ['All', 'Pending', 'Approved', 'Rejected'];
 
   void _showExpenseRequestModal(BuildContext context) {
+    final messenger = ScaffoldMessenger.of(context);
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
       builder: (ctx) => _ExpenseRequestFormModal(
-        onAddClaim: (claim) {
-          widget.provider.addClaim(claim);
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('Expense request submitted successfully!'),
-              backgroundColor: Color(0xFF2563EB),
-              behavior: SnackBarBehavior.floating,
-            ),
+        onAddClaim: (claim) async {
+          final error = await widget.provider.submitExpenseClaimToBackend(
+            claim: claim,
           );
+          if (!mounted) return;
+          if (error == null) {
+            messenger.showSnackBar(
+              const SnackBar(
+                content: Text('Expense request submitted successfully!'),
+                backgroundColor: Color(0xFF2563EB),
+                behavior: SnackBarBehavior.floating,
+              ),
+            );
+          } else {
+            messenger.showSnackBar(
+              SnackBar(
+                content: Text(error),
+                backgroundColor: const Color(0xFFDC2626),
+                behavior: SnackBarBehavior.floating,
+              ),
+            );
+          }
         },
       ),
     );
@@ -51,6 +65,7 @@ class _ExpenseScreenState extends State<ExpenseScreen> {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final fileName = claim.receiptFileName ?? 'samurai-dark-night-minimal-4k-9t-1366x768.jpg';
     final hasLocalFile = claim.receiptFilePath != null && File(claim.receiptFilePath!).existsSync();
+    final hasRemoteUrl = claim.receiptFileUrl != null && claim.receiptFileUrl!.isNotEmpty;
 
     showDialog(
       context: context,
@@ -190,7 +205,15 @@ class _ExpenseScreenState extends State<ExpenseScreen> {
                                   errorBuilder: (context, error, stackTrace) => _buildSamuraiFallbackProof(),
                                 ),
                               )
-                            : _buildSamuraiFallbackProof(),
+                            : (hasRemoteUrl
+                                  ? InteractiveViewer(
+                                      child: Image.network(
+                                        claim.receiptFileUrl!,
+                                        fit: BoxFit.contain,
+                                        errorBuilder: (context, error, stackTrace) => _buildSamuraiFallbackProof(),
+                                      ),
+                                    )
+                                  : _buildSamuraiFallbackProof()),
                       ),
                     ],
                   ),

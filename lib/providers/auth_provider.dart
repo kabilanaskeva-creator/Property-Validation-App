@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+
+import '../core/network/api_client.dart';
 import '../models/user_model.dart';
 import '../services/auth_service.dart';
 
@@ -6,36 +8,113 @@ class AuthProvider extends ChangeNotifier {
   final AuthService _authService;
   UserModel? _currentUser;
   bool _isAuthenticated = true;
+  bool _hasLiveSession = false;
   bool _isDarkMode = false;
   bool _isLoading = false;
+  String? _errorMessage;
 
   AuthProvider({AuthService? authService})
-      : _authService = authService ?? AuthService() {
+    : _authService = authService ?? AuthService() {
     _currentUser = _authService.getInitialUser();
   }
 
   UserModel? get currentUser => _currentUser;
   bool get isAuthenticated => _isAuthenticated;
+  bool get hasLiveSession => _hasLiveSession;
   bool get isDarkMode => _isDarkMode;
   bool get isLoading => _isLoading;
+  String? get errorMessage => _errorMessage;
+
+  void clearError() {
+    if (_errorMessage != null) {
+      _errorMessage = null;
+      notifyListeners();
+    }
+  }
 
   void toggleDarkMode([bool? value]) {
     _isDarkMode = value ?? !_isDarkMode;
     notifyListeners();
   }
 
+  void updateTaskStats({int? completedTasks, int? openTasks}) {
+    if (_currentUser == null) return;
+    _currentUser = _currentUser!.copyWith(
+      completedTasks: completedTasks,
+      openTasks: openTasks,
+    );
+    notifyListeners();
+  }
+
+  Future<bool> restoreSession() async {
+    _isLoading = true;
+    _errorMessage = null;
+    notifyListeners();
+    try {
+      final user = await _authService.restoreSession();
+      if (user != null) {
+        _currentUser = user;
+        _isAuthenticated = true;
+        _hasLiveSession = true;
+        return true;
+      }
+      _hasLiveSession = false;
+      return false;
+    } finally {
+      _isLoading = false;
+      notifyListeners();
+    }
+  }
+
   Future<bool> login(String email, String password) async {
     _isLoading = true;
+    _errorMessage = null;
     notifyListeners();
 
-    final success = await _authService.login(email, password);
-    if (success) {
-      _currentUser = _authService.getInitialUser();
+    try {
+      final user = await _authService.login(email, password);
+      _currentUser = user;
       _isAuthenticated = true;
+      _hasLiveSession = true;
+      return true;
+    } on ApiException catch (e) {
+      _errorMessage = e.message;
+      _hasLiveSession = false;
+      return false;
+    } catch (e) {
+      _errorMessage = e.toString();
+      _hasLiveSession = false;
+      return false;
+    } finally {
+      _isLoading = false;
+      notifyListeners();
     }
-    _isLoading = false;
+  }
+
+  Future<bool> changePassword({
+    required String currentPassword,
+    required String newPassword,
+  }) async {
+    _isLoading = true;
+    _errorMessage = null;
     notifyListeners();
-    return success;
+    try {
+      final user = await _authService.changePassword(
+        currentPassword: currentPassword,
+        newPassword: newPassword,
+      );
+      _currentUser = user;
+      return true;
+    } on ApiException catch (e) {
+      _errorMessage = e.message;
+      return false;
+    } catch (e) {
+      _errorMessage = e.toString();
+      return false;
+    } finally {
+      _isLoading = false;
+      notifyListeners();
+    }
   }
 
   void updateProfileImage(String? imagePath) {
@@ -47,8 +126,11 @@ class AuthProvider extends ChangeNotifier {
     }
   }
 
-  void logout() {
+  Future<void> logout() async {
     _isAuthenticated = false;
+    _hasLiveSession = false;
+    _errorMessage = null;
     notifyListeners();
+    await _authService.logout();
   }
 }

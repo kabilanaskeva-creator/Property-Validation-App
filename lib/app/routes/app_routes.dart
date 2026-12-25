@@ -34,10 +34,18 @@ class AppRoutes {
   }) {
     switch (settings.name) {
       case splash:
-        return MaterialPageRoute(builder: (_) => const SplashScreen());
+        return MaterialPageRoute(
+          builder: (_) => SplashScreen(
+            authProvider: authProvider,
+            employeeProvider: employeeProvider,
+          ),
+        );
       case login:
         return MaterialPageRoute(
-          builder: (_) => LoginScreen(authProvider: authProvider),
+          builder: (_) => LoginScreen(
+            authProvider: authProvider,
+            employeeProvider: employeeProvider,
+          ),
         );
       case forgotPassword:
         return MaterialPageRoute(builder: (_) => const ForgotPasswordScreen());
@@ -73,7 +81,10 @@ class AppRoutes {
         return MaterialPageRoute(
           builder: (_) => Scaffold(
             appBar: AppBar(title: const Text('Profile')),
-            body: ProfileScreen(authProvider: authProvider),
+            body: ProfileScreen(
+              authProvider: authProvider,
+              employeeProvider: employeeProvider,
+            ),
           ),
         );
       case expenses:

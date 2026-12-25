@@ -38,6 +38,8 @@ dependencies:
   ant_design_flutter: ^0.0.1+5
   ant_icons_plus: ^2.1.0
   flutter_screenutil: ^5.9.3
+  http: ^1.2.2
+  shared_preferences: ^2.3.2
 
 
 dev_dependencies:

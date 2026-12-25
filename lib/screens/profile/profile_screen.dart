@@ -4,18 +4,187 @@ import '../../app/routes/app_routes.dart';
 import '../../app/theme/ant_design_theme.dart';
 import '../../app/theme/app_colors.dart';
 import '../../providers/auth_provider.dart';
+import '../../providers/employee_provider.dart';
 import '../../widgets/profile_avatar.dart';
 import '../../widgets/wave_header.dart';
 
 class ProfileScreen extends StatelessWidget {
   final AuthProvider authProvider;
+  final EmployeeProvider? employeeProvider;
   final VoidCallback? onDarkModeToggle;
 
   const ProfileScreen({
     super.key,
     required this.authProvider,
+    this.employeeProvider,
     this.onDarkModeToggle,
   });
+
+  void _showChangePasswordDialog(BuildContext context) {
+    final currentCtrl = TextEditingController();
+    final newCtrl = TextEditingController();
+    final confirmCtrl = TextEditingController();
+    bool obscureCurrent = true;
+    bool obscureNew = true;
+    String? validationError;
+
+    showDialog(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (context, setDialogState) => AlertDialog(
+          insetPadding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 24.h),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(18.r),
+          ),
+          title: Text(
+            'Change Password',
+            style: TextStyle(fontSize: 17.sp, fontWeight: FontWeight.bold),
+          ),
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                TextField(
+                  controller: currentCtrl,
+                  obscureText: obscureCurrent,
+                  decoration: InputDecoration(
+                    labelText: 'Current password',
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(10.r),
+                    ),
+                    suffixIcon: IconButton(
+                      icon: Icon(
+                        obscureCurrent
+                            ? Icons.visibility_off_outlined
+                            : Icons.visibility_outlined,
+                      ),
+                      onPressed: () => setDialogState(
+                        () => obscureCurrent = !obscureCurrent,
+                      ),
+                    ),
+                  ),
+                ),
+                SizedBox(height: 12.h),
+                TextField(
+                  controller: newCtrl,
+                  obscureText: obscureNew,
+                  decoration: InputDecoration(
+                    labelText: 'New password (min 8 chars)',
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(10.r),
+                    ),
+                    suffixIcon: IconButton(
+                      icon: Icon(
+                        obscureNew
+                            ? Icons.visibility_off_outlined
+                            : Icons.visibility_outlined,
+                      ),
+                      onPressed: () =>
+                          setDialogState(() => obscureNew = !obscureNew),
+                    ),
+                  ),
+                ),
+                SizedBox(height: 12.h),
+                TextField(
+                  controller: confirmCtrl,
+                  obscureText: obscureNew,
+                  decoration: InputDecoration(
+                    labelText: 'Confirm new password',
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(10.r),
+                    ),
+                  ),
+                ),
+                if (validationError != null) ...[
+                  SizedBox(height: 10.h),
+                  Text(
+                    validationError!,
+                    style: TextStyle(
+                      color: AppColors.reworkRed,
+                      fontSize: 12.sp,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(ctx).pop(),
+              child: Text('Cancel', style: TextStyle(fontSize: 13.sp)),
+            ),
+            ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: const Color(0xFF1E40AF),
+                foregroundColor: Colors.white,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(10.r),
+                ),
+              ),
+              onPressed: () async {
+                final cur = currentCtrl.text;
+                final next = newCtrl.text;
+                final conf = confirmCtrl.text;
+                if (cur.isEmpty) {
+                  setDialogState(
+                    () => validationError = 'Enter your current password',
+                  );
+                  return;
+                }
+                if (next.length < 8) {
+                  setDialogState(
+                    () => validationError =
+                        'New password needs at least 8 characters',
+                  );
+                  return;
+                }
+                if (next != conf) {
+                  setDialogState(
+                    () => validationError = 'New passwords do not match',
+                  );
+                  return;
+                }
+
+                if (!authProvider.hasLiveSession) {
+                  Navigator.of(ctx).pop();
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text('Sign in to change password on server.'),
+                    ),
+                  );
+                  return;
+                }
+
+                final messenger = ScaffoldMessenger.of(context);
+                final navigator = Navigator.of(ctx);
+                final ok = await authProvider.changePassword(
+                  currentPassword: cur,
+                  newPassword: next,
+                );
+                if (ok) {
+                  navigator.pop();
+                  messenger.showSnackBar(
+                    const SnackBar(
+                      content: Text('Password changed successfully.'),
+                      backgroundColor: AppColors.completedGreen,
+                      behavior: SnackBarBehavior.floating,
+                    ),
+                  );
+                } else {
+                  setDialogState(
+                    () => validationError =
+                        authProvider.errorMessage ?? 'Password change failed',
+                  );
+                }
+              },
+              child: Text('Update', style: TextStyle(fontSize: 13.sp)),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 
   void _showLogoutDialog(BuildContext context) {
     showDialog(
@@ -200,7 +369,8 @@ class ProfileScreen extends StatelessWidget {
                     children: [
                       _buildStatCard(
                         label: 'Completed',
-                        value: '${user?.completedTasks ?? 5}',
+                        value:
+                            '${employeeProvider != null ? employeeProvider!.completedCount : (user?.completedTasks ?? 5)}',
                         color: AppColors.completedGreen,
                         icon: Icons.task_alt_rounded,
                         isDark: isDark,
@@ -208,7 +378,8 @@ class ProfileScreen extends StatelessWidget {
                       SizedBox(width: 10.w),
                       _buildStatCard(
                         label: 'In Progress',
-                        value: '${user?.openTasks ?? 2}',
+                        value:
+                            '${employeeProvider != null ? (employeeProvider!.newCount + employeeProvider!.acceptedCount + employeeProvider!.inProgressCount + employeeProvider!.reworkCount) : (user?.openTasks ?? 2)}',
                         color: AppColors.newBlue,
                         icon: Icons.pending_actions_rounded,
                         isDark: isDark,
@@ -216,7 +387,8 @@ class ProfileScreen extends StatelessWidget {
                       SizedBox(width: 10.w),
                       _buildStatCard(
                         label: 'Claims Paid',
-                        value: '₹ 1,200',
+                        value:
+                            '₹ ${employeeProvider != null ? employeeProvider!.approvedClaimedAmount : 1200}',
                         color: AppColors.acceptedTeal,
                         icon: Icons.payments_outlined,
                         isDark: isDark,
@@ -351,11 +523,7 @@ class ProfileScreen extends StatelessWidget {
                         _buildSettingsTile(
                           icon: Icons.lock_outline_rounded,
                           title: 'Change Password',
-                          onTap: () {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(content: Text('Password reset link sent to engineer email.')),
-                            );
-                          },
+                          onTap: () => _showChangePasswordDialog(context),
                         ),
                         _buildSettingsTile(
                           icon: Icons.policy_outlined,

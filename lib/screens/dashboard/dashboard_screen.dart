@@ -45,16 +45,18 @@ class _DashboardScreenState extends State<DashboardScreen> {
   void initState() {
     super.initState();
 
-    // Trigger an initial incoming demo push notification after 4 seconds
-    Future.delayed(const Duration(seconds: 4), () {
-      if (mounted) {
-        _triggerPushNotification(
-          title: 'New site assignment',
-          message: 'VAL/2026/0105 — Green Meadows Villa, OMR. Visit on 05 Nov.',
-          fileNo: 'VAL/2026/0103',
-        );
-      }
-    });
+    // Trigger demo push notification only when running offline demo mode
+    if (!widget.employeeProvider.useLiveBackend) {
+      Future.delayed(const Duration(seconds: 4), () {
+        if (mounted && !widget.employeeProvider.useLiveBackend) {
+          _triggerPushNotification(
+            title: 'New site assignment',
+            message: 'VAL/2026/0105 — Green Meadows Villa, OMR. Visit on 05 Nov.',
+            fileNo: 'VAL/2026/0103',
+          );
+        }
+      });
+    }
   }
 
   void _triggerPushNotification({
@@ -167,6 +169,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
               isDarkMode: isDark,
               unreadNotificationCount: unreadAlerts,
               showShadow: _currentIndex != 0 && _currentIndex != 5,
+              subtitle:
+                  '${widget.authProvider.currentUser?.role ?? 'Site Engineer'} · ${widget.authProvider.currentUser?.name ?? 'Ravi Shankar'}',
               initials: widget.authProvider.currentUser?.initials ?? 'RS',
               profileImagePath: widget.authProvider.currentUser?.profileImagePath,
               onMenuTap: () {
@@ -219,6 +223,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   // 5: Profile
                   ProfileScreen(
                     authProvider: widget.authProvider,
+                    employeeProvider: widget.employeeProvider,
                     onDarkModeToggle: () {
                       widget.authProvider.toggleDarkMode();
                       setState(() {});

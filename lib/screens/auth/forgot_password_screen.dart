@@ -64,7 +64,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                   ),
                   SizedBox(height: 8.h),
                   Text(
-                    'Enter the email associated with your site engineer account and we will send password reset instructions.',
+                    'Password resets for Site Engineer accounts are managed by your Admin. Enter your registered email below to check reset instructions.',
                     style: TextStyle(
                       fontSize: 14.sp,
                       color: isDark ? AppColors.darkTextMuted : AppColors.textMuted,
@@ -82,7 +82,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                   SizedBox(height: 20.h),
 
                   CustomButton(
-                    text: 'Send Reset Link',
+                    text: 'Request Admin Reset',
                     isLoading: _isLoading,
                     onPressed: _handleReset,
                   ),
@@ -99,14 +99,14 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                       child: Row(
                         children: [
                           Icon(
-                            Icons.check_circle_outline,
+                            Icons.info_outline_rounded,
                             color: AppColors.completedGreen,
                             size: 20.sp,
                           ),
                           SizedBox(width: 10.w),
                           Expanded(
                             child: Text(
-                              'Reset link sent successfully! Check your inbox.',
+                              'Please contact your Admin to reset the password for ${_emailController.text.trim()} in Users → Reset Password, or change it from Profile once signed in.',
                               style: TextStyle(
                                 color: AppColors.completedGreen,
                                 fontSize: 13.sp,

@@ -312,14 +312,23 @@ class _AlertsScreenState extends State<AlertsScreen> {
                     GestureDetector(
                       onTap: () {
                         widget.provider.markAlertRead(alert.id);
-                        if (alert.relatedFileNo != null) {
+                        if ((alert.assignmentId != null ||
+                                alert.relatedFileNo != null) &&
+                            widget.provider.allTasks.isNotEmpty) {
                           final match = widget.provider.allTasks.firstWhere(
-                            (t) => t.fileNo == alert.relatedFileNo,
+                            (t) =>
+                                (alert.assignmentId != null &&
+                                    t.id == alert.assignmentId) ||
+                                (alert.relatedFileNo != null &&
+                                    t.fileNo == alert.relatedFileNo),
                             orElse: () => widget.provider.allTasks.first,
                           );
                           Navigator.of(context).push(
                             MaterialPageRoute(
-                              builder: (_) => EmployeeDetailScreen(task: match),
+                              builder: (_) => EmployeeDetailScreen(
+                                task: match,
+                                provider: widget.provider,
+                              ),
                             ),
                           );
                         } else {

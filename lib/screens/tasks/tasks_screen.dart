@@ -60,8 +60,13 @@ class _TasksScreenState extends State<TasksScreen> {
     final activeFilter = widget.provider.taskFilter;
     final filteredTasks = widget.provider.filteredTasks;
 
-    return SingleChildScrollView(
-      padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 18.h),
+    return RefreshIndicator(
+      onRefresh: () => widget.provider.useLiveBackend
+          ? widget.provider.syncAll()
+          : Future<void>.value(),
+      child: SingleChildScrollView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 18.h),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -208,6 +213,7 @@ class _TasksScreenState extends State<TasksScreen> {
                   },
                 )),
         ],
+      ),
       ),
     );
   }

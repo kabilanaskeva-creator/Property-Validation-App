@@ -513,11 +513,15 @@ class _EmployeeDetailScreenState extends State<EmployeeDetailScreen> {
   int _currentStage = 0;
   String _status = 'Accepted';
   bool _isDraft = false;
+  bool _isServerLocked = false;
+  bool _isSubmittingOrSaving = false;
   DateTime? _completedAt;
   Timer? _editWindowTimer;
   bool _isAssignmentExpanded = true;
   bool _isDocumentsExpanded = false;
   bool _isGpsExpanded = false;
+  List<RelatedDocumentModel> _relatedDocuments = const [];
+  List<String> _reworkNotes = const [];
 
   Duration get _remainingEditDuration {
     if (_completedAt == null) return Duration.zero;
@@ -527,6 +531,7 @@ class _EmployeeDetailScreenState extends State<EmployeeDetailScreen> {
   }
 
   bool get _isFormLocked {
+    if (_isServerLocked) return true;
     if (_currentStage < 4) return false;
     if (_completedAt == null) return true;
     return _remainingEditDuration == Duration.zero;
@@ -745,22 +750,15 @@ class _EmployeeDetailScreenState extends State<EmployeeDetailScreen> {
     _currentStage = widget.task.currentStage.clamp(0, 4);
     _status = widget.task.status;
     _isDraft = widget.task.isDraft;
+    _isServerLocked = widget.task.isServerLocked;
     _completedAt = widget.task.completedAt;
+    _relatedDocuments = widget.task.relatedDocuments;
+    _reworkNotes = widget.task.reworkNotes;
     if (_currentStage >= 4 && !_isFormLocked) {
       _startEditWindowTimer();
     }
 
-    if (_currentStage >= 2) {
-      _visitStartedTime = '23 Nov 2026, 05:45 PM';
-      _startLocation = '9.939526° N, 78.128819° E';
-    }
-    if (_currentStage >= 3) {
-      _arrivedTime = '23 Nov 2026, 06:12 PM';
-      _arrivalLocation = widget.task.fullAddress.isNotEmpty
-          ? widget.task.fullAddress
-          : widget.task.location;
-      _distanceToProperty = '0.0 km (At site)';
-    }
+    _syncRideMetadata(widget.task);
 
     // Section I Controllers initialization from task data
     _dateTimeController.text = widget.task.date.isNotEmpty
@@ -773,7 +771,7 @@ class _EmployeeDetailScreenState extends State<EmployeeDetailScreen> {
         ? widget.task.customerName
         : 'Prakash Rao';
     _phoneAndAddressController.text =
-        '${widget.task.customerPhone.isNotEmpty ? widget.task.customerPhone : '9876500005'} — 22, Lake View Road, Velachery, Chennai';
+        '${widget.task.customerPhone.isNotEmpty ? widget.task.customerPhone : '9876500005'} — ${widget.task.fullAddress.isNotEmpty ? widget.task.fullAddress : widget.task.location}';
     _personMetController.text = widget.task.customerName.isNotEmpty
         ? '${widget.task.customerName} (Owner)'
         : 'Prakash Rao (Owner)';
@@ -784,6 +782,65 @@ class _EmployeeDetailScreenState extends State<EmployeeDetailScreen> {
     final savedDraft = widget.provider?.inspectionDraftFor(widget.task.id);
     if (savedDraft != null) {
       _restoreInspectionDraft(savedDraft);
+    }
+
+    if (widget.provider?.useLiveBackend == true) {
+      _refreshLiveTaskDetail();
+    }
+  }
+
+  void _syncRideMetadata(EmployeeModel task) {
+    final ride = task.rideInfo;
+    if (ride != null && ride.isNotEmpty) {
+      _visitStartedTime = ride['startedAt']?.toString();
+      final startLoc = ride['startLocation'] ?? ride['visitStartLocation'];
+      if (startLoc is Map && startLoc['lat'] != null) {
+        _startLocation = '${startLoc['lat']}, ${startLoc['lng']}';
+      }
+      _arrivedTime = ride['arrivedAt']?.toString();
+      final arrLoc = ride['arrivalLocation'];
+      if (arrLoc is Map && arrLoc['lat'] != null) {
+        _arrivalLocation = '${arrLoc['lat']}, ${arrLoc['lng']}';
+      } else if (task.fullAddress.isNotEmpty) {
+        _arrivalLocation = task.fullAddress;
+      }
+      final distKm = ride['arrivalDistanceKm'];
+      if (distKm != null) {
+        _distanceToProperty = '$distKm km';
+      }
+      return;
+    }
+
+    if (_currentStage >= 2) {
+      _visitStartedTime = '23 Nov 2026, 05:45 PM';
+      _startLocation = '9.939526° N, 78.128819° E';
+    }
+    if (_currentStage >= 3) {
+      _arrivedTime = '23 Nov 2026, 06:12 PM';
+      _arrivalLocation = task.fullAddress.isNotEmpty
+          ? task.fullAddress
+          : task.location;
+      _distanceToProperty = '0.0 km (At site)';
+    }
+  }
+
+  Future<void> _refreshLiveTaskDetail() async {
+    final updated = await widget.provider?.refreshTaskDetail(widget.task.id);
+    if (!mounted || updated == null) return;
+    setState(() {
+      _relatedDocuments = updated.relatedDocuments;
+      _reworkNotes = updated.reworkNotes;
+      _isServerLocked = updated.isServerLocked;
+      _syncRideMetadata(updated);
+      if (updated.completedAt != null) {
+        _completedAt = updated.completedAt;
+      }
+    });
+    final latestDraft = widget.provider?.inspectionDraftFor(updated.id);
+    if (latestDraft != null && _evidenceList.isEmpty) {
+      setState(() {
+        _restoreInspectionDraft(latestDraft);
+      });
     }
   }
 
@@ -1172,58 +1229,232 @@ class _EmployeeDetailScreenState extends State<EmployeeDetailScreen> {
     super.dispose();
   }
 
+  Map<String, dynamic>? _currentGpsPoint() {
+    final lat = double.tryParse(_gpsLatitudeController.text.trim());
+    final lng = double.tryParse(_gpsLongitudeController.text.trim());
+    if (lat == null || lng == null) return null;
+    if (lat < -90 || lat > 90 || lng < -180 || lng > 180) return null;
+    return {
+      'lat': lat,
+      'lng': lng,
+      'capturedAt': DateTime.now().toUtc().toIso8601String(),
+      'source': 'mobile_app',
+    };
+  }
+
+  Map<String, dynamic> _buildBackendInspectionForm(Map<String, Object?> draft) {
+    return {
+      'siteVisitedBy': _siteVisitedByController.text.trim(),
+      'inspectionDate': _dateTimeController.text.trim(),
+      'bankBranch': _bankBranchController.text.trim(),
+      'loanType': _selectedLoanType,
+      'loanAmount': num.tryParse(_loanAmountController.text.trim()) ??
+          _loanAmountController.text.trim(),
+      'ownerName': _ownerNameController.text.trim(),
+      'ownerPhoneAddress': _phoneAndAddressController.text.trim(),
+      'personMet': _personMetController.text.trim(),
+      'personMetRelation': _relationWithApplicantController.text.trim(),
+      'propertyAddress': _propertyAddressController.text.trim(),
+      'gpsLat': double.tryParse(_gpsLatitudeController.text.trim()),
+      'gpsLong': double.tryParse(_gpsLongitudeController.text.trim()),
+      'surroundings': _selectedSurroundingArea,
+      'roadWidth': num.tryParse(_roadWidthController.text.trim()) ??
+          _roadWidthController.text.trim(),
+      'roadType': _selectedRoadType,
+      'marketRateObserved': num.tryParse(_landRateController.text.trim()) ??
+          _landRateController.text.trim(),
+      'propertyType': _selectedPropertyType,
+      'propertyTypeOther': _propertyTypeIfOthersController.text.trim(),
+      'occupiedBy': _occupancyRows
+          .map(
+            (r) => {
+              'floor': r.floorController.text,
+              'occupant': r.occupiedBy,
+              'tenants': r.detailsController.text,
+            },
+          )
+          .toList(),
+      'rentAmount': num.tryParse(_rentAmountController.text.trim()) ??
+          _rentAmountController.text.trim(),
+      'buildingDetails': _buildingFloorRows
+          .map(
+            (r) => {
+              'floor': r.floorController.text,
+              'roofHeight': r.roofHeightController.text,
+              'flooring': r.flooringController.text,
+              'age': r.yocAgeController.text,
+              'condition': r.buildingCondition,
+              'unitType': r.propertyType,
+              'workStatus': r.workCompleted == 'Others'
+                  ? r.workCompletedController.text
+                  : r.workCompleted,
+              'area': r.areaController.text,
+            },
+          )
+          .toList(),
+      'amenities': _selectedAmenities.toList(),
+      'amenitiesDetails': _amenityDetailsController.text.trim(),
+      'boundaries': _boundaryMeasurementRows
+          .map(
+            (r) => {
+              'direction': r.directionController.text,
+              'measurement': r.measurementController.text,
+              'boundary': r.boundaryController.text,
+            },
+          )
+          .toList(),
+      'plotArea': num.tryParse(_plotAreaController.text.trim()) ??
+          _plotAreaController.text.trim(),
+      'builtUpArea': num.tryParse(_builtUpAreaController.text.trim()) ??
+          _builtUpAreaController.text.trim(),
+      'remarks': _remarksIfAnyController.text.trim(),
+      'observations': _propertyObservationsController.text.trim(),
+      'valuationObservations': _valuationObservationsController.text.trim(),
+      '_appDraft': draft,
+    };
+  }
+
+  List<Map<String, dynamic>> _buildRawAttachments() {
+    final list = <Map<String, dynamic>>[];
+    for (final item in _evidenceList) {
+      list.add({
+        'id': item.id,
+        'name': item.name,
+        'category': item.type,
+        'type': item.type,
+        'sizeLabel': item.size,
+        'time': item.time,
+        if (item.filePath != null) 'filePath': item.filePath,
+      });
+    }
+    for (final slot in _inspectionPhotoSlots) {
+      if (slot.filePath != null && slot.filePath!.isNotEmpty) {
+        final alreadyIncluded = list.any((a) => a['filePath'] == slot.filePath);
+        if (!alreadyIncluded) {
+          list.add({
+            'id': slot.id,
+            'name': slot.fileName ?? slot.title,
+            'category': 'Photo',
+            'type': 'Photo',
+            'slotId': slot.id,
+            'filePath': slot.filePath,
+          });
+        }
+      }
+    }
+    if (_siteLandPlanPath != null && _siteLandPlanPath!.isNotEmpty) {
+      list.add({
+        'id': 'site_land_plan',
+        'name': _siteLandPlanName ?? 'site_land_plan.jpg',
+        'category': 'plan',
+        'type': 'SitePlan',
+        'filePath': _siteLandPlanPath,
+      });
+    }
+    if (_buildingPlanPath != null && _buildingPlanPath!.isNotEmpty) {
+      list.add({
+        'id': 'building_plan',
+        'name': _buildingPlanName ?? 'building_plan.jpg',
+        'category': 'plan',
+        'type': 'BuildingPlan',
+        'filePath': _buildingPlanPath,
+      });
+    }
+    return list;
+  }
+
   // ---------------------------------------------------------------------------
   // Stage Flow Actions
   // ---------------------------------------------------------------------------
-  void _onStageButtonPressed() {
-    if (_currentStage < _stages.length - 1) {
-      if (_currentStage == 3) {
+  Future<void> _onStageButtonPressed() async {
+    if (_currentStage >= _stages.length - 1 || _isSubmittingOrSaving) return;
+
+    if (_currentStage == 3) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Please review the inspection details below and tap "Submit Inspection Report"',
+          ),
+          backgroundColor: Color(0xFF1E40AF),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+      return;
+    }
+
+    final provider = widget.provider;
+    final nextStage = _currentStage + 1;
+    final gps = _currentGpsPoint();
+
+    if (provider != null && provider.useLiveBackend) {
+      setState(() => _isSubmittingOrSaving = true);
+      String? error;
+      if (nextStage == 1) {
+        error = await provider.acceptTaskOnBackend(widget.task.id);
+      } else if (nextStage == 2) {
+        error = await provider.recordVisitStepOnBackend(
+          widget.task.id,
+          step: 'started',
+          location: gps,
+        );
+      } else if (nextStage == 3) {
+        error = await provider.recordVisitStepOnBackend(
+          widget.task.id,
+          step: 'arrived',
+          location: gps,
+        );
+      }
+      if (!mounted) return;
+      setState(() => _isSubmittingOrSaving = false);
+      if (error != null) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text(
-              'Please review the inspection details below and tap "Submit Inspection Report"',
-            ),
-            backgroundColor: Color(0xFF1E40AF),
+          SnackBar(
+            content: Text(error),
+            backgroundColor: Colors.red.shade700,
             behavior: SnackBarBehavior.floating,
           ),
         );
         return;
       }
-
-      setState(() {
-        _currentStage++;
-
-        final now = DateTime.now();
-        final timeStr =
-            '${DateFormatter.format(now)}, ${now.hour.toString().padLeft(2, '0')}:${now.minute.toString().padLeft(2, '0')}';
-
-        if (_currentStage == 1) {
-          _status = 'Accepted';
-        } else if (_currentStage == 2) {
-          _status = 'In Progress';
-          _visitStartedTime = timeStr;
-          _startLocation = '9.939526° N, 78.128819° E (GPS locked)';
-        } else if (_currentStage == 3) {
-          _status = 'In Progress';
-          _arrivedTime = timeStr;
-          _arrivalLocation = widget.task.location;
-          _distanceToProperty = '0.0 km (At Site)';
-        } else if (_currentStage == 4) {
-          _status = 'Completed';
-        }
-      });
-
-      widget.provider?.advanceTaskStage(widget.task.id);
-
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Stage advanced: ${_stages[_currentStage]}'),
-          backgroundColor: AppColors.primary,
-          behavior: SnackBarBehavior.floating,
-          duration: const Duration(seconds: 2),
-        ),
-      );
+    } else {
+      provider?.advanceTaskStage(widget.task.id);
     }
+
+    setState(() {
+      _currentStage = nextStage;
+
+      final now = DateTime.now();
+      final timeStr =
+          '${DateFormatter.format(now)}, ${now.hour.toString().padLeft(2, '0')}:${now.minute.toString().padLeft(2, '0')}';
+
+      if (_currentStage == 1) {
+        _status = 'Accepted';
+      } else if (_currentStage == 2) {
+        _status = 'In Progress';
+        _visitStartedTime = timeStr;
+        _startLocation = gps != null
+            ? '${gps['lat']}, ${gps['lng']}'
+            : '9.939526° N, 78.128819° E (GPS locked)';
+      } else if (_currentStage == 3) {
+        _status = 'In Progress';
+        _arrivedTime = timeStr;
+        _arrivalLocation = gps != null
+            ? '${gps['lat']}, ${gps['lng']}'
+            : widget.task.location;
+        _distanceToProperty = '0.0 km (At Site)';
+      } else if (_currentStage == 4) {
+        _status = 'Completed';
+      }
+    });
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text('Stage advanced: ${_stages[_currentStage]}'),
+        backgroundColor: AppColors.primary,
+        behavior: SnackBarBehavior.floating,
+        duration: const Duration(seconds: 2),
+      ),
+    );
   }
 
   Future<void> _saveInspectionDraft() async {
@@ -1240,8 +1471,28 @@ class _EmployeeDetailScreenState extends State<EmployeeDetailScreen> {
       return;
     }
 
-    provider.saveTaskDraft(widget.task.id, _captureInspectionDraft());
+    final draft = _captureInspectionDraft();
+    setState(() => _isSubmittingOrSaving = true);
+    final error = await provider.saveTaskDraftToBackend(
+      widget.task.id,
+      draft,
+      backendForm: _buildBackendInspectionForm(draft),
+      rawAttachments: _buildRawAttachments(),
+    );
     if (!mounted) return;
+    setState(() => _isSubmittingOrSaving = false);
+
+    if (error != null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(error),
+          backgroundColor: Colors.red.shade700,
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+      return;
+    }
+
     setState(() {
       _isDraft = true;
       _status = 'In Progress';
@@ -1302,18 +1553,63 @@ class _EmployeeDetailScreenState extends State<EmployeeDetailScreen> {
     }
 
     final completedTime = _completedAt ?? DateTime.now();
+    final draft = _captureInspectionDraft();
+    setState(() => _isSubmittingOrSaving = true);
+    final error = await provider.submitInspectionToBackend(
+      widget.task.id,
+      backendForm: _buildBackendInspectionForm(draft),
+      rawAttachments: _buildRawAttachments(),
+      completedAt: completedTime,
+      location: _currentGpsPoint(),
+    );
+    if (!mounted) return;
+    setState(() => _isSubmittingOrSaving = false);
+
+    if (error != null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(error),
+          backgroundColor: Colors.red.shade700,
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+      return;
+    }
+
     setState(() {
       _currentStage = 4;
       _status = 'Completed';
       _isDraft = false;
       _completedAt = completedTime;
     });
-    provider.completeTask(widget.task.id, completedTime);
     Navigator.of(context).pop();
   }
 
-  void _saveCompletedEdits() {
+  Future<void> _saveCompletedEdits() async {
     if (_isFormLocked) return;
+    final provider = widget.provider;
+    if (provider != null && provider.useLiveBackend) {
+      final draft = _captureInspectionDraft();
+      final error = await provider.submitInspectionToBackend(
+        widget.task.id,
+        backendForm: _buildBackendInspectionForm(draft),
+        rawAttachments: _buildRawAttachments(),
+        completedAt: _completedAt ?? DateTime.now(),
+        location: _currentGpsPoint(),
+      );
+      if (!mounted) return;
+      if (error != null) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(error),
+            backgroundColor: Colors.red.shade700,
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+        return;
+      }
+    }
+    if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(
@@ -2881,9 +3177,10 @@ class _EmployeeDetailScreenState extends State<EmployeeDetailScreen> {
             ),
             SizedBox(height: 14.h),
 
-            // Accordion 2: Related documents (2)
+            // Accordion 2: Related documents (live or demo office documents)
             _buildAccordionCard(
-              title: 'Related documents (2)',
+              title:
+                  'Related documents (${(widget.provider?.useLiveBackend == true) ? _relatedDocuments.length : (_relatedDocuments.isNotEmpty ? _relatedDocuments.length : 2)})',
               isExpanded: _isDocumentsExpanded,
               isDark: isDark,
               onToggle: () =>
@@ -2891,21 +3188,77 @@ class _EmployeeDetailScreenState extends State<EmployeeDetailScreen> {
               content: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _buildDocumentItem('sale_deed.pdf', 'ownership', isDark),
-                  SizedBox(height: 10.h),
-                  _buildDocumentItem('patta_chitta.pdf', 'ownership', isDark),
-                  SizedBox(height: 12.h),
-                  Text(
-                    'Document files are held by the office (no server storage in the demo).',
-                    style: TextStyle(
-                      fontSize: 12.sp,
-                      color: isDark ? Colors.grey[500] : AppColors.textMuted,
-                      fontStyle: FontStyle.italic,
+                  if (_relatedDocuments.isNotEmpty)
+                    ..._relatedDocuments.map(
+                      (doc) => Padding(
+                        padding: EdgeInsets.only(bottom: 10.h),
+                        child: _buildDocumentItem(
+                          doc.name,
+                          doc.category,
+                          isDark,
+                        ),
+                      ),
+                    )
+                  else if (widget.provider?.useLiveBackend == true)
+                    Text(
+                      'No office documents attached to this file yet.',
+                      style: TextStyle(
+                        fontSize: 12.sp,
+                        color: isDark ? Colors.grey[400] : AppColors.textMuted,
+                      ),
+                    )
+                  else ...[
+                    _buildDocumentItem('sale_deed.pdf', 'ownership', isDark),
+                    SizedBox(height: 10.h),
+                    _buildDocumentItem('patta_chitta.pdf', 'ownership', isDark),
+                    SizedBox(height: 12.h),
+                    Text(
+                      'Document files are held by the office (no server storage in the demo).',
+                      style: TextStyle(
+                        fontSize: 12.sp,
+                        color: isDark ? Colors.grey[500] : AppColors.textMuted,
+                        fontStyle: FontStyle.italic,
+                      ),
                     ),
-                  ),
+                  ],
                 ],
               ),
             ),
+            if (_reworkNotes.isNotEmpty) ...[
+              SizedBox(height: 14.h),
+              Container(
+                width: double.infinity,
+                padding: EdgeInsets.all(12.r),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFFEF2F2),
+                  borderRadius: BorderRadius.circular(12.r),
+                  border: Border.all(color: const Color(0xFFFCA5A5)),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Site Rework Required',
+                      style: TextStyle(
+                        fontSize: 13.sp,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.reworkRed,
+                      ),
+                    ),
+                    SizedBox(height: 4.h),
+                    ..._reworkNotes.map(
+                      (note) => Text(
+                        '• $note',
+                        style: TextStyle(
+                          fontSize: 12.sp,
+                          color: const Color(0xFF7F1D1D),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
             SizedBox(height: 14.h),
 
             // Accordion 3: GPS & visit log
@@ -5212,6 +5565,7 @@ class _EmployeeDetailScreenState extends State<EmployeeDetailScreen> {
           controller: controller,
           enabled: !_isFormLocked,
           keyboardType: keyboardType,
+          textAlignVertical: TextAlignVertical.center,
           style: TextStyle(
             fontWeight: fontWeight,
             fontSize: 11.5.sp,
@@ -5714,32 +6068,20 @@ class _EmployeeDetailScreenState extends State<EmployeeDetailScreen> {
   Widget _buildBoundaryMeasurementsTable(bool isDark) {
     return _buildStyledTable(
       isDark: isDark,
-      scrollable: false,
+      scrollable: true,
       columnWidths: {
-        0: const FlexColumnWidth(1.2),
-        1: const FlexColumnWidth(1.65),
-        2: const FlexColumnWidth(1.85),
-        3: FixedColumnWidth(46.w),
+        0: FixedColumnWidth(126.w),
+        1: FixedColumnWidth(186.w),
+        2: FixedColumnWidth(210.w),
+        3: FixedColumnWidth(54.w),
       },
       headerCells: [
-        _buildTableHeaderCell(
-          'DIRECTION',
-          padding: EdgeInsets.symmetric(vertical: 12.h, horizontal: 6.w),
-          fontSize: 9.8,
-        ),
-        _buildTableHeaderCell(
-          'MEASUREMENT (FT OR M)',
-          padding: EdgeInsets.symmetric(vertical: 12.h, horizontal: 6.w),
-          fontSize: 9.8,
-        ),
-        _buildTableHeaderCell(
-          'BOUNDARIES / DETAILS',
-          padding: EdgeInsets.symmetric(vertical: 12.h, horizontal: 6.w),
-          fontSize: 9.8,
-        ),
+        _buildTableHeaderCell('DIRECTION'),
+        _buildTableHeaderCell('MEASUREMENT (FT OR M)'),
+        _buildTableHeaderCell('BOUNDARIES / DETAILS'),
         _buildTableHeaderCell(
           '',
-          padding: EdgeInsets.symmetric(vertical: 12.h, horizontal: 2.w),
+          padding: EdgeInsets.symmetric(vertical: 12.h, horizontal: 4.w),
         ),
       ],
       bodyRows: _boundaryMeasurementRows.map((row) {

@@ -281,4 +281,48 @@ void main() {
     );
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets(
+    'Boundary Details & Measurements table keeps single-line headers and unclipped cells',
+    (tester) async {
+      final employeeProvider = EmployeeProvider();
+      addTearDown(employeeProvider.dispose);
+
+      final task = employeeProvider.allTasks.first;
+      employeeProvider.advanceTaskStage(task.id);
+      employeeProvider.advanceTaskStage(task.id);
+      final stage3Task = employeeProvider.allTasks.firstWhere(
+        (t) => t.id == task.id,
+      );
+
+      await pumpResponsiveWidget(
+        tester,
+        size: const Size(320, 568),
+        child: EmployeeDetailScreen(
+          task: stage3Task,
+          provider: employeeProvider,
+        ),
+      );
+
+      final boundaryHeader = find.text('DIRECTION');
+      await tester.ensureVisible(boundaryHeader);
+      await tester.pump(const Duration(milliseconds: 500));
+
+      expect(boundaryHeader, findsOneWidget);
+      expect(find.text('MEASUREMENT (FT OR M)'), findsOneWidget);
+      expect(find.text('BOUNDARIES / DETAILS'), findsOneWidget);
+
+      // Verify DIRECTION header stays on a single line and North input isn't squeezed
+      final directionSize = tester.getSize(boundaryHeader);
+      expect(directionSize.height, lessThan(22.0));
+      final northFieldSize = tester.getSize(
+        find.ancestor(
+          of: find.text('North'),
+          matching: find.byType(TextField),
+        ),
+      );
+      expect(northFieldSize.width, greaterThanOrEqualTo(80.0));
+      expect(tester.takeException(), isNull);
+    },
+  );
 }
