@@ -12,9 +12,9 @@ class ApiConstants {
       return _envBaseUrl.replaceFirst(RegExp(r'/+$'), '');
     }
     if (!kIsWeb && Platform.isAndroid) {
-      return 'http://10.0.2.2:5000/api/v1';
+      return 'http://192.168.1.38:2030/api/v1';
     }
-    return 'http://127.0.0.1:5000/api/v1';
+    return 'http://127.0.0.1:2030/api/v1';
   }
 
   /// Origin (scheme + host + port) used to resolve relative `/api/v1/documents/file/...` URLs.
@@ -26,7 +26,8 @@ class ApiConstants {
         : '${uri.scheme}://${uri.host}';
   }
 
-  static const Duration timeout = Duration(seconds: 30);
+  static const Duration timeout = Duration(seconds: 15);
+  static const Duration uploadTimeout = Duration(seconds: 60);
 
   // Auth
   static const String healthEndpoint = '/health';

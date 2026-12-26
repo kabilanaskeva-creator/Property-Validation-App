@@ -3,7 +3,9 @@ import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../app/routes/app_routes.dart';
 import '../../app/theme/app_colors.dart';
+import '../../core/constants/api_constants.dart';
 import '../../core/constants/app_constants.dart';
+import '../../core/network/api_client.dart';
 import '../../core/widgets/app_header.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/employee_provider.dart';
@@ -96,16 +98,139 @@ class _LoginScreenState extends State<LoginScreen> {
         ),
         content: SingleChildScrollView(
           child: Text(
-            'Need help signing in?\n\nEmail: support@valupro.in\nPhone: +91 98400 11003',
+            'Need help signing in?\n\nEmail: support@valupro.in\nPhone: +91 98400 11003\n\nServer: ${ApiClient.instance.baseUrl}',
             style: TextStyle(fontSize: 14.sp, height: 1.5),
           ),
         ),
         actions: [
           TextButton(
+            onPressed: () {
+              Navigator.of(ctx).pop();
+              _showServerConfigDialog();
+            },
+            child: Text('Server URL', style: TextStyle(fontSize: 13.5.sp)),
+          ),
+          TextButton(
             onPressed: () => Navigator.of(ctx).pop(),
             child: Text('Close', style: TextStyle(fontSize: 13.5.sp)),
           ),
         ],
+      ),
+    );
+  }
+
+  void _showServerConfigDialog() {
+    final controller = TextEditingController(text: ApiClient.instance.baseUrl);
+    String? statusMessage;
+    bool statusOk = false;
+    bool testing = false;
+
+    showDialog<void>(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (context, setDialogState) => AlertDialog(
+          insetPadding: EdgeInsets.symmetric(horizontal: 18.w, vertical: 24.h),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16.r)),
+          title: Text(
+            'Backend Server URL',
+            style: TextStyle(fontSize: 17.sp, fontWeight: FontWeight.w700),
+          ),
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                TextField(
+                  controller: controller,
+                  keyboardType: TextInputType.url,
+                  style: TextStyle(fontSize: 13.sp),
+                  decoration: InputDecoration(
+                    labelText: 'API Base URL (/api/v1)',
+                    hintText: 'http://192.168.1.38:2030/api/v1',
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(10.r),
+                    ),
+                  ),
+                ),
+                SizedBox(height: 10.h),
+                Wrap(
+                  spacing: 6.w,
+                  runSpacing: 6.h,
+                  children: [
+                    ActionChip(
+                      label: Text('LAN IP', style: TextStyle(fontSize: 11.sp)),
+                      onPressed: () => controller.text =
+                          'http://192.168.1.38:2030/api/v1',
+                    ),
+                    ActionChip(
+                      label: Text('USB Local', style: TextStyle(fontSize: 11.sp)),
+                      onPressed: () => controller.text =
+                          'http://127.0.0.1:2030/api/v1',
+                    ),
+                    ActionChip(
+                      label: Text('Emulator', style: TextStyle(fontSize: 11.sp)),
+                      onPressed: () => controller.text =
+                          'http://10.0.2.2:2030/api/v1',
+                    ),
+                  ],
+                ),
+                if (statusMessage != null) ...[
+                  SizedBox(height: 10.h),
+                  Text(
+                    statusMessage!,
+                    style: TextStyle(
+                      fontSize: 12.sp,
+                      fontWeight: FontWeight.w600,
+                      color: statusOk ? AppColors.completedGreen : AppColors.reworkRed,
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: testing
+                  ? null
+                  : () async {
+                      setDialogState(() => testing = true);
+                      final ok = await ApiClient.instance.testHealth(
+                        controller.text.trim(),
+                      );
+                      setDialogState(() {
+                        testing = false;
+                        statusOk = ok;
+                        statusMessage = ok
+                            ? '✓ Connected to backend server'
+                            : '✕ Could not reach server at that URL';
+                      });
+                    },
+              child: Text(
+                testing ? 'Testing...' : 'Test',
+                style: TextStyle(fontSize: 13.sp),
+              ),
+            ),
+            TextButton(
+              onPressed: () async {
+                await ApiClient.instance.setCustomBaseUrl(null);
+                controller.text = ApiConstants.baseUrl;
+                if (ctx.mounted) Navigator.of(ctx).pop();
+              },
+              child: Text('Reset', style: TextStyle(fontSize: 13.sp)),
+            ),
+            ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: const Color(0xFF1D4ED8),
+                foregroundColor: Colors.white,
+              ),
+              onPressed: () async {
+                await ApiClient.instance.setCustomBaseUrl(controller.text);
+                if (ctx.mounted) Navigator.of(ctx).pop();
+              },
+              child: Text('Save', style: TextStyle(fontSize: 13.sp)),
+            ),
+          ],
+        ),
       ),
     );
   }

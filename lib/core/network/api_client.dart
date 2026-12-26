@@ -35,6 +35,8 @@ abstract class TokenStore {
   Future<void> setRefreshCookie(String? cookie);
   Future<String?> getUserJson();
   Future<void> setUserJson(String? json);
+  Future<String?> getCustomBaseUrl();
+  Future<void> setCustomBaseUrl(String? url);
   Future<void> clear();
 }
 
@@ -42,6 +44,7 @@ class InMemoryTokenStore implements TokenStore {
   String? _accessToken;
   String? _refreshCookie;
   String? _userJson;
+  String? _customBaseUrl;
 
   @override
   Future<String?> getAccessToken() async => _accessToken;
@@ -62,6 +65,12 @@ class InMemoryTokenStore implements TokenStore {
   Future<void> setUserJson(String? json) async => _userJson = json;
 
   @override
+  Future<String?> getCustomBaseUrl() async => _customBaseUrl;
+
+  @override
+  Future<void> setCustomBaseUrl(String? url) async => _customBaseUrl = url;
+
+  @override
   Future<void> clear() async {
     _accessToken = null;
     _refreshCookie = null;
@@ -73,6 +82,7 @@ class SharedPrefsTokenStore implements TokenStore {
   static const _accessKey = 'ya_access_token';
   static const _refreshKey = 'ya_refresh_cookie';
   static const _userKey = 'ya_user_json';
+  static const _baseUrlKey = 'ya_server_base_url';
 
   final InMemoryTokenStore _fallback = InMemoryTokenStore();
 
@@ -142,6 +152,25 @@ class SharedPrefsTokenStore implements TokenStore {
   }
 
   @override
+  Future<String?> getCustomBaseUrl() async {
+    final prefs = await _prefs();
+    if (prefs == null) return _fallback.getCustomBaseUrl();
+    return prefs.getString(_baseUrlKey) ?? await _fallback.getCustomBaseUrl();
+  }
+
+  @override
+  Future<void> setCustomBaseUrl(String? url) async {
+    await _fallback.setCustomBaseUrl(url);
+    final prefs = await _prefs();
+    if (prefs == null) return;
+    if (url == null || url.isEmpty) {
+      await prefs.remove(_baseUrlKey);
+    } else {
+      await prefs.setString(_baseUrlKey, url);
+    }
+  }
+
+  @override
   Future<void> clear() async {
     await _fallback.clear();
     final prefs = await _prefs();
@@ -158,6 +187,7 @@ class ApiClient {
   final http.Client _http;
   final TokenStore tokenStore;
   final String? baseUrlOverride;
+  String? _runtimeBaseUrl;
 
   Future<bool>? _refreshInFlight;
 
@@ -169,7 +199,43 @@ class ApiClient {
        tokenStore = tokenStore ?? SharedPrefsTokenStore();
 
   String get baseUrl =>
-      (baseUrlOverride ?? ApiConstants.baseUrl).replaceFirst(RegExp(r'/+$'), '');
+      (_runtimeBaseUrl ?? baseUrlOverride ?? ApiConstants.baseUrl).replaceFirst(
+        RegExp(r'/+$'),
+        '',
+      );
+
+  Future<void> loadSavedBaseUrl() async {
+    final saved = await tokenStore.getCustomBaseUrl();
+    if (saved != null && saved.trim().isNotEmpty) {
+      _runtimeBaseUrl = saved.trim().replaceFirst(RegExp(r'/+$'), '');
+    }
+  }
+
+  Future<void> setCustomBaseUrl(String? url) async {
+    final cleaned = url?.trim().replaceFirst(RegExp(r'/+$'), '');
+    if (cleaned == null || cleaned.isEmpty) {
+      _runtimeBaseUrl = null;
+      await tokenStore.setCustomBaseUrl(null);
+    } else {
+      _runtimeBaseUrl = cleaned;
+      await tokenStore.setCustomBaseUrl(cleaned);
+    }
+  }
+
+  Future<bool> testHealth([String? candidateUrl]) async {
+    final target = (candidateUrl ?? baseUrl).replaceFirst(RegExp(r'/+$'), '');
+    try {
+      final response = await _http
+          .get(
+            Uri.parse('$target${ApiConstants.healthEndpoint}'),
+            headers: const {'Accept': 'application/json'},
+          )
+          .timeout(const Duration(seconds: 6));
+      return response.statusCode >= 200 && response.statusCode < 300;
+    } catch (_) {
+      return false;
+    }
+  }
 
   String resolveUrl(String rawUrl) {
     final trimmed = rawUrl.trim();
@@ -449,7 +515,7 @@ class ApiClient {
       for (final filePath in filePaths) {
         request.files.add(await http.MultipartFile.fromPath('file', filePath));
       }
-      final streamed = await _http.send(request).timeout(ApiConstants.timeout);
+      final streamed = await _http.send(request).timeout(ApiConstants.uploadTimeout);
       return http.Response.fromStream(streamed);
     }
 

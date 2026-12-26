@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../app/routes/app_routes.dart';
+import '../../core/network/api_client.dart';
 import '../../core/widgets/app_header.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/employee_provider.dart';
@@ -36,6 +37,7 @@ class _SplashScreenState extends State<SplashScreen> {
       return;
     }
 
+    await ApiClient.instance.loadSavedBaseUrl();
     final results = await Future.wait([
       auth.restoreSession(),
       Future<void>.delayed(const Duration(milliseconds: 900)),
