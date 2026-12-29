@@ -12,6 +12,8 @@ import '../../core/utils/date_formatter.dart';
 import '../../models/employee_model.dart';
 import '../../providers/employee_provider.dart';
 import '../../services/voice_recorder_service.dart';
+import '../../tracking/tracking_manager.dart';
+import '../../tracking/tracking_status_banner.dart';
 import '../../widgets/whatsapp_voice_recorder.dart';
 
 class EmployeeDetailScreen extends StatefulWidget {
@@ -1384,7 +1386,54 @@ class _EmployeeDetailScreenState extends State<EmployeeDetailScreen> {
 
     final provider = widget.provider;
     final nextStage = _currentStage + 1;
-    final gps = _currentGpsPoint();
+    final employeeId = provider?.currentUserId ?? 'site_engineer';
+    Map<String, dynamic>? gps = _currentGpsPoint();
+
+    // Hook non-blocking live location tracking on Start Visit (1->2) & Arrived (2->3)
+    if (nextStage == 2) {
+      try {
+        final pos = await TrackingManager.instance.onStartVisit(
+          context,
+          inspectionId: widget.task.id,
+          employeeId: employeeId,
+          fileNo: widget.task.fileNo,
+        );
+        if (pos != null) {
+          gps = {
+            'lat': pos.latitude,
+            'lng': pos.longitude,
+            if (pos.accuracy != null) 'accuracy': pos.accuracy,
+            'capturedAt': pos.capturedAtUtc,
+            'source': 'gps',
+          };
+          if (mounted) {
+            _gpsLatitudeController.text = pos.latitude.toStringAsFixed(6);
+            _gpsLongitudeController.text = pos.longitude.toStringAsFixed(6);
+          }
+        }
+      } catch (_) {}
+    } else if (nextStage == 3) {
+      try {
+        final arrival = await TrackingManager.instance.onArrived(
+          mounted ? context : null,
+          inspectionId: widget.task.id,
+          employeeId: employeeId,
+          propertyLat: widget.task.propertyLat,
+          propertyLng: widget.task.propertyLng,
+        );
+        if (arrival != null && mounted && arrival.distanceMeters != null) {
+          _distanceToProperty =
+              '${(arrival.distanceMeters! / 1000).toStringAsFixed(2)} km';
+        }
+        unawaited(
+          TrackingManager.instance.onInspectionStarted(
+            inspectionId: widget.task.id,
+            employeeId: employeeId,
+          ),
+        );
+      } catch (_) {}
+    }
+    if (!mounted) return;
 
     if (provider != null && provider.useLiveBackend) {
       setState(() => _isSubmittingOrSaving = true);
@@ -1576,6 +1625,16 @@ class _EmployeeDetailScreenState extends State<EmployeeDetailScreen> {
       return;
     }
 
+    // Non-blocking stop of live tracking + offline queue sync
+    unawaited(
+      TrackingManager.instance.onSubmitted(
+        inspectionId: widget.task.id,
+        employeeId: provider.currentUserId ?? 'site_engineer',
+        reason: 'submitted',
+      ),
+    );
+
+    if (!mounted) return;
     setState(() {
       _currentStage = 4;
       _status = 'Completed';
@@ -2982,6 +3041,7 @@ class _EmployeeDetailScreenState extends State<EmployeeDetailScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              TrackingStatusBanner(inspectionId: widget.task.id),
               // 5-Stage Stepper View
               Container(
                 padding: EdgeInsets.symmetric(

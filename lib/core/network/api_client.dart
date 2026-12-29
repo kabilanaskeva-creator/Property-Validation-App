@@ -207,23 +207,26 @@ class ApiClient {
   Future<void> loadSavedBaseUrl() async {
     final saved = await tokenStore.getCustomBaseUrl();
     if (saved != null && saved.trim().isNotEmpty) {
-      _runtimeBaseUrl = saved.trim().replaceFirst(RegExp(r'/+$'), '');
+      _runtimeBaseUrl = ApiConstants.normalizeBaseUrl(saved);
     }
   }
 
   Future<void> setCustomBaseUrl(String? url) async {
-    final cleaned = url?.trim().replaceFirst(RegExp(r'/+$'), '');
-    if (cleaned == null || cleaned.isEmpty) {
+    final raw = url?.trim().replaceFirst(RegExp(r'/+$'), '');
+    if (raw == null || raw.isEmpty) {
       _runtimeBaseUrl = null;
       await tokenStore.setCustomBaseUrl(null);
     } else {
+      final cleaned = ApiConstants.normalizeBaseUrl(raw);
       _runtimeBaseUrl = cleaned;
       await tokenStore.setCustomBaseUrl(cleaned);
     }
   }
 
   Future<bool> testHealth([String? candidateUrl]) async {
-    final target = (candidateUrl ?? baseUrl).replaceFirst(RegExp(r'/+$'), '');
+    final target = candidateUrl == null || candidateUrl.trim().isEmpty
+        ? baseUrl
+        : ApiConstants.normalizeBaseUrl(candidateUrl);
     try {
       final response = await _http
           .get(
@@ -422,6 +425,62 @@ class ApiClient {
     } finally {
       _refreshInFlight = null;
     }
+  }
+
+  String get serverRoot {
+    final uri = Uri.tryParse(baseUrl);
+    if (uri == null || !uri.hasScheme || uri.host.isEmpty) return '';
+    return uri.hasPort
+        ? '${uri.scheme}://${uri.host}:${uri.port}'
+        : '${uri.scheme}://${uri.host}';
+  }
+
+  Uri _buildRootUri(String rootPath, [Map<String, String>? query]) {
+    final path = rootPath.startsWith('/') ? rootPath : '/$rootPath';
+    final uri = Uri.parse('$serverRoot$path');
+    if (query == null || query.isEmpty) return uri;
+    final clean = <String, String>{};
+    query.forEach((k, v) {
+      if (v.isNotEmpty) clean[k] = v;
+    });
+    return clean.isEmpty ? uri : uri.replace(queryParameters: clean);
+  }
+
+  Future<dynamic> getRoot(
+    String rootPath, {
+    Map<String, String>? query,
+    bool includeAuth = true,
+  }) {
+    final uri = _buildRootUri(rootPath, query);
+    return _sendWithRetry(
+      () async => _http.get(
+        uri,
+        headers: await _buildHeaders(
+          includeAuth: includeAuth,
+          includeJsonContentType: false,
+        ),
+      ),
+      allowRefresh: includeAuth,
+    );
+  }
+
+  Future<dynamic> postRoot(
+    String rootPath, {
+    Object? body,
+    bool includeAuth = true,
+  }) {
+    final uri = _buildRootUri(rootPath);
+    return _sendWithRetry(
+      () async => _http.post(
+        uri,
+        headers: await _buildHeaders(
+          includeAuth: includeAuth,
+          includeJsonContentType: true,
+        ),
+        body: body == null ? jsonEncode(<String, dynamic>{}) : jsonEncode(body),
+      ),
+      allowRefresh: includeAuth,
+    );
   }
 
   Future<dynamic> get(

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -5,6 +6,7 @@ import 'package:flutter/material.dart';
 import '../core/network/api_client.dart';
 import '../models/employee_model.dart';
 import '../services/employee_service.dart';
+import '../tracking/tracking_manager.dart';
 
 class EmployeeProvider extends ChangeNotifier {
   final EmployeeService _service;
@@ -17,6 +19,7 @@ class EmployeeProvider extends ChangeNotifier {
   bool _useLiveBackend = false;
   bool _isSyncing = false;
   String? _lastError;
+  String? _currentUserId;
 
   String _taskFilter = 'New';
   String _taskSearchQuery = '';
@@ -35,6 +38,7 @@ class EmployeeProvider extends ChangeNotifier {
   EmployeeService get service => _service;
   bool get useLiveBackend => _useLiveBackend;
   bool get isSyncing => _isSyncing;
+  String? get currentUserId => _currentUserId;
   String? get lastError => _lastError;
   List<Map<String, dynamic>> get visitLogRows => _visitLogRows;
 
@@ -52,6 +56,9 @@ class EmployeeProvider extends ChangeNotifier {
   int get unreadAlertsCount => _alerts.where((a) => !a.isRead).length;
 
   Future<bool> syncAll({String? currentUserId}) async {
+    if (currentUserId != null && currentUserId.isNotEmpty) {
+      _currentUserId = currentUserId;
+    }
     _useLiveBackend = true;
     _isSyncing = true;
     _lastError = null;
@@ -86,6 +93,20 @@ class EmployeeProvider extends ChangeNotifier {
       try {
         _visitLogRows = await _service.fetchMyVisitLog();
       } catch (_) {}
+
+      final empId = currentUserId ?? _currentUserId ?? '';
+      if (empId.isNotEmpty) {
+        final activeIds = _tasks
+            .where((t) => t.status != 'Completed' && t.status != 'Cancelled')
+            .map((t) => t.id)
+            .toSet();
+        unawaited(
+          TrackingManager.instance.resumeIfActive(
+            employeeId: empId,
+            activeInspectionIds: activeIds,
+          ),
+        );
+      }
 
       return true;
     } on ApiException catch (e) {

@@ -1,8 +1,11 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../core/network/api_client.dart';
 import '../models/user_model.dart';
 import '../services/auth_service.dart';
+import '../tracking/tracking_manager.dart';
 
 class AuthProvider extends ChangeNotifier {
   final AuthService _authService;
@@ -56,6 +59,7 @@ class AuthProvider extends ChangeNotifier {
         _currentUser = user;
         _isAuthenticated = true;
         _hasLiveSession = true;
+        unawaited(TrackingManager.instance.syncCredentials());
         return true;
       }
       _hasLiveSession = false;
@@ -76,6 +80,7 @@ class AuthProvider extends ChangeNotifier {
       _currentUser = user;
       _isAuthenticated = true;
       _hasLiveSession = true;
+      unawaited(TrackingManager.instance.syncCredentials());
       return true;
     } on ApiException catch (e) {
       _errorMessage = e.message;
@@ -127,10 +132,12 @@ class AuthProvider extends ChangeNotifier {
   }
 
   Future<void> logout() async {
+    final prevUserId = _currentUser?.id;
     _isAuthenticated = false;
     _hasLiveSession = false;
     _errorMessage = null;
     notifyListeners();
+    await TrackingManager.instance.stopAllOnLogout(employeeId: prevUserId);
     await _authService.logout();
   }
 }

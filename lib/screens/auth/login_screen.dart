@@ -146,7 +146,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   style: TextStyle(fontSize: 13.sp),
                   decoration: InputDecoration(
                     labelText: 'API Base URL (/api/v1)',
-                    hintText: 'http://192.168.1.38:2030/api/v1',
+                    hintText: ApiConstants.defaultBaseUrl,
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(10.r),
                     ),
@@ -158,9 +158,9 @@ class _LoginScreenState extends State<LoginScreen> {
                   runSpacing: 6.h,
                   children: [
                     ActionChip(
-                      label: Text('LAN IP', style: TextStyle(fontSize: 11.sp)),
+                      label: Text('Production', style: TextStyle(fontSize: 11.sp)),
                       onPressed: () => controller.text =
-                          'http://192.168.1.38:2030/api/v1',
+                          ApiConstants.defaultBaseUrl,
                     ),
                     ActionChip(
                       label: Text('USB Local', style: TextStyle(fontSize: 11.sp)),

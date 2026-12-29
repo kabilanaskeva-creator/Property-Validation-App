@@ -56,6 +56,8 @@ class EmployeeModel {
   final List<String> reworkNotes;
   final Map<String, dynamic>? rideInfo;
   final Map<String, dynamic>? serverDraft;
+  final double? propertyLat;
+  final double? propertyLng;
 
   const EmployeeModel({
     required this.id,
@@ -85,6 +87,8 @@ class EmployeeModel {
     this.reworkNotes = const [],
     this.rideInfo,
     this.serverDraft,
+    this.propertyLat,
+    this.propertyLng,
   });
 
   static const Duration editGracePeriod = Duration(hours: 1);
@@ -193,6 +197,8 @@ class EmployeeModel {
     List<String>? reworkNotes,
     Map<String, dynamic>? rideInfo,
     Map<String, dynamic>? serverDraft,
+    double? propertyLat,
+    double? propertyLng,
   }) {
     return EmployeeModel(
       id: id ?? this.id,
@@ -221,6 +227,8 @@ class EmployeeModel {
       reworkNotes: reworkNotes ?? this.reworkNotes,
       rideInfo: rideInfo ?? this.rideInfo,
       serverDraft: serverDraft ?? this.serverDraft,
+      propertyLat: propertyLat ?? this.propertyLat,
+      propertyLng: propertyLng ?? this.propertyLng,
     );
   }
 

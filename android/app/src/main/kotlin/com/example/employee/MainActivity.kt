@@ -1,23 +1,33 @@
 package com.example.employee
 
 import android.Manifest
+import android.annotation.SuppressLint
 import android.app.Activity
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
+import android.os.Build
+import android.os.PowerManager
 import android.provider.OpenableColumns
+import android.provider.Settings
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
+import com.example.employee.tracking.LocationTrackingService
+import com.example.employee.tracking.NativeTrackingPoint
+import com.example.employee.tracking.TrackingApiUploader
+import com.example.employee.tracking.TrackingDatabaseHelper
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 import java.io.File
 import java.io.FileOutputStream
+import java.util.concurrent.Executors
 
 class MainActivity : FlutterActivity() {
     companion object {
         private const val MEDIA_CHANNEL = "com.example.employee/media_picker"
         private const val VOICE_CHANNEL = "com.example.employee/voice_recorder"
+        private const val TRACKING_CHANNEL = "com.example.employee/live_tracking"
         private const val PICK_FILE_REQUEST_CODE = 4091
         private const val AUDIO_PERMISSION_REQUEST_CODE = 4092
     }
@@ -26,6 +36,7 @@ class MainActivity : FlutterActivity() {
     private var pendingAudioPermissionResult: MethodChannel.Result? = null
     private var pendingAudioFileNamePrefix: String = "voice_note"
     private lateinit var voiceRecorder: VoiceRecorderManager
+    private val trackingExecutor = Executors.newSingleThreadExecutor()
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -148,6 +159,163 @@ class MainActivity : FlutterActivity() {
                 else -> result.notImplemented()
             }
         }
+
+        MethodChannel(
+            flutterEngine.dartExecutor.binaryMessenger,
+            TRACKING_CHANNEL
+        ).setMethodCallHandler { call, result ->
+            val trackingDb = TrackingDatabaseHelper.getInstance(applicationContext)
+            when (call.method) {
+                "syncAuthTokens" -> {
+                    val baseUrl = call.argument<String>("baseUrl")
+                    val accessToken = call.argument<String>("accessToken")
+                    val refreshCookie = call.argument<String>("refreshCookie")
+                    val clear = call.argument<Boolean>("clear") == true
+                    if (clear) {
+                        trackingDb.clearCredentials()
+                    } else {
+                        trackingDb.saveCredentials(baseUrl, accessToken, refreshCookie)
+                    }
+                    result.success(true)
+                }
+
+                "startTrackingService" -> {
+                    val inspectionId = call.argument<String>("inspectionId") ?: ""
+                    val employeeId = call.argument<String>("employeeId") ?: ""
+                    if (inspectionId.isBlank() || employeeId.isBlank()) {
+                        result.error("INVALID_ARGS", "inspectionId and employeeId are required", null)
+                        return@setMethodCallHandler
+                    }
+                    val fileNo = call.argument<String>("fileNo") ?: ""
+                    val baseUrl = call.argument<String>("baseUrl") ?: trackingDb.getBaseUrl()
+                    val accessToken = call.argument<String>("accessToken")
+                    val refreshCookie = call.argument<String>("refreshCookie")
+                    val maxHours = call.argument<Double>("maxHours") ?: 12.0
+
+                    trackingDb.saveCredentials(baseUrl, accessToken, refreshCookie)
+
+                    val serviceIntent = Intent(this, LocationTrackingService::class.java).apply {
+                        action = LocationTrackingService.ACTION_START
+                        putExtra(LocationTrackingService.EXTRA_INSPECTION_ID, inspectionId)
+                        putExtra(LocationTrackingService.EXTRA_EMPLOYEE_ID, employeeId)
+                        putExtra(LocationTrackingService.EXTRA_FILE_NO, fileNo)
+                        putExtra(LocationTrackingService.EXTRA_BASE_URL, baseUrl)
+                        putExtra(LocationTrackingService.EXTRA_MAX_HOURS, maxHours)
+                    }
+                    ContextCompat.startForegroundService(this, serviceIntent)
+                    result.success(true)
+                }
+
+                "stopTrackingService" -> {
+                    val reason = call.argument<String>("reason") ?: "submitted"
+                    val lat = call.argument<Double>("latitude")
+                    val lng = call.argument<Double>("longitude")
+                    val acc = call.argument<Double>("accuracy")
+                    val evtId = call.argument<String>("eventId")
+
+                    val stopIntent = Intent(this, LocationTrackingService::class.java).apply {
+                        action = LocationTrackingService.ACTION_STOP
+                        putExtra(LocationTrackingService.EXTRA_REASON, reason)
+                        if (lat != null) putExtra(LocationTrackingService.EXTRA_LAT, lat)
+                        if (lng != null) putExtra(LocationTrackingService.EXTRA_LNG, lng)
+                        if (acc != null) putExtra(LocationTrackingService.EXTRA_ACCURACY, acc)
+                        if (evtId != null) putExtra(LocationTrackingService.EXTRA_EVENT_ID, evtId)
+                    }
+                    startService(stopIntent)
+                    result.success(true)
+                }
+
+                "queueNativePoint" -> {
+                    val eventId = call.argument<String>("eventId") ?: ""
+                    val inspectionId = call.argument<String>("inspectionId") ?: ""
+                    val employeeId = call.argument<String>("employeeId") ?: ""
+                    val lat = call.argument<Double>("latitude")
+                    val lng = call.argument<Double>("longitude")
+                    val capturedAt = call.argument<String>("capturedAt") ?: LocationTrackingService.nowUtcIso()
+                    if (eventId.isBlank() || inspectionId.isBlank() || lat == null || lng == null) {
+                        result.success(false)
+                        return@setMethodCallHandler
+                    }
+                    trackingDb.insertPoint(
+                        NativeTrackingPoint(
+                            eventId = eventId,
+                            inspectionId = inspectionId,
+                            employeeId = employeeId,
+                            latitude = lat,
+                            longitude = lng,
+                            accuracy = call.argument<Double>("accuracy"),
+                            speed = call.argument<Double>("speed"),
+                            heading = call.argument<Double>("heading"),
+                            capturedAt = capturedAt,
+                            status = call.argument<String>("status") ?: "ACTIVE",
+                            source = call.argument<String>("source") ?: "flutter_gps"
+                        )
+                    )
+                    result.success(true)
+                }
+
+                "flushNativeQueue" -> {
+                    trackingExecutor.execute {
+                        val res = TrackingApiUploader(trackingDb).flushAllPending()
+                        runOnUiThread {
+                            result.success(
+                                mapOf(
+                                    "ok" to res.ok,
+                                    "uploadedCount" to res.uploadedCount,
+                                    "remoteStopped" to res.remoteStopped,
+                                    "pendingCount" to trackingDb.countPendingPoints(null)
+                                )
+                            )
+                        }
+                    }
+                }
+
+                "getTrackingStatus" -> {
+                    val session = trackingDb.getSession()
+                    result.success(
+                        mapOf(
+                            "isRunning" to LocationTrackingService.isRunning,
+                            "activeInspectionId" to (session?.takeIf { it.isActive }?.inspectionId),
+                            "employeeId" to session?.employeeId,
+                            "fileNo" to session?.fileNo,
+                            "startedAtMs" to session?.startedAtMs,
+                            "autoStopAtMs" to session?.autoStopAtMs,
+                            "pendingCount" to trackingDb.countPendingPoints(null),
+                            "stopPendingSync" to (session?.stopPendingSync ?: false)
+                        )
+                    )
+                }
+
+                "isIgnoringBatteryOptimizations" -> {
+                    val pm = getSystemService(POWER_SERVICE) as? PowerManager
+                    val ignoring = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && pm != null) {
+                        pm.isIgnoringBatteryOptimizations(packageName)
+                    } else {
+                        true
+                    }
+                    result.success(ignoring)
+                }
+
+                "requestIgnoreBatteryOptimizations" -> {
+                    @SuppressLint("BatteryLife")
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                        try {
+                            val intent = Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS).apply {
+                                data = Uri.parse("package:$packageName")
+                            }
+                            startActivity(intent)
+                            result.success(true)
+                        } catch (_: Exception) {
+                            result.success(false)
+                        }
+                    } else {
+                        result.success(true)
+                    }
+                }
+
+                else -> result.notImplemented()
+            }
+        }
     }
 
     override fun onRequestPermissionsResult(
@@ -179,6 +347,7 @@ class MainActivity : FlutterActivity() {
         if (::voiceRecorder.isInitialized) {
             voiceRecorder.release()
         }
+        trackingExecutor.shutdown()
         super.onDestroy()
     }
 

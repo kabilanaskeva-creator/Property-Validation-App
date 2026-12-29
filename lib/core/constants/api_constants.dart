@@ -1,20 +1,27 @@
-import 'dart:io' show Platform;
-
-import 'package:flutter/foundation.dart' show kIsWeb;
-
 class ApiConstants {
+  static const String defaultBaseUrl = 'https://yassociates.askeva.io/api/v1';
   static const String _envBaseUrl = String.fromEnvironment('API_BASE_URL');
+
+  /// Normalizes a server origin or `/api/v1` base URL so root URLs like
+  /// `https://yassociates.askeva.io/` automatically resolve to `/api/v1`.
+  static String normalizeBaseUrl(String rawUrl) {
+    final cleaned = rawUrl.trim().replaceFirst(RegExp(r'/+$'), '');
+    if (cleaned.isEmpty) return defaultBaseUrl;
+    if (cleaned.endsWith('/api/v1')) return cleaned;
+    final uri = Uri.tryParse(cleaned);
+    if (uri != null && (uri.path.isEmpty || uri.path == '/')) {
+      return '$cleaned/api/v1';
+    }
+    return cleaned;
+  }
 
   /// Base URL for the YA Valuation CRM backend (`/api/v1`).
   /// Override at build/run time with `--dart-define=API_BASE_URL=https://...`.
   static String get baseUrl {
     if (_envBaseUrl.isNotEmpty) {
-      return _envBaseUrl.replaceFirst(RegExp(r'/+$'), '');
+      return normalizeBaseUrl(_envBaseUrl);
     }
-    if (!kIsWeb && Platform.isAndroid) {
-      return 'http://192.168.1.38:2030/api/v1';
-    }
-    return 'http://127.0.0.1:2030/api/v1';
+    return defaultBaseUrl;
   }
 
   /// Origin (scheme + host + port) used to resolve relative `/api/v1/documents/file/...` URLs.

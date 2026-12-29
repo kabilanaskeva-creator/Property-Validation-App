@@ -518,6 +518,8 @@ class EmployeeService {
           ? Map<String, dynamic>.from(asg['ride'] as Map)
           : null,
       serverDraft: effectiveFormState,
+      propertyLat: (property['lat'] as num?)?.toDouble(),
+      propertyLng: (property['lng'] as num?)?.toDouble(),
     );
   }
 
